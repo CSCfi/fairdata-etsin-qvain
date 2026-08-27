@@ -1,12 +1,19 @@
 import { action, observable, computed } from 'mobx'
 import { isAbort } from '@/utils/AbortClient'
-import EtsinDatasetV3 from './etsin.storesV3'
-import { DatasetProcessorV3 } from './processor/etsin.dataset'
-import createFilesStore from './etsin.files'
+import EtsinDataset from './etsin.dataset'
+import DatasetProcessor from './processor/etsin.dataset'
+import createFilesStore, { EtsinFiles } from './etsin.files'
 import FilesProcessor from './processor/etsin.files'
-import EtsinSearch from './etsin.search.js'
+import EtsinSearch from './etsin.search'
+import type Env from '@/stores/domain/env'
+import type Access from '../access'
+import type Accessibility from '../accessibility'
+import type Locale from '../locale'
+import type { ErrorProps } from '@/components/general/ErrorPage'
+import type { StringTranslationKey } from '../locale'
+import type { FetchResponse } from './processor'
 
-const errorTranslations = {
+const errorTranslations: Record<string, Record<number, string>> = {
   dataset: {
     404: 'error.notFound',
     503: 'error.notLoaded',
@@ -14,36 +21,53 @@ const errorTranslations = {
 }
 
 class Etsin {
-  constructor({ Env, Access, Accessibility, Locale }) {
+  Env: Env
+  Access: Access
+  Accessibility: Accessibility
+  Locale: Locale
+  Search: EtsinSearch
+  EtsinDataset: EtsinDataset
+  datasetProcessor: DatasetProcessor
+  filesProcessor: FilesProcessor
+  Files: EtsinFiles
+
+  constructor({
+    Env,
+    Access,
+    Accessibility,
+    Locale,
+  }: {
+    Env: Env
+    Access: Access
+    Accessibility: Accessibility
+    Locale: Locale
+  }) {
     this.Env = Env
     this.Access = Access
-    this.accessibility = Accessibility
+    this.Accessibility = Accessibility
     this.Locale = Locale
     this.Search = new EtsinSearch(this.Env, this.Locale, this)
 
-    this.EtsinDatasetClass = EtsinDatasetV3
-    this.DatasetProcessorClass = DatasetProcessorV3
-
-    this.EtsinDataset = new this.EtsinDatasetClass({ Access, Locale, Env })
-    this.datasetProcessor = new this.DatasetProcessorClass(this.Env)
+    this.EtsinDataset = new EtsinDataset({ Access, Locale, Env })
+    this.datasetProcessor = new DatasetProcessor(this.Env)
     this.filesProcessor = new FilesProcessor(this.Env)
+
+    this.Files = createFilesStore(this.Env)
   }
 
-  @observable accessor requests = {
+  @observable accessor requests: Record<string, FetchResponse[]> = {
     dataset: [],
     custom: [],
   }
 
-  @observable accessor errors = {
+  @observable accessor errors: Record<string, ErrorProps[]> = {
     dataset: [],
     emails: [],
     custom: [],
     search: [],
-    Access: this.Access,
-    Locale: this.Locale,
   }
 
-  @observable accessor isLoading = {
+  @observable accessor isLoading: Record<string, boolean> = {
     dataset: false,
     files: false,
     packages: false,
@@ -57,10 +81,6 @@ class Etsin {
     return this.allErrors.length !== 0
   }
 
-  @computed get datasetErrorTranslations() {
-    return this.errors.dataset.map(error => error)
-  }
-
   @computed get isDownloadPossible() {
     return (
       !this.isLoading.packages &&
@@ -72,7 +92,7 @@ class Etsin {
 
   @action.bound reset() {
     this.abortAllRequests()
-    this.EtsinDataset = new this.EtsinDatasetClass({
+    this.EtsinDataset = new EtsinDataset({
       Access: this.Access,
       Locale: this.Locale,
       Env: this.Env,
@@ -99,8 +119,8 @@ class Etsin {
     }
   }
 
-  @action.bound setCustomError(message) {
-    this.errors.custom = message
+  @action.bound setCustomError(message: StringTranslationKey) {
+    this.errors.custom = [{ translation: message }]
   }
 
   @action.bound abortAllRequests() {
@@ -111,20 +131,20 @@ class Etsin {
     )
   }
 
-  @action.bound abortRequest(component, id) {
-    const request = this.requests[component].find(p => p.id === id)
+  @action.bound abortRequest(component: string, id: string) {
+    const request = this.requests[component].find(p => p?.id === id)
     if (request) request.abort()
   }
 
-  constructResolvedCb(component, cb) {
-    return action(data => {
+  constructResolvedCb(component: string, cb?: (data: any) => any) {
+    return action((data: any) => {
       this.EtsinDataset.set(component, data)
       if (cb) cb(data)
     })
   }
 
-  constructRejectedCb(component) {
-    return action((error, translationFunction) => {
+  constructRejectedCb(component: string) {
+    return action((error: any) => {
       if (isAbort(error)) {
         return
       }
@@ -134,23 +154,18 @@ class Etsin {
           {
             ...error,
             translation:
-              translationFunction?.(error) ||
-              errorTranslations?.[component]?.[error.response.status] ||
-              'error.undefined',
+              errorTranslations?.[component]?.[error.response.status] || 'error.undefined',
           },
         ]
       } else {
-        this.errors[component] = [
-          ...this.errors[component],
-          { error, translation: translationFunction?.(error) || 'error.undefined' },
-        ]
+        this.errors[component] = [...this.errors[component], { translation: 'error.undefined' }]
       }
       console.error(`Error when fetching ${component}:`, error)
     })
   }
 
   @action
-  fetchData = async id => {
+  fetchData = async (id: string) => {
     this.reset()
     this.setLoadingOn()
 
@@ -165,7 +180,7 @@ class Etsin {
     })
   }
 
-  @action fetchDataset = async id => {
+  @action fetchDataset = async (id: string) => {
     this.requests.dataset = [
       this.datasetProcessor.fetch({
         id,
@@ -182,7 +197,7 @@ class Etsin {
       })
     )
 
-    const promises = this.requests.dataset.map(r => r.promise)
+    const promises = this.requests.dataset.map(r => r?.promise).filter(Boolean)
     return Promise.all(promises).finally(() => {
       this.setLoadingOff('dataset')
     })
@@ -190,17 +205,20 @@ class Etsin {
 
   @action
   fetchFiles = async () => {
-    this.requests.files = [
-      this.filesProcessor.fetch({
-        dataset: this.EtsinDataset,
-        resolved: this.constructResolvedCb('files'),
-        rejected: this.constructRejectedCb('files'),
-      }),
-    ]
-
-    return Promise.resolve(this.requests.files[0].promise).finally(() => {
-      this.setLoadingOff('files')
+    const request = this.filesProcessor.fetch({
+      dataset: this.EtsinDataset,
+      resolved: this.constructResolvedCb('files'),
+      rejected: this.constructRejectedCb('files'),
     })
+    this.requests.files = [request]
+
+    try {
+      if (request) {
+        await request.promise
+      }
+    } finally {
+      this.setLoadingOff('files')
+    }
   }
 
   @action
@@ -208,20 +226,23 @@ class Etsin {
     if (!this.EtsinDataset.isDownloadAllowed) return null
 
     this.isLoading.packages = true
-    this.requests.packages = [
-      this.filesProcessor.fetchPackages({
-        dataset: this.EtsinDataset,
-        resolved: this.constructResolvedCb('packages'),
-        rejected: this.constructRejectedCb('packages'),
-      }),
-    ]
-
-    return Promise.resolve(this.requests.packages[0].promise).finally(() => {
-      this.setLoadingOff('packages')
+    const request = this.filesProcessor.fetchPackages({
+      dataset: this.EtsinDataset,
+      resolved: this.constructResolvedCb('packages'),
+      rejected: this.constructRejectedCb('packages'),
     })
+    this.requests.packages = [request]
+
+    try {
+      if (request) {
+        await request.promise
+      }
+    } finally {
+      this.setLoadingOff('packages')
+    }
   }
 
-  @action updateAccess = data => {
+  @action updateAccess = (data: any) => {
     this.Access.updateAccess(
       data.access_rights,
       data.has_permit || false,
@@ -231,12 +252,12 @@ class Etsin {
   }
 
   @action.bound setLoadingOn() {
-    this.accessibility.announcePolite(this.Locale.translate('dataset.loading'))
+    this.Accessibility.announcePolite(this.Locale.translate('dataset.loading'))
     this.isLoading.dataset = true
     this.isLoading.files = true
   }
 
-  @action.bound setLoadingOff(component) {
+  @action.bound setLoadingOff(component: string) {
     this.isLoading[component] = false
   }
 

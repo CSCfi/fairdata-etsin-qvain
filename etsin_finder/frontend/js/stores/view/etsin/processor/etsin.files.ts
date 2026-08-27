@@ -36,6 +36,8 @@ class FilesProcessor extends EtsinProcessor {
 
   @action.bound
   fetchPackages({ dataset, resolved, rejected }: DatasetFetchParams): FetchResponse {
+    if (!dataset.identifier) return null
+
     const id = dataset.identifier
     const promise = this.Packages.fetch(id)
       .then(() => {

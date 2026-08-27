@@ -8,15 +8,44 @@ import Cite from './cite'
 import EtsinDatasetRems from './etsin.rems'
 import idnToLink from '@/utils/idnToLink'
 import AbortClient from '@/utils/AbortClient'
+import type Env from '@/stores/domain/env'
+import type Locale from '../locale'
+import type Access from '../access'
+import type {
+  DatasetType,
+  PreservationDataset,
+  ReferenceData,
+  Role,
+  Spatial,
+} from './etsin.schemas'
+import type { EtsinFiles } from './etsin.files'
 
-class EtsinDatasetV3 {
-  /**
-   * @import {Env} from '@/stores/domain/env.ts'
-   * @type {Env}
-   */
-  Env
+type EtsinPreservation = {
+  preservedCopy?: PreservationDataset
+  useCopy?: PreservationDataset
+  state: number
+  stateModified?: string
+  preservationIdentifier?: string
+}
 
-  constructor({ Access, Env, Locale }) {
+type Relation = {
+  identifier?: string
+  metax_identifier: string
+}
+
+type TypedRelation = Relation & {
+  type?: ReferenceData
+}
+
+class EtsinDataset {
+  Access: Access
+  Env: Env
+  Locale: Locale
+  citations: Cite
+  rems: EtsinDatasetRems
+  client: AbortClient
+
+  constructor({ Access, Env, Locale }: { Access: Access; Env: Env; Locale: Locale }) {
     this.Access = Access
     this.Locale = Locale
     this.Env = Env
@@ -25,16 +54,11 @@ class EtsinDatasetV3 {
     this.client = new AbortClient()
   }
 
-  /** @type {any} */
-  @observable accessor dataset = null
+  @observable accessor dataset: DatasetType | null = null
 
   @observable accessor packages = null
 
-  /**
-   * @import {EtsinFiles} from '@/stores/view/etsin.files.ts'
-   * @type {EtsinFiles}
-   */
-  @observable accessor files = null
+  @observable accessor files: EtsinFiles | null = null
 
   @observable accessor emailInfo = null
 
@@ -104,8 +128,8 @@ class EtsinDatasetV3 {
 
   @computed get isRems() {
     return (
-      this.accessRights.access_type.url === ACCESS_TYPE_URL.PERMIT ||
-      this.accessRights.access_type.url === ACCESS_TYPE_URL.RESTRICTED
+      this.accessRights?.access_type.url === ACCESS_TYPE_URL.PERMIT ||
+      this.accessRights?.access_type.url === ACCESS_TYPE_URL.RESTRICTED
     )
   }
 
@@ -133,11 +157,11 @@ class EtsinDatasetV3 {
   // Returns those provenances that are PAS creation events. Currently, other
   // PAS events are ignored.
   @computed get pasProvenances() {
-    if (!this.hasProvenances) {
+    if (!this.hasProvenances || !this.provenance) {
       return []
     }
 
-    return this.provenance?.filter(
+    return this.provenance.filter(
       event => event.preservation_event?.url === PRESERVATION_EVENT_CREATED
     )
   }
@@ -149,25 +173,28 @@ class EtsinDatasetV3 {
       return []
     }
 
-    return this.provenance.filter(event => !event.preservation_event)
+    return this.provenance!.filter(event => !event.preservation_event)
+  }
+
+  actorsByRole(role: Role) {
+    const actors = this.dataset?.actors || []
+    return actors.filter(actor => actor.roles?.includes(role))
   }
 
   @computed get creators() {
-    return this.dataset?.actors.filter(actor => actor.roles.some(role => role === 'creator'))
+    return this.actorsByRole('creator')
   }
 
   @computed get contributors() {
-    return this.dataset?.actors.filter(actor => actor.roles.some(role => role === 'contributor'))
+    return this.actorsByRole('contributor')
   }
 
   @computed get curators() {
-    return this.dataset?.actors.filter(actor => actor.roles.some(role => role === 'curator'))
+    return this.actorsByRole('curator')
   }
 
   @computed get publisher() {
-    const publishers = this.dataset?.actors.filter(actor =>
-      actor.roles.some(role => role === 'publisher')
-    )
+    const publishers = this.actorsByRole('publisher')
 
     if (publishers.length > 0) {
       return publishers[0]
@@ -177,7 +204,7 @@ class EtsinDatasetV3 {
   }
 
   @computed get rightsHolders() {
-    return this.dataset?.actors.filter(actor => actor.roles.some(role => role === 'rights_holder'))
+    return this.actorsByRole('rights_holder')
   }
 
   @computed get actors() {
@@ -190,28 +217,33 @@ class EtsinDatasetV3 {
     }
   }
 
-  @computed get preservation() {
-    const preservationObject = this.dataset?.preservation
-
-    if (!preservationObject)
+  @computed get preservation(): EtsinPreservation {
+    const originalPreservation = this.dataset?.preservation
+    if (!originalPreservation) {
       return {
         state: -1,
       }
-
-    if (
-      preservationObject.dataset_origin_version &&
-      !preservationObject.dataset_origin_version.removed
-    ) {
-      preservationObject.useCopy = preservationObject.dataset_origin_version
     }
 
-    preservationObject.preservedCopy = preservationObject.dataset_version
+    const preservationObject: EtsinPreservation = {
+      state: originalPreservation.state,
+      stateModified: originalPreservation.state_modified,
+      preservationIdentifier: originalPreservation.preservation_identifier,
+    }
+
+    if (
+      originalPreservation.dataset_origin_version &&
+      !originalPreservation.dataset_origin_version.removed
+    ) {
+      preservationObject.useCopy = originalPreservation.dataset_origin_version
+    }
+    preservationObject.preservedCopy = originalPreservation.dataset_version
     return preservationObject
   }
 
   @computed get metadataFormats() {
     if (
-      this.preservation.identifier?.includes('doi') ||
+      this.preservation.preservationIdentifier?.includes('doi') ||
       this.persistentIdentifier?.includes('doi')
     ) {
       return [{ value: 'json' }, { value: 'datacite' }]
@@ -240,9 +272,13 @@ class EtsinDatasetV3 {
           types.add(this.Locale.getValueTranslation(single.file_type.pref_label))
         }
         return types
-      }, new Set())
+      }, new Set<string>())
 
-      const filetypes = [...typeSet].filter(type => type).sort()
+      if (!typeSet) {
+        return []
+      }
+
+      const filetypes = [...typeSet].filter(Boolean).sort((a, b) => a.localeCompare(b))
       return filetypes
     }
     return null
@@ -253,7 +289,7 @@ class EtsinDatasetV3 {
   }
 
   @computed get remoteResources() {
-    if (this.hasRemoteResources) {
+    if (this.dataset && this.hasRemoteResources) {
       return this.dataset.remote_resources
     }
     return null
@@ -278,7 +314,9 @@ class EtsinDatasetV3 {
     }, new Map())
   }
 
-  resolveDataServiceName = dataService => {
+  resolveDataServiceName = (
+    dataService: string | null | undefined | { id: string; pref_label: any }
+  ) => {
     if (!dataService) {
       return null
     }
@@ -307,7 +345,7 @@ class EtsinDatasetV3 {
   }
 
   @computed get dataServices() {
-    if (!this.hasRemoteResources) {
+    if (!this.dataset || !this.hasRemoteResources) {
       return null
     }
 
@@ -319,7 +357,7 @@ class EtsinDatasetV3 {
       }
 
       return serviceSet
-    }, new Set())
+    }, new Set<string>())
 
     const dataServices = [...services].sort((a, b) => a.localeCompare(b))
 
@@ -404,17 +442,19 @@ class EtsinDatasetV3 {
   }
 
   @computed get hasMapData() {
-    return Boolean(this.datasetMetadata?.spatial.length)
+    return Boolean(this.datasetMetadata?.spatial?.length)
   }
 
-  /** @type {boolean | any } */
-  @observable accessor downloadAvailable = null
+  @observable accessor downloadAvailable: boolean | null = null
 
-  /** @type {boolean  } */
-  @observable accessor fetchingIsDownloadAvailable = false
+  @observable accessor fetchingIsDownloadAvailable: boolean = false
 
   @action.bound
   async fetchIsDownloadAvailable() {
+    if (!this.identifier) {
+      return
+    }
+
     this.fetchingIsDownloadAvailable = true
     try {
       await this.client.get(this.Env.metaxUrls.downloadDatasetAvailable(this.identifier))
@@ -443,19 +483,21 @@ class EtsinDatasetV3 {
   }
 
   @computed get isDownloadAllowed() {
-    return this.dataset?.allowed_actions.download
+    return !!this.dataset?.allowed_actions?.download
   }
 
   @computed get isFileMetadataAllowed() {
-    return this.dataset?.allowed_actions.file_metadata
+    return !!this.dataset?.allowed_actions?.file_metadata
   }
 
   @computed get datasetVersions() {
     // remove drafts (and datasets with unpublished changes, when previewing the changes-draft) for now
-    return this.dataset.dataset_versions?.filter(
-      version =>
-        (version.state === 'published' && version.next_draft !== this.identifier) ||
-        version.id === this.identifier
+    return (
+      this.dataset?.dataset_versions?.filter(
+        version =>
+          (version.state === 'published' && version.next_draft !== this.identifier) ||
+          version.id === this.identifier
+      ) || []
     )
   }
 
@@ -485,11 +527,11 @@ class EtsinDatasetV3 {
   }
 
   @computed get datasetRelations() {
-    return this.dataset?.relation
+    return this.dataset?.relation || []
   }
 
   @computed get metaxRelations() {
-    if (!this.datasetRelations.length && !this.otherIdentifiers) {
+    if ((!this.datasetRelations.length && !this.otherIdentifiers) || !this.dataset) {
       return null
     }
 
@@ -497,14 +539,13 @@ class EtsinDatasetV3 {
       if (identifier.metax_ids) {
         for (const metaxId of identifier.metax_ids) {
           idList.push({
-            type: 'other_identifier',
             identifier: identifier.notation,
             metax_identifier: metaxId,
           })
         }
       }
       return idList
-    }, [])
+    }, [] as Relation[])
 
     const relations = this.dataset.relation.reduce((relationList, relation) => {
       if (relation.metax_ids) {
@@ -517,12 +558,15 @@ class EtsinDatasetV3 {
         }
       }
       return relationList
-    }, [])
+    }, [] as TypedRelation[])
 
     return { otherIdentifiers, relations }
   }
 
   @computed get currentVersionDate() {
+    if (!this.dataset?.created) {
+      return undefined
+    }
     return new Date(this.dataset?.created)
   }
 
@@ -544,14 +588,14 @@ class EtsinDatasetV3 {
   @computed get latestExistingVersionInfotext() {
     if (!this.hasExistingVersion) return null
 
-    if (this.latestExistingVersionDate.getTime() > this.currentVersionDate.getTime()) {
+    if (this.latestExistingVersionDate.getTime() > this.currentVersionDate?.getTime()!) {
       return {
         urlText: 'tombstone.urlToNew',
         linkToOtherVersion: 'tombstone.linkTextToNew',
       }
     }
 
-    if (this.latestExistingVersionDate.getTime() < this.currentVersionDate.getTime()) {
+    if (this.latestExistingVersionDate.getTime() < this.currentVersionDate?.getTime()!) {
       return {
         urlText: 'tombstone.urlToOld',
         linkToOtherVersion: 'tombstone.linkTextToOld',
@@ -590,10 +634,7 @@ class EtsinDatasetV3 {
   }
 
   @computed get doiLink() {
-    if (
-      this.dataset?.persistent_identifier &&
-      this.dataset?.persistent_identifier.startsWith('doi:')
-    ) {
+    if (this.dataset?.persistent_identifier?.startsWith('doi:')) {
       return idnToLink(this.dataset?.persistent_identifier)
     }
 
@@ -608,23 +649,23 @@ class EtsinDatasetV3 {
     return null
   }
 
-  @action setShowCitationModal = value => {
+  @action setShowCitationModal = (value: boolean) => {
     this.showCitationModal = value
   }
 
-  @action setInInfo = resource => {
+  @action setInInfo = (resource: any) => {
     this.inInfo = resource
   }
 
-  @action.bound set(field, data) {
+  @action.bound set(field: string, data: any) {
     if (field === 'emails') {
       this.emailInfo = data
       return
     }
-    this[field] = data
+    ;(this as any)[field] = data
   }
 
-  @action shapeSpatial(spatial) {
+  @action shapeSpatial(spatial: Spatial[] | undefined) {
     if (!spatial) return null
 
     return spatial.map(location => {
@@ -632,14 +673,19 @@ class EtsinDatasetV3 {
       if (location.reference?.as_wkt && location.reference?.as_wkt !== '') {
         referenceWKT = [location.reference.as_wkt]
       }
-      if (location.custom_wkt?.length > 0) {
-        location.wkt = location.custom_wkt
-      } else {
-        location.wkt = referenceWKT
+      const wktCount = location.custom_wkt?.length || 0
+      if (wktCount > 0) {
+        return {
+          ...location,
+          wkt: location.custom_wkt,
+        }
       }
-      return location
+      return {
+        ...location,
+        wkt: referenceWKT,
+      }
     })
   }
 }
 
-export default EtsinDatasetV3
+export default EtsinDataset

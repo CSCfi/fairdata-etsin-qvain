@@ -29,7 +29,7 @@ function IdaResources() {
         files,
         downloadAllInfotext,
         isFileMetadataAllowed,
-        dataset: { fileset },
+        dataset,
         embargoDate,
         isEmbargoExpired,
       },
@@ -40,6 +40,12 @@ function IdaResources() {
     },
     Env,
   } = useStores()
+
+  if (!dataset || !identifier || !files) {
+    return null
+  }
+
+  const fileset = dataset.fileset
 
   let action: DownloadAction
   if (downloadV3Enabled) {

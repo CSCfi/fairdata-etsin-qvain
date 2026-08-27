@@ -5,7 +5,7 @@ import { NavLink, useLocation, useParams } from 'react-router'
 import { opacify } from 'polished'
 
 import { useStores } from '@/stores/stores'
-import ErrorPage from '@/components/general/errorpage'
+import ErrorPage from '@/components/general/ErrorPage'
 import ErrorBoundary from '@/components/general/errorBoundary'
 import Loader from '@/components/general/Loader'
 import Translate from '@/utils/Translate'

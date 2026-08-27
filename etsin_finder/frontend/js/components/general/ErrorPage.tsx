@@ -5,8 +5,9 @@ import HeroBanner from '@/components/general/hero'
 import { useStores } from '@/stores/stores'
 import type { StringTranslationKey } from '@/stores/view/locale'
 
-type ErrorProps = {
+export type ErrorProps = {
   translation: StringTranslationKey
+  error?: any,
 }
 
 function ErrorSection({ translation = 'error.undefined' }: Readonly<ErrorProps>) {

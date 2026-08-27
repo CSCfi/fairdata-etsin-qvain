@@ -1,6 +1,8 @@
 import { action } from 'mobx'
 import EtsinProcessor, { type IdFetchParams, type FetchResponse } from '.'
 import type Env from '@/stores/domain/env'
+import safeValidateSync from '@/utils/safeValidateSync'
+import { datasetSchema } from '../etsin.schemas'
 
 export class DatasetProcessorV3 extends EtsinProcessor {
   constructor(Env: Env) {
@@ -33,7 +35,12 @@ export class DatasetProcessorV3 extends EtsinProcessor {
     if (!this.Env.Flags.flagEnabled('ETSIN.FORCE_DATASET_FETCH')) {
       const initialDataset = this.getInitialDataset()
       if (initialDataset?.id === id) {
-        return { id, promise: resolved(initialDataset), abort: () => {} }
+        const dataset = safeValidateSync(datasetSchema, initialDataset)
+        return {
+          id,
+          promise: resolved(dataset),
+          abort: () => {},
+        }
       }
     }
 
@@ -50,7 +57,8 @@ export class DatasetProcessorV3 extends EtsinProcessor {
         },
       })
       .then((res: any) => {
-        resolved(res.data)
+        const dataset = safeValidateSync(datasetSchema, res.data)
+        resolved(dataset)
       })
       .catch((error: any) => rejected(error))
     return { id, promise, abort: () => this.client.abort(tag) }

@@ -4,7 +4,10 @@ import * as yup from 'yup'
  * Validate value using schema but instead of throwing an error,
  * log validation warnings.
  */
-function safeValidateSync<T>(schema: yup.Schema<T>, value: unknown): T {
+function safeValidateSync<TSchema extends yup.AnySchema>(
+  schema: TSchema,
+  value: unknown
+): yup.InferType<TSchema> {
   try {
     return schema.validateSync(value)
   } catch (err) {

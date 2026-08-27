@@ -21,7 +21,7 @@ export interface IdFetchParams extends FetchParams {
 }
 
 export interface DatasetFetchParams extends FetchParams {
-  dataset: { identifier: string }
+  dataset: { identifier?: string }
 }
 
 export type FetchResponse = null | {

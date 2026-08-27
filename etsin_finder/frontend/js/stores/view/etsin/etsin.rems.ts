@@ -5,7 +5,7 @@ import type Env from '@/stores/domain/env'
 import Tabs from '@/stores/view/tabs'
 import AbortClient from '@/utils/AbortClient'
 import PromiseManager from '@/utils/promiseManager'
-import type EtsinDatasetV3 from './etsin.storesV3'
+import type EtsinDataset from './etsin.dataset'
 import safeValidateSync from '@/utils/safeValidateSync'
 
 const localizedTextSchema = yup.object({
@@ -135,13 +135,13 @@ type FieldValue = {
 }
 
 class EtsinDatasetRems {
-  EtsinDataset: EtsinDatasetV3
+  EtsinDataset: EtsinDataset
   Env: Env
   promiseManager: PromiseManager
   client: AbortClient
   tabs: Tabs
 
-  constructor({ EtsinDataset, Env }: { EtsinDataset: EtsinDatasetV3; Env: Env }) {
+  constructor({ EtsinDataset, Env }: { EtsinDataset: EtsinDataset; Env: Env }) {
     this.EtsinDataset = EtsinDataset
     this.Env = Env
     this.promiseManager = new PromiseManager()
@@ -264,7 +264,7 @@ class EtsinDatasetRems {
     }
     this.clearApplication()
     this.setApplicationBase(undefined)
-    const url = this.Env.metaxUrls.datasetREMSApplicationBase(this.EtsinDataset.identifier)
+    const url = this.Env.metaxUrls.datasetREMSApplicationBase(this.EtsinDataset.identifier!)
     try {
       const { data } = await this.promiseManager.add(this.client.get(url), 'application-base')
       const validated = safeValidateSync(applicationBaseSchema, { ...data, 'application/id': -1 })
@@ -280,7 +280,7 @@ class EtsinDatasetRems {
     if (this.isLoadingApplications) {
       return
     }
-    const url = this.Env.metaxUrls.datasetREMSApplications(this.EtsinDataset.identifier)
+    const url = this.Env.metaxUrls.datasetREMSApplications(this.EtsinDataset.identifier!)
     try {
       const { data } = await this.promiseManager.add(this.client.get(url), 'applications')
       data.sort((a: any, b: any) => b['application/id'] - a['application/id']) // newest application first
@@ -301,7 +301,7 @@ class EtsinDatasetRems {
     try {
       const applicationId = application['application/id']
       const url = this.Env.metaxUrls.datasetREMSApplication(
-        this.EtsinDataset.identifier,
+        this.EtsinDataset.identifier!,
         applicationId
       )
       const { data } = await this.promiseManager.add(this.client.get(url), 'applications')
@@ -390,7 +390,7 @@ class EtsinDatasetRems {
     if (!applicationBase) {
       throw new Error('Missing application form')
     }
-    const url = this.Env.metaxUrls.datasetREMSApplications(this.EtsinDataset.identifier)
+    const url = this.Env.metaxUrls.datasetREMSApplications(this.EtsinDataset.identifier!)
     const submit = async () => {
       const payload = this.getSubmitPayload(applicationBase)
 
@@ -405,7 +405,7 @@ class EtsinDatasetRems {
   @action.bound async submitApplication(application: Application) {
     const applicationId = application['application/id']
     const url = this.Env.metaxUrls.datasetREMSApplicationSubmit(
-      this.EtsinDataset.identifier,
+      this.EtsinDataset.identifier!,
       applicationId
     )
     const submit = async () => {

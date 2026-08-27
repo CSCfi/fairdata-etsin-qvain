@@ -16,7 +16,7 @@ export class EtsinFiles extends FilesBaseV3 {
     this.reset()
   }
 
-  @observable accessor inInfo = null
+  @observable accessor inInfo: any = null
 
   @observable accessor files = []
 

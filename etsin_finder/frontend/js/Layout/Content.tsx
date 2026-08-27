@@ -2,7 +2,7 @@ import { useEffect, type Ref } from 'react'
 import { Route, Routes, Navigate } from 'react-router'
 import { observer } from 'mobx-react'
 import { Home, Search, Dataset, Qvain, QvainDatasetsV2, Retriever } from '../routes'
-import ErrorPage from '@/components/general/errorpage'
+import ErrorPage from '@/components/general/ErrorPage'
 
 import QvainLandingPage from '@/components/qvain/views/landingPage'
 import { useStores } from '@/utils/stores'

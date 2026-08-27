@@ -113,8 +113,8 @@ const Event = ({ event }) => {
     if (showPreservationEvent) {
       return (
         <>
-          {preservation.state_modified
-            ? dateFormat(preservation.state_modified, { format: 'date' })
+          {preservation.stateModified
+            ? dateFormat(preservation.stateModified, { format: 'date' })
             : '-'}
         </>
       )

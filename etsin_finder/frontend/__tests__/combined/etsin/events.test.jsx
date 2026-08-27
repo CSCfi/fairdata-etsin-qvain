@@ -12,6 +12,7 @@ import pasUseCopy from '../../__testdata__/metaxv3/datasets/dataset_ida_c_pasUse
 import pasPreservationCopy from '../../__testdata__/metaxv3/datasets/dataset_ida_c_preservationCopy'
 import Events from '@/components/etsin/Dataset/events'
 import { tableToObjects } from '@helpers'
+import { datasetSchema } from '@/stores/view/etsin/etsin.schemas'
 
 deprecatedDataset.preservation_dataset_origin_version = {
   preferred_identifier: 'urn:nbn:fi:origin-of-preserved-dataset',
@@ -35,11 +36,16 @@ const versionsToStores = () => {
   }
 }
 
+
 describe('Events page', () => {
   let sections
 
   const renderPage = async (dataset = deprecatedDataset) => {
     vi.resetAllMocks()
+
+    // ensure dataset is valid
+    datasetSchema.validateSync(dataset)
+
     stores.Etsin.EtsinDataset.set('dataset', dataset)
     versionsToStores()
 

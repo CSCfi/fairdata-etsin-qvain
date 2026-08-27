@@ -74,7 +74,7 @@ const dataset_open_a = {
     'web-kehitys',
   ],
   language: [language_fi, language_en],
-  metadata_owner: { id: 3, user: { username: 'fd_user5' }, organization: 'csc.fi' },
+  metadata_owner: { user: 'fd_user5', organization: 'csc.fi' },
   other_identifiers: [other_identifier_a],
   persistent_identifier: 'doi:10.23729/ee43f42b-e455-4849-9d70-7e3a52b307f5',
   projects: [
@@ -190,12 +190,19 @@ export const dataset_requires_login = {
     update: true,
     file_metadata: false,
   },
-  remote_resources: null,
+  remote_resources: [],
   fileset: {
+    storage_service: 'ida',
+    csc_project: 'some_project',
     total_files_count: 1,
     total_files_size: 1000,
   },
   access_rights: access_rights_login,
+}
+
+export const dataset_requires_login_catalog_expanded = {
+  ...dataset_requires_login,
+  data_catalog: data_catalog_ida,
 }
 
 // Based on dataset_open_a, but with the spatial, remote_resources and

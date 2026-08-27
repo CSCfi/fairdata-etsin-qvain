@@ -1,10 +1,12 @@
 export default {
+  id: '6d2cb5f5-4867-47f7-9874-09357f2901a1',
   metadata_owner: {
     user: 'teppo',
     organization: 'test.csc.fi',
   },
   data_catalog: {
     id: 'urn:nbn:fi:att:data-catalog-pas',
+    title: { en: 'PAS catalog' },
   },
   cumulative_state: 0,
   created: '2021-01-28T10:06:32+02:00',
@@ -312,7 +314,13 @@ export default {
     },
   ],
   preservation: {
-    dataset_origin_version: '1aea5e4c-b5e5-482b-80e6-063a19150bc7',
+    dataset_origin_version: {
+      id: 1929,
+      identifier: '6d2cb5f5-4867-47f7-9874-09357f2901a3',
+      preferred_identifier: 'doi:10.23729/urn:nbn:fi:att:data-catalog-pas/12345-abcd',
+      preservation_state: 120,
+      preservation_state_modified: '2022-10-13T08:21:49Z',
+    },
     state: 120,
     state_modified: '2022-10-13T08:21:49Z',
     contract: 'urn:uuid:99ddffff-2f73-46b0-92d1-614409d83001',

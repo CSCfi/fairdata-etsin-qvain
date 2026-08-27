@@ -18,10 +18,11 @@ import { buildStores } from '@/stores'
 import EnvClass from '@/stores/domain/env'
 
 import { tableToObjects, textValues } from '@helpers'
+import dataset_att_a from '@testdata/metaxv3/datasets/dataset_att_a'
 import {
   dataset_open_a_catalog_expanded,
   dataset_rems,
-  dataset_requires_login,
+  dataset_requires_login_catalog_expanded,
 } from '@testdata/metaxv3/datasets/dataset_ida_a.data'
 import {
   approvedApplication,
@@ -30,7 +31,6 @@ import {
   manualREMSApplicationBase,
 } from '@testdata/rems.data'
 import { HelmetProvider } from 'react-helmet-async'
-import dataset_att_a from '@testdata/metaxv3/datasets/dataset_att_a'
 
 // Avoid reactmodal warnings
 ReactModal.setAppElement(document.createElement('div'))
@@ -565,7 +565,7 @@ describe('Etsin dataset page', () => {
   })
 
   test('renders dataset with login access type', async () => {
-    await renderEtsin(dataset_requires_login, { tab: 'Data' })
+    await renderEtsin(dataset_requires_login_catalog_expanded, { tab: 'Data' })
     screen.getByRole('heading', { name: /Files/ })
     expect(screen.getByText('1 file')).toBeInTheDocument()
     expect(screen.getByText('(1000 Bytes)')).toBeInTheDocument()

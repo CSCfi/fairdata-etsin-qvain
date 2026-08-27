@@ -86,10 +86,7 @@ describe('Etsin dataset page', () => {
     const results = await axe(tab)
     expect(results).toBeAccessible()
 
-    expect(stores.Accessibility.handleNavigation.mock.calls).toEqual([
-      ['error'],
-      ['dataset', false],
-    ])
+    expect(stores.Accessibility.handleNavigation.mock.calls).toEqual([['dataset', false]])
   })
 
   describe('Data tab (external resources)', () => {

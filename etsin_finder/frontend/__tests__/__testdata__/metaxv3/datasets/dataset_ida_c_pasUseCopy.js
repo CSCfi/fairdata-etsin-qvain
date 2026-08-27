@@ -1,10 +1,12 @@
 export default {
+  id: '6d2cb5f5-4867-47f7-9874-09357f2901a5',
   metadata_owner: {
     user: 'teppo',
     organization: 'test.csc.fi',
   },
   data_catalog: {
     id: 'urn:nbn:fi:att:data-catalog-ida',
+    title: { en: 'IDA catalog' },
   },
   cumulative_state: 0,
   created: '2021-01-28T10:06:32+02:00',
@@ -312,7 +314,12 @@ export default {
     },
   ],
   preservation: {
-    dataset_version: '6d2cb5f5-4867-47f7-9874-09357f2901a3',
+    dataset_version: {
+      identifier: '6d2cb5f5-4867-47f7-9874-09357f2901a3',
+      preferred_identifier: 'doi:10.23729/urn:nbn:fi:att:data-catalog-pas/12345-abcd',
+      preservation_state: 120,
+      preservation_state_modified: '2022-10-13T08:21:49Z',
+    },
     state: 0,
     state_modified: '2021-12-22T14:29:15+02:00',
     contract: 'urn:uuid:99ddffff-2f73-46b0-92d1-614409d83001',

@@ -7,9 +7,15 @@ export interface ReferenceData {
   url: string
 }
 
+export interface ReferenceLocation {
+  pref_label: MultiLanguageString
+  url: string
+  as_wkt?: string
+}
+
 export interface SpatialObject {
   geolocations?: FeatureCollection
-  reference: ReferenceData
+  reference: ReferenceLocation
   wkt?: string[]
 }
 

@@ -90,6 +90,7 @@ export default {
   preservation: {
     state: 0,
     dataset_origin_version: {
+      id: '1235-1235-1235',
       persistent_identifier: 'urn:nbn:fi:origin-of-preserved-dataset',
     },
   },
