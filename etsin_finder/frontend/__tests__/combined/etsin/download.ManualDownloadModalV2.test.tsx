@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import etsinTheme from '@/styles/theme'
 import { buildStores } from '@/stores'
 import dataset from '../../__testdata__/dataset.att'
-import ManualDownloadModalV2 from '@/components/etsin/Dataset/data/idaResources/ManualDownloadModalV2'
+import ManualDownloadModalV3 from '@/components/etsin/Dataset/data/idaResources/ManualDownloadModalV3'
 import { useStores } from '@/stores/stores'
 import MockAdapter from 'axios-mock-adapter'
 import type { OSOption } from '@/utils/getOS'
@@ -96,7 +96,7 @@ describe('Etsin manual download options modal', () => {
     render(
       <ThemeProvider theme={etsinTheme}>
         <main>
-          <ManualDownloadModalV2 Packages={Packages} />
+          <ManualDownloadModalV3 Packages={Packages} />
         </main>
       </ThemeProvider>
     )

@@ -17,7 +17,7 @@ import {
   Icon,
   NoIcon,
 } from '@/components/general/files/items'
-import getDownloadActionV2 from './downloadActionsV2'
+import getDownloadActionV3 from './downloadActionsV3'
 import getDownloadAction from './downloadActions'
 import IconButton from '../common/iconButton'
 import FlaggedComponent from '@/components/general/flaggedComponent'
@@ -27,7 +27,7 @@ import { useStores } from '@/stores/stores'
 
 const FileTreeItemBase = ({ treeProps, item, level }) => {
   const {
-    Etsin: { isDownloadPossible, downloadSharesEnabled },
+    Etsin: { isDownloadPossible, downloadV3Enabled },
     Env,
   } = useStores()
 
@@ -70,8 +70,8 @@ const FileTreeItemBase = ({ treeProps, item, level }) => {
   const { type } = item
 
   let action
-  if (downloadSharesEnabled) {
-    action = getDownloadActionV2(datasetIdentifier, item, Packages, Files, Env)
+  if (downloadV3Enabled) {
+    action = getDownloadActionV3(datasetIdentifier, item, Packages, Files, Env)
   } else {
     action = getDownloadAction(datasetIdentifier, item, Packages, Files)
   }

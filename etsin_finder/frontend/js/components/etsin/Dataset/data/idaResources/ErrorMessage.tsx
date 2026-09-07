@@ -19,7 +19,7 @@ const ErrorMessage = () => {
     Etsin: {
       filesProcessor: { Packages },
       EtsinDataset: { accessRights, isDownloadAllowed, isDatasetDownloadAvailable },
-      downloadSharesEnabled,
+      downloadV3Enabled,
     },
     Locale: { translate },
   } = useStores()
@@ -71,7 +71,7 @@ const ErrorMessage = () => {
     }
   }
 
-  if (downloadSharesEnabled && !isDatasetDownloadAvailable) {
+  if (downloadV3Enabled && !isDatasetDownloadAvailable) {
     summaryTranslation = 'dataset.dl.errors.datasetDownloadNotAvailable'
     allowDetails = false
     errorColor = 'primary'

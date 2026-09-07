@@ -1,6 +1,6 @@
 import { faDownload, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
 
-import { downloadPath, authorizePath } from './downloadV2'
+import { downloadPath, authorizePath } from './downloadV3'
 import type Env from '@/stores/domain/env'
 import type Packages from '@/stores/view/packages'
 import type FilesBaseV3 from '@/stores/view/common.files.v3'

@@ -12,11 +12,11 @@ import sizeParse from '@/utils/sizeParse'
 import { Header, HeaderButton, HeaderStats, HeaderTitle } from '../common/dataHeader'
 import Info from '../info'
 import getDownloadAction from './downloadActions'
-import getDownloadActionV2, { type DownloadAction } from './downloadActionsV2'
+import getDownloadActionV2, { type DownloadAction } from './downloadActionsV3'
 import ErrorMessage from './ErrorMessage'
 import Tree from './fileTree'
 import ManualDownloadModal from './manualDownloadModal'
-import ManualDownloadModalV2 from './ManualDownloadModalV2'
+import ManualDownloadModalV3 from './ManualDownloadModalV3'
 import PackageModal from './packageModal'
 import { MoreButton, SplitButtonContainer } from './SplitButton'
 
@@ -36,13 +36,13 @@ function IdaResources() {
       filesProcessor: { Packages },
       fetchPackages,
       isDownloadPossible,
-      downloadSharesEnabled,
+      downloadV3Enabled,
     },
     Env,
   } = useStores()
 
   let action: DownloadAction
-  if (downloadSharesEnabled) {
+  if (downloadV3Enabled) {
     action = getDownloadActionV2(identifier, null, Packages, files, Env)
   } else {
     action = getDownloadAction(identifier, null, Packages, files)
@@ -53,7 +53,7 @@ function IdaResources() {
   const totalSize = fileset?.total_files_size || 0
 
   useEffect(() => {
-    if (downloadSharesEnabled) {
+    if (downloadV3Enabled) {
       Packages.checkStatusV2()
     } else {
       fetchPackages()
@@ -158,8 +158,8 @@ function IdaResources() {
       {isFileMetadataAllowed && <Tree />}
       {inInfo && <Info {...infoProps} />}
       <PackageModal Packages={Packages} />
-      {downloadSharesEnabled ? (
-        <ManualDownloadModalV2 Packages={Packages} />
+      {downloadV3Enabled ? (
+        <ManualDownloadModalV3 Packages={Packages} />
       ) : (
         <ManualDownloadModal Packages={Packages} />
       )}

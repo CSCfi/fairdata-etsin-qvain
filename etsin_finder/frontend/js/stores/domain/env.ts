@@ -62,13 +62,13 @@ export class Env {
     this.setSSOPrefix(values.SSO_PREFIX)
     this.setPackageSizeLimit(values.PACKAGE_SIZE_LIMIT)
 
-    // Enable new download service with ?use_download_service_v2=true,
-    // revert to default with ?use_download_service_v2=false
-    const useNewDL = queryParam(this.history.location, 'use_download_service_v2')?.toLowerCase()
+    // Enable new download service with ?use_download_service_v3=true,
+    // revert to default with ?use_download_service_v3=false
+    const useNewDL = queryParam(this.history.location, 'use_download_service_v3')?.toLowerCase()
     if (useNewDL === 'true') {
-      globalThis.setFlag('DOWNLOAD_SHARES', true)
+      globalThis.setFlag('DOWNLOAD_SERVICE_V3', true)
     } else if (useNewDL === 'false') {
-      globalThis.setFlag('DOWNLOAD_SHARES', undefined)
+      globalThis.setFlag('DOWNLOAD_SERVICE_V3', undefined)
     }
     this.setAppConfigLoaded(true)
   }

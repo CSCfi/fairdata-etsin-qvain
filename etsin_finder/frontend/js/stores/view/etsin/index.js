@@ -241,9 +241,9 @@ class Etsin {
   }
 
   @computed
-  get downloadSharesEnabled() {
+  get downloadV3Enabled() {
     // Enable the new share-based download service
-    return this.Env.Flags.flagEnabled('DOWNLOAD_SHARES')
+    return this.Env.Flags.flagEnabled('DOWNLOAD_SERVICE_V3')
   }
 }
 
