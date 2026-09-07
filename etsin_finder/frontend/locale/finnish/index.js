@@ -1,4 +1,5 @@
 import qvain from './qvain'
+import retriever from './retriever'
 import search from './search'
 
 const finnish = {
@@ -178,8 +179,7 @@ const finnish = {
           'Tiedostojen lataus on väliaikaisesti pois käytöstä huoltokatkon takia. Lisätietoa huoltokatkoista: <a href="https://www.fairdata.fi/huoltokatko/">https://www.fairdata.fi/huoltokatko/</a>',
         unknownError:
           'Latauspalvelun käytössä tapahtui virhe. Jos virhetilanne jatkuu, löydät tarkemmat tiedot <a href="https://www.fairdata.fi/huoltokatko/">huoltokatko</a>-sivultamme.',
-        datasetDownloadNotAvailable:
-          'Aineisto ei ole tällä hetkellä ladattavissa. Ole hyvä ja yritä myöhemmin uudelleen.',
+        datasetDownloadNotAvailable: 'Tämän aineiston lataaminen ei ole saatavilla.',
       },
       manualDownload: {
         title: 'Muut latausvaihtoehdot',
@@ -533,6 +533,7 @@ const finnish = {
       other: '%(count)s hakutulosta',
     },
   },
+  retriever,
   search,
   slogan: 'Tutkimustenhaku palvelu',
   stc: 'Siirry sivun pääsisältöön',

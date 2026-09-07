@@ -1,4 +1,5 @@
 import qvain from './qvain'
+import retriever from './retriever'
 import search from './search'
 
 const english = {
@@ -178,8 +179,7 @@ const english = {
           'Data downloads are temporarily unavailable due to a maintenance break. More information about maintenance breaks: <a href="https://www.fairdata.fi/en/maintenance/">https://www.fairdata.fi/en/maintenance/</a>',
         unknownError:
           'There was an error using the download service. If the problem persists check our <a href="https://www.fairdata.fi/en/maintenance/">maintenance page</a> for more information.',
-        datasetDownloadNotAvailable:
-          'The dataset is not currently available for download. Please try again later.',
+        datasetDownloadNotAvailable: 'The download of this dataset is not available.',
       },
       manualDownload: {
         title: 'Other download options',
@@ -534,6 +534,7 @@ const english = {
       other: '%(count)s results',
     },
   },
+  retriever,
   search,
   slogan: 'Research data finder',
   stc: 'Skip to content',

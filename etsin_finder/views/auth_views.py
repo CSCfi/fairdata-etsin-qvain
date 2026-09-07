@@ -24,7 +24,6 @@ from etsin_finder.views.index_views import _render_index_template
 from etsin_finder.utils.localization import get_language
 
 auth_views = Blueprint("auth_views", __name__)
-
 lumi_aif_config = {
     "etsin_app_cookie": "lumi-aif.etsin",
     "sso_redirect_domain_key": "SERVER_LUMI_AIF_PORTAL_DOMAIN_NAME",
@@ -37,14 +36,11 @@ retriever_config = {
     "sso_redirect_default_value": "retriever"
 }
 
-
 LUMI_AIF_ETSIN_APP_COOKIE = "lumi-aif.etsin"
 LUMI_AIF_SSO_REDIRECT_DOMAIN_CONFIG = "SERVER_LUMI_AIF_PORTAL_DOMAIN_NAME"
-LUMI_AIF_SSO_REDIRECT_DEFAULT_DOMAIN = "lumi-aif"
 
 RETRIEVER_ETSIN_APP_COOKIE = "retriever"
 RETRIEVER_SSO_REDIRECT_DOMAIN_CONFIG = "SERVER_RETRIEVER_PORTAL_DOMAIN_NAME"
-RETRIEVER_SSO_REDIRECT_DEFAULT_DOMAIN = "retriever"
 
 
 def get_portal_redirect_domain(app_config, domain_config):
