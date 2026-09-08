@@ -172,6 +172,52 @@ describe('Events page', () => {
     ])
   })
 
+  describe('table overflow container', () => {
+    const tableSectionTitles = ['Events', 'Relations', 'Versions', 'Deleted versions']
+
+    it.each(tableSectionTitles)(
+      'wraps the %s table in its own horizontally scrollable container',
+      async title => {
+        await renderPage()
+        const content = sections[title]
+
+        // the table's overflow wrapper, not the <table> itself, is the section's direct child
+        content.tagName.should.equal('DIV')
+        window.getComputedStyle(content).overflowX.should.equal('auto')
+
+        const table = content.querySelector('table')
+        table.should.exist
+        // overflow must live on the wrapper, not on the <table> element itself,
+        // since browsers apply overflow on table boxes inconsistently
+        window.getComputedStyle(table).overflowX.should.not.equal('scroll')
+      }
+    )
+
+    it.each(tableSectionTitles)(
+      'lets keyboard users focus and scroll the %s table container',
+      async title => {
+        await renderPage()
+        const content = sections[title]
+        const heading = content.previousElementSibling
+
+        // a scrollable div is not otherwise reachable by keyboard, so it needs
+        // to be focusable and identify itself to assistive tech via the heading it follows
+        content.getAttribute('tabindex').should.equal('0')
+        content.getAttribute('role').should.equal('region')
+        heading.id.should.not.be.empty
+        content.getAttribute('aria-labelledby').should.equal(heading.id)
+      }
+    )
+
+    it('does not wrap the identifiers list, which is not a table, in a scroll container', async () => {
+      await renderPage()
+      const content = sections['Other identifiers']
+
+      content.tagName.should.equal('UL')
+      window.getComputedStyle(content).overflowX.should.not.equal('auto')
+    })
+  })
+
   describe('digital preservation datasets', () => {
     it('should render copy creation event for original version', async () => {
       await renderPage(pasUseCopy)

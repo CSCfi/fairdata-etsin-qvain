@@ -1,9 +1,13 @@
 import styled from 'styled-components'
 
-export const Table = styled.table`
-  overflow-x: scroll;
+export const TableWrapper = styled.div`
   width: 100%;
   max-width: 100%;
+  overflow-x: auto;
+`
+
+export const Table = styled.table`
+  width: 100%;
   margin-bottom: 1rem;
   background-color: transparent;
   thead {

@@ -3,7 +3,7 @@ import styled from 'styled-components'
 import Translate from '@/utils/Translate'
 
 import { useStores } from '@/stores/stores'
-import { Margin } from './common'
+import { Margin, TableWrapper } from './common'
 import UserEnteredEvents from './UserEnteredEvents'
 import ServiceGeneratedEvents from './ServiceGeneratedEvents'
 
@@ -18,39 +18,41 @@ const EventList = () => {
   if (hasEvents) {
     return (
       <Margin>
-        <h2>
+        <h2 id="events-title">
           <Translate content="dataset.events_idn.events.title" />
         </h2>
-        <Table>
-          <thead>
-            <tr>
-              <th className="rowIcon" scope="col">
-                <Translate content="dataset.events_idn.events.description" />
-              </th>
-              <th className="rowIcon" scope="col">
-                <Translate content="dataset.events_idn.events.event" />
-              </th>
-              <th className="rowIcon" scope="col">
-                <Translate content="dataset.events_idn.events.who" />
-              </th>
-              <th className="rowIcon" scope="col">
-                {' '}
-                <Translate content="dataset.events_idn.events.when" />
-              </th>
-              <th className="rowIcon" scope="col">
-                <Translate content="dataset.events_idn.events.where" />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* If the dataset has user-based events, they are rendered as 
-                table rows with an associated subheading: */}
-            <UserEnteredEvents />
-            {/* If the dataset has service-generated events, they are rendered
-                as table rows with an associated subheading: */}
-            <ServiceGeneratedEvents />
-          </tbody>
-        </Table>
+        <TableWrapper role="region" aria-labelledby="events-title" tabIndex={0}>
+          <Table>
+            <thead>
+              <tr>
+                <th className="rowIcon" scope="col">
+                  <Translate content="dataset.events_idn.events.description" />
+                </th>
+                <th className="rowIcon" scope="col">
+                  <Translate content="dataset.events_idn.events.event" />
+                </th>
+                <th className="rowIcon" scope="col">
+                  <Translate content="dataset.events_idn.events.who" />
+                </th>
+                <th className="rowIcon" scope="col">
+                  {' '}
+                  <Translate content="dataset.events_idn.events.when" />
+                </th>
+                <th className="rowIcon" scope="col">
+                  <Translate content="dataset.events_idn.events.where" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* If the dataset has user-based events, they are rendered as 
+                  table rows with an associated subheading: */}
+              <UserEnteredEvents />
+              {/* If the dataset has service-generated events, they are rendered
+                  as table rows with an associated subheading: */}
+              <ServiceGeneratedEvents />
+            </tbody>
+          </Table>
+        </TableWrapper>
       </Margin>
     )
   }
@@ -60,9 +62,7 @@ const EventList = () => {
 }
 
 const Table = styled.table`
-  overflow-x: scroll;
   width: 100%;
-  max-width: 100%;
   margin-bottom: 1rem;
   background-color: transparent;
   thead {

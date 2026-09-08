@@ -9,7 +9,7 @@ import { useStores } from '@/stores/stores'
 import Modal from '@/components/general/modal'
 import { TransparentLink } from '@/components/general/Button'
 
-import { Table, ID, IDLink, Margin } from './common'
+import { Table, TableWrapper, ID, IDLink, Margin } from './common'
 import idnToLink from '@/utils/idnToLink'
 
 const Relations = () => {
@@ -50,71 +50,74 @@ const Relations = () => {
         {getValueTranslation(focusEntity?.description)}
       </Modal>
 
-      <h2>
+      <h2 id="relations-title">
         <Translate content="dataset.events_idn.relations.title" />
       </h2>
-      <Table>
-        <thead>
-          <tr>
-            <th>
-              <Translate content="dataset.events_idn.relations.type" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.relations.name" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.relations.idn" />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {datasetRelations.map(single => (
-            <tr key={single.entity.entity_identifier || ''}>
-              {/* Type */}
-              <td lang={getPreferredLang(single.relation_type.pref_label)}>
-                {getValueTranslation(single.relation_type.pref_label)}
-                {single.entity?.type && ` (${getValueTranslation(single.entity.type.pref_label)})`}
-              </td>
-              {/* Title and Description */}
-              <td lang={getPreferredLang(single.entity.title)}>
-                {getValueTranslation(single.entity.title)}
-                {single.entity.description && (
-                  <>
-                    <br />
-                    <InlineTransparentLink
-                      noMargin
-                      noPadding
-                      href="#0"
-                      onClick={modalOpen ? closeModal : () => openModal(single.entity)}
-                      lang={lang}
-                    >
-                      <Translate
-                        component="span"
-                        content="dataset.events_idn.relations.description"
-                      />
-                    </InlineTransparentLink>
-                  </>
-                )}
-              </td>
-              {/* Identifier */}
-              <td>
-                <span className="sr-only">Identifier:</span>
-                {idnToLink(single.entity.entity_identifier || '') !== '' ? (
-                  <IDLink
-                    href={idnToLink(single.entity.entity_identifier) || ''}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {single.entity.entity_identifier || ''}
-                  </IDLink>
-                ) : (
-                  <ID>{single.entity.entity_identifier || ''}</ID>
-                )}
-              </td>
+      <TableWrapper role="region" aria-labelledby="relations-title" tabIndex={0}>
+        <Table>
+          <thead>
+            <tr>
+              <th>
+                <Translate content="dataset.events_idn.relations.type" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.relations.name" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.relations.idn" />
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {datasetRelations.map(single => (
+              <tr key={single.entity.entity_identifier || ''}>
+                {/* Type */}
+                <td lang={getPreferredLang(single.relation_type.pref_label)}>
+                  {getValueTranslation(single.relation_type.pref_label)}
+                  {single.entity?.type &&
+                    ` (${getValueTranslation(single.entity.type.pref_label)})`}
+                </td>
+                {/* Title and Description */}
+                <td lang={getPreferredLang(single.entity.title)}>
+                  {getValueTranslation(single.entity.title)}
+                  {single.entity.description && (
+                    <>
+                      <br />
+                      <InlineTransparentLink
+                        noMargin
+                        noPadding
+                        href="#0"
+                        onClick={modalOpen ? closeModal : () => openModal(single.entity)}
+                        lang={lang}
+                      >
+                        <Translate
+                          component="span"
+                          content="dataset.events_idn.relations.description"
+                        />
+                      </InlineTransparentLink>
+                    </>
+                  )}
+                </td>
+                {/* Identifier */}
+                <td>
+                  <span className="sr-only">Identifier:</span>
+                  {idnToLink(single.entity.entity_identifier || '') !== '' ? (
+                    <IDLink
+                      href={idnToLink(single.entity.entity_identifier) || ''}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {single.entity.entity_identifier || ''}
+                    </IDLink>
+                  ) : (
+                    <ID>{single.entity.entity_identifier || ''}</ID>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableWrapper>
     </Margin>
   )
 }

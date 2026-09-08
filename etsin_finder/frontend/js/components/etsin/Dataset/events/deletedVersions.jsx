@@ -12,7 +12,7 @@ import Translate from '@/utils/Translate'
 
 import { useStores } from '@/stores/stores'
 
-import { Table, IDLink, Margin } from './common'
+import { Table, TableWrapper, IDLink, Margin } from './common'
 
 const DeletedVersions = () => {
   const {
@@ -29,39 +29,41 @@ const DeletedVersions = () => {
 
   return (
     <Margin>
-      <h2>
+      <h2 id="deleted-versions-title">
         <Translate content="dataset.events_idn.deleted_versions.title" />
       </h2>
-      <Table>
-        <thead>
-          <tr>
-            <th>
-              <Translate content="dataset.events_idn.deleted_versions.version" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.deleted_versions.date" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.deleted_versions.link_to_dataset" />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {otherDeletedVersions.map(single => (
-            <tr key={single.identifier}>
-              <td lang={single.label}>{single.label}</td>
-              <td lang={single.dateRemoved}>{single.dateRemoved}</td>
-              <td>
-                {
-                  <IDLink href={single.url} rel="noopener noreferrer" target="_blank">
-                    {single.identifier}
-                  </IDLink>
-                }
-              </td>
+      <TableWrapper role="region" aria-labelledby="deleted-versions-title" tabIndex={0}>
+        <Table>
+          <thead>
+            <tr>
+              <th>
+                <Translate content="dataset.events_idn.deleted_versions.version" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.deleted_versions.date" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.deleted_versions.link_to_dataset" />
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {otherDeletedVersions.map(single => (
+              <tr key={single.identifier}>
+                <td lang={single.label}>{single.label}</td>
+                <td lang={single.dateRemoved}>{single.dateRemoved}</td>
+                <td>
+                  {
+                    <IDLink href={single.url} rel="noopener noreferrer" target="_blank">
+                      {single.identifier}
+                    </IDLink>
+                  }
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableWrapper>
     </Margin>
   )
 }

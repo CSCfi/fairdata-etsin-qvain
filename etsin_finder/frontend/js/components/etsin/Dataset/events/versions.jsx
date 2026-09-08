@@ -13,7 +13,7 @@ import Translate from '@/utils/Translate'
 import idnToLink from '@/utils/idnToLink'
 import { useStores } from '@/stores/stores'
 
-import { Table, ID, IDLink, Margin } from './common'
+import { Table, TableWrapper, ID, IDLink, Margin } from './common'
 
 const Versions = () => {
   const {
@@ -55,48 +55,50 @@ const Versions = () => {
 
   return (
     <Margin>
-      <h2>
+      <h2 id="versions-title">
         <Translate content="dataset.events_idn.versions.title" />
       </h2>
-      <Table>
-        <thead>
-          <tr>
-            <th>
-              <Translate content="dataset.events_idn.versions.type" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.versions.number" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.versions.name" />
-            </th>
-            <th>
-              <Translate content="dataset.events_idn.versions.idn" />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {versions.map(single => (
-            <tr key={single.identifier || ''}>
-              <Translate
-                component="td"
-                content={`dataset.events_idn.versions.types.${single.type}`}
-              />
-              <td lang={single.label}>{single.label}</td>
-              <td lang={single.title}>{single.title}</td>
-              <td>
-                {single.url ? (
-                  <IDLink href={single.url} rel="noopener noreferrer" target="_blank">
-                    {single.url}
-                  </IDLink>
-                ) : (
-                  <ID>{single.preferredIdentifier}</ID>
-                )}
-              </td>
+      <TableWrapper role="region" aria-labelledby="versions-title" tabIndex={0}>
+        <Table>
+          <thead>
+            <tr>
+              <th>
+                <Translate content="dataset.events_idn.versions.type" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.versions.number" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.versions.name" />
+              </th>
+              <th>
+                <Translate content="dataset.events_idn.versions.idn" />
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {versions.map(single => (
+              <tr key={single.identifier || ''}>
+                <Translate
+                  component="td"
+                  content={`dataset.events_idn.versions.types.${single.type}`}
+                />
+                <td lang={single.label}>{single.label}</td>
+                <td lang={single.title}>{single.title}</td>
+                <td>
+                  {single.url ? (
+                    <IDLink href={single.url} rel="noopener noreferrer" target="_blank">
+                      {single.url}
+                    </IDLink>
+                  ) : (
+                    <ID>{single.preferredIdentifier}</ID>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableWrapper>
     </Margin>
   )
 }
