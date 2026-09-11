@@ -19,27 +19,25 @@ const FrontPageV3 = () => {
   useEffect(() => {
     Accessibility.handleNavigation('home')
     recordEvent('HOME')
-     
+
     fetchOverallCount()
   }, [fetchOverallCount, overallCount, recordEvent, Accessibility])
 
   return (
     <div className="search-page">
       <HeroBanner className="hero-primary">
-        {overallCount && (
-          <div className="container">
-            <section className="text-center">
-              <h1>
-                <Translate content="home.titleV3" />
-                &nbsp;
-                {overallCount !== null && (
-                  <Translate with={{ count: overallCount }} content="home.count" />
-                )}
-              </h1>
-              <SearchBar />
-            </section>
-          </div>
-        )}
+        <div className="container">
+          <section className="text-center">
+            <h1>
+              <Translate content="home.titleV3" />
+              &nbsp;
+              {overallCount > 0 && (
+                <Translate with={{ count: overallCount }} content="home.count" />
+              )}
+            </h1>
+            <SearchBar />
+          </section>
+        </div>
       </HeroBanner>
       <div className="container">
         <div className="regular-row">

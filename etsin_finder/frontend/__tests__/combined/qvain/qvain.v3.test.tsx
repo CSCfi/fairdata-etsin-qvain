@@ -2,14 +2,14 @@ import { ThemeProvider } from 'styled-components'
 import MockAdapter from 'axios-mock-adapter'
 import axios from 'axios'
 import ReactModal from 'react-modal'
-import { Route, Routes, useLocation } from 'react-router'
+import { Route, Routes, useLocation, type Location as LocationType } from 'react-router'
 
 import { waitFor, screen, render, within, waitForElementToBeRemoved } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { parseISO } from 'date-fns'
 
 import etsinTheme from '@/styles/theme'
-import { buildStores } from '@/stores'
+import { buildStores, type Stores } from '@/stores'
 import EnvClass from '@/stores/domain/env'
 import { StoresProvider } from '@/stores/stores'
 import Qvain from '@/components/qvain/views/main'
@@ -30,7 +30,7 @@ ReactModal.setAppElement(document.createElement('div'))
 // Replace debounce milliseconds with 0
 vi.mock('lodash-es', async () => {
   const actual = await vi.importActual('lodash-es')
-  return { ...actual, debounce: f => actual.debounce(f, 0) }
+  return { ...actual, debounce: (f: any) => (actual as any).debounce(f, 0) }
 })
 
 vi.setConfig({ testTimeout: 25000 })
@@ -39,6 +39,7 @@ import { dataset_open_a_catalog_expanded as dataset } from '@testdata/metaxv3/da
 import {
   data_catalog_ida as idaCatalog,
   data_catalog_att as attCatalog,
+  data_catalog_att,
 } from '@testdata/metaxv3/refs/data_catalogs.data'
 
 const daasCatalog = {
@@ -71,9 +72,9 @@ beforeEach(() => {
 })
 
 // rendering helpers
-const getSection = name => screen.getByRole('heading', { name }).parentElement
+const getSection = (name: string | RegExp) => screen.getByRole('heading', { name }).parentElement
 
-let routerLocation
+let routerLocation: LocationType<any>
 
 const Location = () => {
   // Helper component to keep track of router location
@@ -82,9 +83,9 @@ const Location = () => {
   return null
 }
 
-let stores
+let stores: Stores
 
-const renderQvain = async (overrides = {}, { initialPath, catalogOverrides = {} } = {}) => {
+const renderQvain = async (overrides = {}, { initialPath = '', catalogOverrides = {} } = {}) => {
   const metaxDataset = { ...dataset, ...overrides }
   const publishedDataset = { ...dataset, ...overrides, state: 'published' }
   const linkedDatasetDraft = {
@@ -130,7 +131,8 @@ const renderQvain = async (overrides = {}, { initialPath, catalogOverrides = {} 
   // When loading an existing dataset, catalog is included in the payload (?expand_catalog=true).
   // When creating new dataset, catalogs need to be loaded separately.
   for (const catalog of Object.values(catalogs)) {
-    mockAdapter.onGet(`https://metaxv3:443/v3/data-catalogs/${catalog.id}`).reply(200, catalog)
+    const id: string = (catalog as any).id
+    mockAdapter.onGet(`https://metaxv3:443/v3/data-catalogs/${id}`).reply(200, catalog)
   }
 
   document.cookie = 'etsin_app=qvain' // sets etsin_app
@@ -175,19 +177,24 @@ const renderQvain = async (overrides = {}, { initialPath, catalogOverrides = {} 
   }
 }
 
-const renderSection = async (name, overrides) => {
+const renderSection = async (
+  name: string | RegExp,
+  overrides?: Parameters<typeof renderQvain>[0]
+) => {
   await renderQvain(overrides)
-  return getSection(name)
+  let section = getSection(name)
+  expect(section).not.toBeNullable()
+  return section!
 }
 
 describe('Qvain with new dataset', () => {
   it('shows "permit" access type for IDA dataset', async () => {
     await renderQvain({}, { initialPath: '/dataset' })
-    let idaButton = screen.getByText('Choose "IDA"', { exact: false }).closest('button')
+    let idaButton = screen.getByText('Choose "IDA"', { exact: false }).closest('button')!
     expect(idaButton).not.toHaveClass('selected')
     await userEvent.click(idaButton)
 
-    idaButton = screen.getByText('Choose "IDA"', { exact: false }).closest('button')
+    idaButton = screen.getByText('Choose "IDA"', { exact: false }).closest('button')!
     expect(idaButton).toHaveClass('selected')
 
     await userEvent.click(screen.getByLabelText(/Access Type/))
@@ -204,11 +211,11 @@ describe('Qvain with new dataset', () => {
     await renderQvain({}, { initialPath: '/dataset' })
     let attButton = screen
       .getByText('Choose "Remote Resources"', { exact: false })
-      .closest('button')
+      .closest('button')!
     expect(attButton).not.toHaveClass('selected')
     await userEvent.click(attButton)
 
-    attButton = screen.getByText('Choose "Remote Resources"', { exact: false }).closest('button')
+    attButton = screen.getByText('Choose "Remote Resources"', { exact: false }).closest('button')!
     expect(attButton).toHaveClass('selected')
 
     await userEvent.click(screen.getByLabelText(/Access Type/))
@@ -229,15 +236,15 @@ describe('Qvain with an opened dataset', () => {
   })
 
   it('shows DOI option as checked by default after selecting IDA catalog', async () => {
-    const section = await renderSection(/Data Origin/)
-    const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')
+    const section = (await renderSection(/Data Origin/))!
+    const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')!
     await userEvent.click(idaButton)
     expect(within(section).getByLabelText('to have a DOI', { exact: false })).toBeChecked()
   })
 
   it('shows DOI option as unchecked due to user action after selecting IDA catalog', async () => {
-    const section = await renderSection(/Data Origin/)
-    const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')
+    const section = (await renderSection(/Data Origin/))!
+    const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')!
     const doiSelector = within(section).getByLabelText('to have a DOI', { exact: false })
 
     await userEvent.click(idaButton)
@@ -249,11 +256,11 @@ describe('Qvain with an opened dataset', () => {
   })
 
   it('shows DOI option as checked due to user action after selecting IDA catalog', async () => {
-    const section = await renderSection(/Data Origin/)
-    const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')
+    const section = (await renderSection(/Data Origin/))!
+    const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')!
     const remoteResourcesButton = within(section)
       .getByText('Choose "Remote Resources', { exact: false })
-      .closest('button')
+      .closest('button')!
     const doiSelector = within(section).getByLabelText('to have a DOI', { exact: false })
 
     await userEvent.click(idaButton)
@@ -301,7 +308,7 @@ describe('Qvain with an opened dataset', () => {
         persistent_identifier: null,
       })
 
-      const idaButton = screen.getByText('Choose "IDA"', { exact: false }).closest('button')
+      const idaButton = screen.getByText('Choose "IDA"', { exact: false }).closest('button')!
 
       // doiSelector:
       expect(screen.queryByLabelText('to have a DOI', { exact: false })).not.toBeInTheDocument()
@@ -404,7 +411,7 @@ describe('Qvain with an opened dataset', () => {
 
   it('adds actor in modal', async () => {
     const section = await renderSection(/Actors/)
-    const getActorLabels = elem =>
+    const getActorLabels = (elem: HTMLElement) =>
       Array.from(elem.getElementsByClassName('actor-label')).map(v => v.textContent)
     expect(getActorLabels(section)).toEqual([
       'Kone Foundation / Creator / Curator',
@@ -420,7 +427,7 @@ describe('Qvain with an opened dataset', () => {
     expect(within(modal).getByRole('heading', { name: 'Edit actor' })).toBeInTheDocument()
     await userEvent.click(within(modal).getByLabelText('Rights holder'))
     await userEvent.type(within(modal).getByLabelText('Name', { exact: false }), 'Teppo Testaaja')
-    await userEvent.click(modal.querySelector('#orgField'))
+    await userEvent.click(modal.querySelector('#orgField')!)
     await userEvent.click(within(modal).getByText('Test org, Test dept'))
     await userEvent.click(within(modal).getByText('Apply changes'))
 
@@ -434,7 +441,7 @@ describe('Qvain with an opened dataset', () => {
 
   it('adds provenance in modal', async () => {
     const section = await renderSection('History and events (provenance)')
-    const getLabels = elem =>
+    const getLabels = (elem: HTMLElement) =>
       Array.from(elem.getElementsByClassName('item-label')).map(v => v.textContent)
     expect(getLabels(section)).toEqual(['This thing happened'])
 
@@ -458,7 +465,7 @@ describe('Qvain with an opened dataset', () => {
     expect(within(modal).getByText('Great location')).toBeInTheDocument()
 
     // add person that already exists in the dataset
-    await userEvent.click(document.getElementById('actors-select'))
+    await userEvent.click(document.getElementById('actors-select')!)
     await userEvent.click(within(modal).getByText('Kuvitteellinen Henkilö / Creator'))
     expect(within(modal).getByText('Kuvitteellinen Henkilö / Creator')).toBeInTheDocument()
 
@@ -481,7 +488,7 @@ describe('Qvain with an opened dataset', () => {
     const section = await renderSection('Description')
     const multivalue = within(section)
       .getByLabelText(label, { exact: false })
-      .closest('[class*=control]')
+      .closest('[class*=control]') as HTMLElement
     for (const value of values) {
       expect(within(multivalue).getByText(value, { exact })).toBeInTheDocument()
     }
@@ -597,9 +604,9 @@ describe('Qvain with an opened dataset', () => {
     ]
 
     // fields missing from original that may be added to submit data
-    const expectedExtra = []
+    const expectedExtra: (string | RegExp)[] = []
 
-    await renderQvain({ data_catalog: 'urn:nbn:fi:att:data-catalog-att' })
+    await renderQvain({ data_catalog: data_catalog_att })
     const submitButton = await waitFor(() => {
       const button = screen.getByRole('button', { name: 'Save as draft' })
       expect(button).not.toBeDisabled()
@@ -615,7 +622,7 @@ describe('Qvain with an opened dataset', () => {
   describe('updating cumulative state', () => {
     it('updates cumulative state for draft', async () => {
       await renderQvain({ cumulative_state: 0 })
-      const cumulativeSelection = screen.getByText('Cumulative dataset').closest('div')
+      const cumulativeSelection = screen.getByText('Cumulative dataset').closest('div')!
       const cumulativeButton = within(cumulativeSelection).getByLabelText('Yes.', { exact: false })
       await userEvent.click(cumulativeButton)
       const submitButton = await waitFor(() => {
@@ -630,7 +637,7 @@ describe('Qvain with an opened dataset', () => {
 
     it('closes published cumulative dataset', async () => {
       await renderQvain({ cumulative_state: 1, state: 'published' })
-      const cumulativeSelection = screen.getByText('Cumulative dataset').closest('div')
+      const cumulativeSelection = screen.getByText('Cumulative dataset').closest('div')!
       const nonCumulativeButton = within(cumulativeSelection).getByRole('button', {
         name: 'Turn non-cumulative',
       })
@@ -738,7 +745,7 @@ describe('Qvain with an opened dataset', () => {
     expect(espooAddress).toBeInTheDocument()
 
     // open modal
-    const editButton = within(espooAddress.closest('div')).getByRole('button', { name: 'Edit' })
+    const editButton = within(espooAddress.closest('div')!).getByRole('button', { name: 'Edit' })
     await userEvent.click(editButton)
     const modal = screen.getByRole('dialog')
     expect(
@@ -746,18 +753,18 @@ describe('Qvain with an opened dataset', () => {
     ).toBeInTheDocument()
 
     // check input values are present
-    expect(within(modal).getByLabelText('Name*').value).toEqual('Another Random Address in Espoo')
-    expect(within(modal).getByLabelText('Address').value).toEqual('Itätuulenkuja 3, Espoo')
-    expect(within(modal).getByLabelText('Altitude').value).toEqual('1337')
+    expect(within(modal).getByLabelText('Name*')).toHaveValue('Another Random Address in Espoo')
+    expect(within(modal).getByLabelText('Address')).toHaveValue('Itätuulenkuja 3, Espoo')
+    expect(within(modal).getByLabelText('Altitude')).toHaveValue('1337')
 
     expect(
-      within(document.getElementById('location-input')).getByText('Tapiola')
+      within(document.getElementById('location-input')!).getByText('Tapiola')
     ).toBeInTheDocument()
 
     const customGeometry = within(modal)
       .getByText('Add geometry using WKT format in WGS84 coordinate system')
       .closest('div')
-    expect(within(customGeometry).getByDisplayValue('POINT(22 61)')).toBeInTheDocument()
+    expect(within(customGeometry!).getByDisplayValue('POINT(22 61)')).toBeInTheDocument()
   })
 
   it('shows relation in modal', async () => {
@@ -768,7 +775,7 @@ describe('Qvain with an opened dataset', () => {
     expect(relationItem).toBeInTheDocument()
 
     // open modal
-    const editButton = within(relationItem.closest('div')).getByRole('button', { name: 'Edit' })
+    const editButton = within(relationItem.closest('div')!).getByRole('button', { name: 'Edit' })
     await userEvent.click(editButton)
     const modal = screen.getByRole('dialog')
     expect(
@@ -777,23 +784,21 @@ describe('Qvain with an opened dataset', () => {
 
     // check that input values are present
     expect(
-      within(document.getElementById('entityType-input')).getByText('Dataset')
+      within(document.getElementById('entityType-input')!).getByText('Dataset')
     ).toBeInTheDocument()
     expect(
-      within(document.getElementById('relationType-input')).getByText('Cites')
+      within(document.getElementById('relationType-input')!).getByText('Cites')
     ).toBeInTheDocument()
 
-    expect(within(modal).getByLabelText('Name', { exact: false }).value).toEqual('Related dataset')
-    expect(within(modal).getByLabelText('Description').value).toEqual(
+    expect(within(modal).getByLabelText('Name', { exact: false })).toHaveValue('Related dataset')
+    expect(within(modal).getByLabelText('Description')).toHaveValue(
       'This is the description of a dataset.'
     )
-    expect(within(modal).getByLabelText('Identifier').value).toEqual('doi:some_dataset')
+    expect(within(modal).getByLabelText('Identifier')).toHaveValue('doi:some_dataset')
   })
 
   it('shows remote resources in modal', async () => {
-    const section = await renderSection(/Data Origin/, {
-      data_catalog: 'urn:nbn:fi:att:data-catalog-att',
-    })
+    const section = await renderSection(/Data Origin/, { data_catalog: data_catalog_att })
 
     // "Remote Resources" should be selected
     const attButton = within(section)
@@ -803,29 +808,27 @@ describe('Qvain with an opened dataset', () => {
 
     // open modal
     const remoteResource = within(section).getByText('Dataset Remote Resource')
-    const editButton = within(remoteResource.closest('div')).getByRole('button', { name: 'Edit' })
+    const editButton = within(remoteResource.closest('div')!).getByRole('button', { name: 'Edit' })
     await userEvent.click(editButton)
     const modal = screen.getByRole('dialog')
     expect(within(modal).getByRole('heading', { name: 'Edit remote resource' })).toBeInTheDocument()
 
     // check input values are present
-    expect(within(modal).getByLabelText('Title', { exact: false }).value).toEqual(
+    expect(within(modal).getByLabelText('Title', { exact: false })).toHaveValue(
       'Dataset Remote Resource'
     )
     const tabFi = within(modal).getByRole('tab', { name: 'Finnish' })
     await userEvent.click(tabFi)
-    expect(within(modal).getByLabelText('Title', { exact: false }).value).toEqual(
-      'Ulkoinen resurssi'
-    )
+    expect(within(modal).getByLabelText('Title', { exact: false })).toHaveValue('Ulkoinen resurssi')
 
-    expect(within(modal).getByLabelText('Access URL').value).toEqual('https://access.url')
-    expect(within(modal).getByLabelText('Download URL').value).toEqual('https://download.url')
+    expect(within(modal).getByLabelText('Access URL')).toHaveValue('https://access.url')
+    expect(within(modal).getByLabelText('Download URL')).toHaveValue('https://download.url')
 
     expect(
-      within(within(modal).getByText('Use Category').closest('div')).getByText('Source material')
+      within(within(modal).getByText('Use Category').closest('div')!).getByText('Source material')
     ).toBeInTheDocument()
     expect(
-      within(within(modal).getByText('File Type').closest('div')).getByText('Audiovisual')
+      within(within(modal).getByText('File Type').closest('div')!).getByText('Audiovisual')
     ).toBeInTheDocument()
     expect(within(modal).queryByLabelText(/Data service/i)).not.toBeInTheDocument()
   })
@@ -835,7 +838,7 @@ describe('Qvain with an opened dataset', () => {
       data_catalog: attCatalogWithDataServices,
       remote_resources: [],
     })
-    const section = getSection(/Data Origin/)
+    const section = getSection(/Data Origin/)!
 
     const addButton = within(section).getByText('Add remote resource')
     await userEvent.click(addButton)
@@ -857,10 +860,10 @@ describe('Qvain with an opened dataset', () => {
       access_rights: access_rights_embargo,
     })
 
-    expect(within(section).getByLabelText('Embargo expiration date').value).toEqual('12/24/2023')
+    expect(within(section).getByLabelText('Embargo expiration date')).toHaveValue('12/24/2023')
 
     expect(
-      within(within(section).getByText('Restriction Grounds').closest('div')).getByText(
+      within(within(section).getByText('Restriction Grounds').closest('div')!).getByText(
         'Restriced access for research based on contract'
       )
     ).toBeInTheDocument()
@@ -883,7 +886,7 @@ describe('Qvain with an opened dataset', () => {
     ]
 
     // fields missing from original that may be added to submit data
-    const expectedExtra = []
+    const expectedExtra: (string | RegExp)[] = []
 
     await renderQvain({
       access_rights: access_rights_embargo,
@@ -909,10 +912,10 @@ describe('Qvain with an opened dataset', () => {
       expect(
         screen.getByText(
           'The dataset is being processed by the Digital Preservation Service.' +
-          ' You can view metadata but cannot make any changes.'
+            ' You can view metadata but cannot make any changes.'
         )
       ).toBeInTheDocument()
-      const input = document.getElementById('titleInput')
+      const input = document.getElementById('titleInput')!
       expect(input.hasAttribute('disabled')).toBe(true)
     })
 
@@ -923,7 +926,7 @@ describe('Qvain with an opened dataset', () => {
           'NOTE! Changes made to the metadata do NOT affect the version in Digital Preservation but are only visible in Etsin.'
         )
       ).toBeInTheDocument()
-      const input = document.getElementById('titleInput')
+      const input = document.getElementById('titleInput')!
       expect(input.hasAttribute('disabled')).toBe(false)
     })
   })
@@ -1186,7 +1189,9 @@ describe('Qvain with an opened dataset', () => {
 
     // Change admin org to org-2 (user doesn't have admin rights to org-2)
     // Since we're using a linked draft, the select is disabled, so we set it directly in the store
-    const org2Option = stores.Qvain.AdminOrg.adminOrgOptions.find(org => org.value === 'org-2')
+    const org2Option = stores.Qvain.AdminOrg.adminOrgOptions.find(
+      (org: any) => org.value === 'org-2'
+    )
     expect(org2Option).toBeDefined()
     stores.Qvain.AdminOrg.setSelectedAdminOrg(org2Option)
 
@@ -1301,7 +1306,9 @@ describe('Qvain with an opened dataset', () => {
     await waitFor(() => {
       expect(stores.Qvain.AdminOrg.adminOrgOptions.length).toBeGreaterThan(0)
     })
-    expect(stores.Qvain.AdminOrg.adminOrgOptions.find(org => org.value === 'org-1')).toBeDefined()
+    expect(
+      stores.Qvain.AdminOrg.adminOrgOptions.find((org: any) => org.value === 'org-1')
+    ).toBeDefined()
 
     stores.Qvain.AdminOrg.selectDefaultAdminOrg()
 
@@ -1317,7 +1324,9 @@ describe('Qvain with an opened dataset', () => {
 
     // Change admin org to org-2 (user doesn't have admin rights to org-2)
     // Since we're using a linked draft, the select is disabled, so we set it directly in the store
-    const org2Option = stores.Qvain.AdminOrg.adminOrgOptions.find(org => org.value === 'org-2')
+    const org2Option = stores.Qvain.AdminOrg.adminOrgOptions.find(
+      (org: any) => org.value === 'org-2'
+    )
     expect(org2Option).toBeDefined()
     stores.Qvain.AdminOrg.setSelectedAdminOrg(org2Option)
 

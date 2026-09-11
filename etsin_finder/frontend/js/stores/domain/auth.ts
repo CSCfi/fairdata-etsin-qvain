@@ -26,6 +26,7 @@ const UserSchema = yup.object().shape({
   availableAdminOrganizations: yup.array().of(AdminOrganizationSchema).default([]),
   defaultAdminOrganization: AdminOrganizationSchema.nullable().default(null),
   groups: yup.array().of(yup.string().required()).default([]),
+  isPASManagementUser: yup.bool().default(false),
 })
 
 export type User = yup.InferType<typeof UserSchema>
@@ -172,6 +173,7 @@ class Auth {
         availableAdminOrganizations: data.available_admin_organizations,
         defaultAdminOrganization: data.default_admin_organization,
         groups: data.groups,
+        isPASManagementUser: data.is_pas_management_user,
       })
       this.setLoginError()
     } catch (err) {

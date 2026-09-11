@@ -6,7 +6,7 @@ const datasets = {
     searchTitle: 'Search from the list (to filter the datasets)',
     placeholder: 'Filter datasets by name',
     searchTitleShort: 'Search datasets',
-    onlyManualApproval: 'Only datasets that require DAC process'
+    onlyManualApproval: 'Only datasets that require DAC process',
   },
   sort: {
     label: 'Sort by:',
@@ -17,6 +17,7 @@ const datasets = {
   },
   help: 'Choose a dataset to edit or create a new dataset',
   createButton: 'Describe a dataset',
+  createPasButton: 'Describe a dataset for DPS',
   state: {
     draft: 'Draft',
     published: 'Published',
@@ -24,7 +25,7 @@ const datasets = {
   },
   preservation: {
     label: 'DPS',
-    processing: 'DPS processing'
+    processing: 'DPS processing',
   },
   tableRows: {
     id: 'ID',

@@ -26,6 +26,9 @@ export class CommonAdapter {
 }
 
 export class ListAdapter extends CommonAdapter {
+  /** @type {string} */
+  V3FieldName
+
   constructor(args) {
     super(args)
     this.mandatoryArgs = [...this.mandatoryArgs, 'V3FieldName']

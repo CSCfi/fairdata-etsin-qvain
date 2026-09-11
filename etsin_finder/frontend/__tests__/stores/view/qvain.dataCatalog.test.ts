@@ -4,6 +4,7 @@ import LocaleClass from '../../../js/stores/view/locale'
 import QvainClass from '../../../js/stores/view/qvain'
 import AuthClass from '@/stores/domain/auth'
 import type Qvain from '../../../js/stores/view/qvain'
+import OrgReferences from '@/stores/view/qvain/qvain.orgReferences.v3'
 
 describe('data catalog', () => {
   let Qvain: Qvain
@@ -12,7 +13,7 @@ describe('data catalog', () => {
     const Env = new EnvClass()
     const Auth = new AuthClass(Env)
     const Locale = new LocaleClass(Env)
-    Qvain = new QvainClass(Env, Auth, Locale)
+    Qvain = new QvainClass(Env, Auth, Locale, new OrgReferences(Env))
   })
 
   test('DaaS catalog should always use URN', () => {

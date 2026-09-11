@@ -17,6 +17,7 @@ const datasets = {
   },
   help: 'Muokkaa olemassa olevaa aineistoa tai luo uusi',
   createButton: 'Luo uusi aineistokuvailu',
+  createPasButton: 'Luo uusi PAS-kuvailu',
   state: {
     draft: 'Luonnos',
     published: 'Julkaistu',

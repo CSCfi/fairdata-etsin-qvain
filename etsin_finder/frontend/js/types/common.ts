@@ -24,3 +24,5 @@ declare global {
     delay(ms: number): Promise<void>
   }
 }
+
+export type ValueOf<T> = T[keyof T]

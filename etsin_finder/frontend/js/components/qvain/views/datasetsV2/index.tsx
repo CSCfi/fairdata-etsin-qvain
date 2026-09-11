@@ -7,7 +7,7 @@ import Translate from '@/utils/Translate'
 import { useStores } from '../../utils/stores'
 import { QvainContainer, PageTitle } from '../../general/card'
 import { SaveButton } from '../../general/buttons'
-import NoticeBar from '../../../general/noticeBar'
+import NoticeBar from '../../../general/NoticeBar'
 import Tabs from './tabs'
 import Table from './table'
 import RemoveModal from './removeModal'
@@ -15,6 +15,7 @@ import ShareModal from './ShareModal'
 import Search from './search'
 import Applications from './Applications'
 import ErrorBoundary from '@/components/general/errorBoundary'
+import FlaggedComponent from '@/components/general/flaggedComponent'
 
 export const Datasets = () => {
   const navigate = useNavigate()
@@ -24,6 +25,7 @@ export const Datasets = () => {
     QvainDatasets: { publishedDataset, setPublishedDataset, currentDatasets, tabs },
     Env: { getQvainUrl },
     Matomo: { recordEvent },
+    Locale: { translate },
   } = useStores()
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export const Datasets = () => {
         <PublishSuccess onClose={() => setPublishedDataset(null)}>
           <Translate
             content={
-              publishedDataset.isNew
+              (publishedDataset as any).isNew
                 ? 'qvain.submitStatus.success'
                 : 'qvain.submitStatus.editMetadataSuccess'
             }
@@ -48,15 +50,26 @@ export const Datasets = () => {
       <DatasetsContainer>
         <DatasetsHeader>
           <Translate content="qvain.datasets.help" />
-          <Translate
-            component={SaveButton}
+          <SaveButton
             onClick={() => {
               resetQvainStore()
               navigate(getQvainUrl('/dataset'))
             }}
-            content="qvain.datasets.createButton"
             data-cy="create-dataset"
-          />
+          >
+            {translate('qvain.datasets.createButton')}
+          </SaveButton>
+          <FlaggedComponent flag="QVAIN.PAS_DRAFTS">
+            <SaveButton
+              onClick={() => {
+                resetQvainStore()
+                navigate(getQvainUrl('/dataset?pas_draft=true'))
+              }}
+              data-cy="create-pas-draft"
+            >
+              {translate('qvain.datasets.createPasButton')}
+            </SaveButton>
+          </FlaggedComponent>
         </DatasetsHeader>
         <Tabs />
         <ErrorBoundary>

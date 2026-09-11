@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
-import PropTypes from 'prop-types'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faTimes } from '@fortawesome/free-solid-svg-icons'
 
@@ -9,6 +8,19 @@ import Translate from '@/utils/Translate'
 import checkColor from '../../styles/styledUtils'
 import { TransparentButton } from './Button'
 import withCustomProps from '@/utils/withCustomProps'
+
+type NoticeBarProps = {
+  children: React.ReactNode
+  bg?: string
+  color?: string
+  position?: string
+  z?: string
+  duration?: number
+  className?: string
+  onClose?: null | (() => void)
+  border?: boolean
+  borderColor?: string
+}
 
 const NoticeBar = ({
   children,
@@ -21,9 +33,9 @@ const NoticeBar = ({
   onClose = null,
   border = false,
   borderColor = '',
-}) => {
+}: NoticeBarProps) => {
   const [open, setOpen] = useState(true)
-  const timeout = useRef()
+  const timeout = useRef<any>()
 
   const handleClose = useCallback(() => {
     setOpen(false)
@@ -46,7 +58,6 @@ const NoticeBar = ({
       position={position}
       bg={bg}
       color={color}
-      open={open}
       className={className}
       border={border}
       borderColor={borderColor}
@@ -62,20 +73,15 @@ const NoticeBar = ({
   )
 }
 
-NoticeBar.propTypes = {
-  children: PropTypes.node.isRequired,
-  bg: PropTypes.string,
-  color: PropTypes.string,
-  position: PropTypes.string,
-  z: PropTypes.string,
-  duration: PropTypes.number,
-  className: PropTypes.string,
-  onClose: PropTypes.func,
-  border: PropTypes.bool,
-  borderColor: PropTypes.string,
+type BarProps = {
+  border?: boolean
+  z?: string
+  bg?: string
+  borderColor?: string
+  position?: string
 }
 
-const Bar = withCustomProps(styled.div)`
+const Bar = withCustomProps(styled.div<BarProps>)`
   width: 100%;
   z-index: ${p => p.z};
   background-color: ${props => checkColor(props.bg)};

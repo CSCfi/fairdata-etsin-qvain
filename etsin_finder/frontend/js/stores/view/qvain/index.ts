@@ -1,12 +1,13 @@
 import { isEqual } from 'lodash-es'
 import { observable, action, computed, toJS, runInAction } from 'mobx'
-import { cumulativeStateSchema, useDoiSchema, dataCatalogSchema } from './qvain.dataCatalog.schemas'
+import { cumulativeStateSchema, useDoiSchema } from './qvain.dataCatalog.schemas'
 import {
   ACCESS_TYPE_URL,
   CUMULATIVE_STATE,
   DATA_CATALOG_IDENTIFIER,
   REMOTE_RESOURCES_DATA_CATALOGS,
   FILES_DATA_CATALOGS,
+  type CumulativeState,
 } from '../../../utils/constants'
 import Sections from './qvain.sections'
 import QvainAdminOrg from './qvain.adminOrg'
@@ -26,17 +27,45 @@ import AbortClient, { ignoreAbort, isAbort } from '@/utils/AbortClient'
 import urls from '@/utils/urls'
 import removeEmpty from '@/utils/removeEmpty'
 import REMSApplications from './qvain.remsApplications'
+import type OrgReferences from './qvain.orgReferences.v3'
+import type Env from '@/stores/domain/env'
+import type Auth from '@/stores/domain/auth'
+import type Locale from '../locale'
+import {
+  dataCatalogSchema,
+  remsApplicationCountsSchema,
+  type ApplicationCounts,
+  type DataCatalog,
+} from './qvain.schemas'
+import safeValidateSync from '@/utils/safeValidateSync'
+
+interface HasIdentifier {
+  identifier: string
+}
+
+type PromptFunc = (resolve: any) => void
 
 class Qvain extends Resources {
-  constructor(Env, Auth, Locale, OrgReferences) {
+  Auth: Auth
+  Locale: Locale
+  ReferenceData: ReferenceData
+  SubmitV2: Submit
+  SubmitV3: SubmitV3
+  Sections: Sections
+  Files: ReturnType<typeof createQvainFilesStore>
+  Adapter: Adapter
+  Lock: Lock
+  Modals: Modals
+  AdminOrg: QvainAdminOrg
+  REMSApplications: REMSApplications
+
+  constructor(Env: Env, Auth: Auth, Locale: Locale, OrgReferences: OrgReferences) {
     super(Env, OrgReferences)
-    this.OrgReferences = OrgReferences
-    this.Env = Env
     this.Auth = Auth
     this.Locale = Locale
     this.ReferenceData = new ReferenceData(this)
-    this.SubmitV2 = new Submit(this, this.Env)
-    this.SubmitV3 = new SubmitV3(this, this.Env)
+    this.SubmitV2 = new Submit(this)
+    this.SubmitV3 = new SubmitV3(this)
     this.Sections = new Sections({ parent: this })
     this.Files = createQvainFilesStore(this, Auth)
     this.Adapter = new Adapter(this.Auth)
@@ -58,9 +87,7 @@ class Qvain extends Resources {
 
   useDoiSchema = useDoiSchema
 
-  dataCatalogSchema = dataCatalogSchema
-
-  @observable accessor original = undefined // used if editing, otherwise undefined
+  @observable accessor original: any = undefined // used if editing, otherwise undefined
 
   @observable accessor draftOfDataset = undefined // published revision of draft dataset
 
@@ -70,15 +97,17 @@ class Qvain extends Resources {
 
   @observable accessor unsupported = null
 
-  @observable accessor dataCatalogConfigs = {} // maps catalog ids to catalog objects
+  @observable accessor dataCatalogConfigs: Record<string, DataCatalog> = {} // maps catalog ids to catalog objects
 
-  @observable accessor basicDataCatalogsError = undefined
+  @observable accessor basicDataCatalogsError: any = undefined
 
   @observable accessor editorInitialized = false
 
   @observable accessor hasUnpublishedChanges = false
 
-  @action.bound setHasUnpublishedChanges(value) {
+  @observable accessor isPasDraft = false
+
+  @action.bound setHasUnpublishedChanges(value: boolean) {
     this.hasUnpublishedChanges = value
   }
 
@@ -108,7 +137,7 @@ class Qvain extends Resources {
       if (r.controller?.reset) {
         r.controller.reset()
       } else {
-        r.reset()
+        r.reset?.()
       }
     })
 
@@ -128,31 +157,30 @@ class Qvain extends Resources {
     }
   }
 
-  @action.bound setEditorInitialized(val) {
+  @action.bound setEditorInitialized(val: boolean) {
     this.editorInitialized = val
   }
 
   @action
-  setChanged = changed => {
+  setChanged = (changed: boolean) => {
     this.changed = changed
     if (changed) {
-      this.Submit.hasValidated = false
       this.Submit.prevalidate()
     }
   }
 
   // FILE PICKER STATE MANAGEMENT
 
-  @observable accessor dataCatalog = undefined
+  @observable accessor dataCatalog: string | undefined = undefined
 
   @observable accessor useDoi = false
 
   @observable accessor defaultDoi = true
 
-  @observable accessor cumulativeState = CUMULATIVE_STATE.NO
+  @observable accessor cumulativeState: CumulativeState = CUMULATIVE_STATE.NO
 
   // Used for updating cumulative state separately from rest of dataset in v2
-  @observable accessor newCumulativeState = CUMULATIVE_STATE.NO
+  @observable accessor newCumulativeState: CumulativeState = CUMULATIVE_STATE.NO
 
   @observable accessor inEdit = undefined
 
@@ -160,13 +188,13 @@ class Qvain extends Resources {
 
   @observable accessor clearMetadataModalFile = undefined
 
-  @observable accessor promptLooseActors = undefined
+  @observable accessor promptLooseActors: PromptFunc | undefined = undefined
 
-  @observable accessor promptLooseProvenances = undefined
+  @observable accessor promptLooseProvenances: PromptFunc | undefined = undefined
 
   @observable accessor provenancesWithNonExistingActors = []
 
-  @observable accessor remsApplicationCounts = undefined
+  @observable accessor remsApplicationCounts: ApplicationCounts | undefined = undefined
 
   client = new AbortClient()
 
@@ -176,16 +204,19 @@ class Qvain extends Resources {
 
   @observable accessor showFileMetadata = false
 
-  @action.bound setDatasetLoading(value) {
+  @action.bound setDatasetLoading(value: boolean) {
     this.datasetLoading = value
   }
 
-  @action.bound setDatasetError(value) {
+  @action.bound setDatasetError(value: any) {
     this.datasetError = value
   }
 
   @action.bound
-  async fetchDataset(identifier, { isTemplate = false, draftOf = null, loading = true } = {}) {
+  async fetchDataset(
+    identifier: string,
+    { isTemplate = false, draftOf = undefined, loading = true } = {}
+  ): Promise<void> {
     this.client.abort()
     const { metaxUrls } = this.Env
     this.datasetLoading = loading
@@ -222,7 +253,7 @@ class Qvain extends Resources {
         const catalog = result.data.data_catalog
         if (catalog) {
           runInAction(() => {
-            this.dataCatalogConfigs[catalog.id] = catalog
+            this.dataCatalogConfigs[catalog.id] = safeValidateSync(dataCatalogSchema, catalog)
           })
         }
       } else {
@@ -250,7 +281,7 @@ class Qvain extends Resources {
     }
   }
 
-  handleFetchDatasetError(e) {
+  handleFetchDatasetError(e: any) {
     if (isAbort(e)) {
       return
     }
@@ -286,7 +317,7 @@ class Qvain extends Resources {
   }
 
   @action
-  setDataCatalog = selectedDataCatalog => {
+  setDataCatalog = (selectedDataCatalog: string) => {
     this.dataCatalog = selectedDataCatalog
     this.setChanged(true)
 
@@ -306,17 +337,17 @@ class Qvain extends Resources {
       this.setUseDoi(this.defaultDoi)
     }
 
-    if (!FILES_DATA_CATALOGS.includes(selectedDataCatalog)) {
+    if (!FILES_DATA_CATALOGS.includes(selectedDataCatalog as any)) {
       this.Files.reset()
     }
 
-    if (!REMOTE_RESOURCES_DATA_CATALOGS.includes(selectedDataCatalog)) {
+    if (!REMOTE_RESOURCES_DATA_CATALOGS.includes(selectedDataCatalog as any)) {
       this.ExternalResources.reset()
     }
   }
 
   @computed get dataCatalogConfig() {
-    return this.dataCatalogConfigs[this.dataCatalog] || {}
+    return this.dataCatalogConfigs[this.dataCatalog as any] || {}
   }
 
   @action.bound async ensureBasicDataCatalogs() {
@@ -353,34 +384,34 @@ class Qvain extends Resources {
   }
 
   @action
-  setUseDoi = selectedUseDoiStatus => {
+  setUseDoi = (selectedUseDoiStatus: boolean) => {
     this.useDoi = selectedUseDoiStatus
   }
 
   @action
-  setDefaultDoi = isChecked => {
+  setDefaultDoi = (isChecked: boolean) => {
     this.defaultDoi = isChecked
   }
 
   @action
-  setCumulativeState = selectedCumulativeState => {
+  setCumulativeState = (selectedCumulativeState: CumulativeState) => {
     this.cumulativeState = selectedCumulativeState
     this.changed = true
   }
 
   @action
-  setNewCumulativeState = selectedCumulativeState => {
+  setNewCumulativeState = (selectedCumulativeState: CumulativeState) => {
     this.newCumulativeState = selectedCumulativeState
     this.changed = true
   }
 
   @action
-  setShowFileMetadata = selectedShowFileMetadata => {
+  setShowFileMetadata = (selectedShowFileMetadata: boolean) => {
     this.showFileMetadata = selectedShowFileMetadata
   }
 
   // Create new array by joining two arrays. If some objects have duplicate identifiers, use the object from the first array.
-  mergeArraysByIdentifier = (a, b) => {
+  mergeArraysByIdentifier = (a: HasIdentifier[], b: HasIdentifier[]) => {
     const result = [...a]
     b.forEach(item => {
       if (!result.some(other => other.identifier === item.identifier)) {
@@ -394,32 +425,15 @@ class Qvain extends Resources {
     return this.original?.identifier
   }
 
-  @computed
-  get getSelectedProject() {
-    return this.selectedProject
-  }
-
   @computed get isNewDataset() {
     return this.original === undefined
   }
 
-  @action setInEdit = selectedItem => {
-    this.inEdit = selectedItem
-  }
-
-  @action toggleInEdit = selectedItem => {
-    if (this.inEdit === selectedItem) {
-      this.inEdit = null
-    } else {
-      this.inEdit = selectedItem
-    }
-  }
-
-  @action setClearMetadataModalFile = file => {
+  @action setClearMetadataModalFile = (file: any) => {
     this.clearMetadataModalFile = file
   }
 
-  @action setMetadataModalFile = file => {
+  @action setMetadataModalFile = (file: any) => {
     this.metadataModalFile = file
   }
 
@@ -430,7 +444,7 @@ class Qvain extends Resources {
 
   // Dataset related
   // perform schema transformation METAX JSON -> etsin backend / internal schema
-  @action loadBasicFields = dataset => {
+  @action loadBasicFields = (dataset: any) => {
     const [researchDataset, tracker] = track(toJS(dataset.research_dataset))
     // avoid reporting fields as unsupported when they are automatically defined by metax
     touch(
@@ -442,7 +456,7 @@ class Qvain extends Resources {
       if (r.adapter?.fromMetaxV3) {
         r.adapter.fromMetaxV3(researchDataset[r.adapter.V3FieldName])
       } else {
-        r.fromBackend(researchDataset, this, tracker)
+        r.fromBackend!(researchDataset, this)
       }
     })
 
@@ -450,7 +464,7 @@ class Qvain extends Resources {
   }
 
   // load fields that won't be duplicated by template copy
-  @action loadStatusAndFileFields = async dataset => {
+  @action loadStatusAndFileFields = async (dataset: any) => {
     this.deprecated = dataset.deprecated
 
     // Load data catalog
@@ -511,9 +525,9 @@ class Qvain extends Resources {
     try {
       const res = await this.client.get(url)
       runInAction(() => {
-        this.remsApplicationCounts = res.data
+        this.remsApplicationCounts = safeValidateSync(remsApplicationCountsSchema, res.data)
       })
-    } catch (err) {
+    } catch (err: any) {
       // When an admin changes the admin organization and
       // loses write access to dataset, we should not throw an error here
       if (err.response?.status !== 403) {
@@ -534,7 +548,7 @@ class Qvain extends Resources {
     }
 
     // Check if terms have changed
-    const normalize = val => (val ? removeEmpty(toJS(val)) : null)
+    const normalize = (val: any) => (val ? removeEmpty(toJS(val)) : null)
     const rights = normalize(publishedDataset.research_dataset.access_rights)
     if (!isEqual(normalize(this.DataAccess.terms.value), rights.data_access_terms)) {
       return true
@@ -542,9 +556,9 @@ class Qvain extends Resources {
 
     // Check if licenses have changed
     // Currently checks only urls, not additional fields not supported by Qvain
-    const oldLicenses = rights.license?.map(l => l.license || l.identifier) || []
+    const oldLicenses = rights.license?.map((l: any) => l.license || l.identifier) || []
     oldLicenses.sort()
-    const newLicenses = this.Licenses.storage.map(l => l.otherLicenseUrl || l.identifier)
+    const newLicenses = this.Licenses.storage.map((l: any) => l.otherLicenseUrl || l.identifier)
     newLicenses.sort()
     if (!isEqual(newLicenses, oldLicenses)) {
       return true
@@ -554,10 +568,13 @@ class Qvain extends Resources {
   }
 
   @computed get hasApprovedREMSApplications() {
-    return this.remsApplicationCounts?.approved > 0
+    if (!this.remsApplicationCounts) {
+      return false
+    }
+    return this.remsApplicationCounts.approved > 0
   }
 
-  @action editDataset = async (dataset, { draftOf = undefined } = {}) => {
+  @action editDataset = async (dataset: any, { draftOf = undefined } = {}) => {
     this.resetQvainStore()
     this.Submit.reset()
     let v2Dataset = dataset
@@ -582,7 +599,7 @@ class Qvain extends Resources {
     this.Sections.expandPopulatedSections(v2Dataset.research_dataset)
   }
 
-  @action resetWithTemplate = async dataset => {
+  @action resetWithTemplate = async (dataset: any) => {
     this.resetQvainStore()
     let v2Dataset = dataset
     if (this.Env.Flags.flagEnabled('QVAIN.METAX_V3.FRONTEND')) {
@@ -600,7 +617,17 @@ class Qvain extends Resources {
     this.setChanged(true)
   }
 
-  @action setOriginal = newOriginal => {
+  @action.bound setIsPasDraft(val: boolean) {
+    this.isPasDraft = val
+  }
+
+  @action.bound initPasDraft() {
+    this.resetQvainStore()
+    this.setDataCatalog(DATA_CATALOG_IDENTIFIER.IDA)
+    this.setIsPasDraft(true)
+  }
+
+  @action setOriginal = (newOriginal: any) => {
     this.original = newOriginal
   }
 
@@ -689,6 +716,9 @@ class Qvain extends Resources {
 
   @computed
   get isDataCatalogDecided() {
+    if (this.isPasDraft) {
+      return true
+    }
     const isDataCatalogNotDecided =
       !this.original?.data_catalog ||
       this.original?.data_catalog?.identifier === DATA_CATALOG_IDENTIFIER.DFT

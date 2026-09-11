@@ -10,7 +10,7 @@ export const cumulativeStateSchema = yup
 export const useDoiSchema = yup.boolean()
 
 // Data catalog
-export const dataCatalogSchema = yup
+export const dataCatalogIdSchema = yup
   .string()
   .required('qvain.validationMessages.files.dataCatalog.required')
   .matches(
@@ -80,9 +80,7 @@ const filePathPattern =
 export const isValidFilePath = value => filePathPattern.test(value)
 
 const urlSchema = message =>
-  yup
-    .string()
-    .test('http-url', message, value => !value || isValidHttpUrl(value))
+  yup.string().test('http-url', message, value => !value || isValidHttpUrl(value))
 
 export const externalResourceAccessUrlSchema = yup
   .string()

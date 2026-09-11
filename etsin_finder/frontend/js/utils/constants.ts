@@ -1,5 +1,7 @@
 // Constants used in Etsin and Qvain
 
+import type { ValueOf } from '@/types/common'
+
 export const DOWNLOAD_API_REQUEST_STATUS = {
   PENDING: 'PENDING',
   STARTED: 'STARTED',
@@ -26,7 +28,10 @@ export const DATA_CATALOG_IDENTIFIER = {
 
 export const REMOTE_RESOURCES_DATA_CATALOGS = [DATA_CATALOG_IDENTIFIER.ATT] as const
 
-export const FILES_DATA_CATALOGS = [DATA_CATALOG_IDENTIFIER.IDA, DATA_CATALOG_IDENTIFIER.PAS] as const
+export const FILES_DATA_CATALOGS = [
+  DATA_CATALOG_IDENTIFIER.IDA,
+  DATA_CATALOG_IDENTIFIER.PAS,
+] as const
 
 export const REMS_URL = 'https://vm1446.kaj.pouta.csc.fi'
 
@@ -44,7 +49,7 @@ export const FAIRDATA_WEBSITE_URL = {
   LUMIAIF: {
     FI: 'https://docs.lumi-supercomputer.eu/laif/data/daas-guide/',
     EN: 'https://docs.lumi-supercomputer.eu/laif/data/daas-guide/',
-  }
+  },
 }
 
 export const LUMI_AIF_PORTAL_URL = 'https://lumi-ai-factory.eu/'
@@ -63,6 +68,8 @@ export const CUMULATIVE_STATE = {
   YES: 1,
   CLOSED: 2,
 } as const
+
+export type CumulativeState = ValueOf<typeof CUMULATIVE_STATE>
 
 export const ENTITY_TYPE = {
   PERSON: 'Person',

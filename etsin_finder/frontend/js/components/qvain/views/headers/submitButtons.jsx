@@ -168,10 +168,12 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
     }
   }
 
+  const publishButtonLabel = 'qvain.submit'
+
   const approvedCount = remsApplicationCounts?.approved || 0
   const currentReason = confirmState.reasons[confirmState.currentReasonIndex]
   const confirmButtonLabel =
-    confirmState.action === 'draft' ? translate('qvain.saveDraft') : translate('qvain.submit')
+    confirmState.action === 'draft' ? translate('qvain.saveDraft') : translate(publishButtonLabel)
 
   return (
     <div ref={submitButtonsRef}>
@@ -215,7 +217,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
             disabled={disabled || isPublishButtonDisabled}
             onClick={handlePublishClick}
           >
-            {translate('qvain.submit')}
+            {translate(publishButtonLabel)}
           </PublishButton>
         </WrapperDivForHovering>
       </TooltipHoverOnSave>

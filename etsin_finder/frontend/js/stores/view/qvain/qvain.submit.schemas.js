@@ -17,7 +17,7 @@ import { metaxActorsSchema, metaxActorSchema, getRequiredMetaxActorSchema } from
 import {
   cumulativeStateSchema,
   useDoiSchema,
-  dataCatalogSchema,
+  dataCatalogIdSchema,
   dataCatalogDraftSchema,
 } from './qvain.dataCatalog.schemas'
 import { filesSchema, directoriesSchema } from './qvain.files.schemas'
@@ -83,7 +83,7 @@ const qvainFormSchemaShape = {
   rights_holder: metaxActorsSchema,
   curator: metaxActorsSchema,
   contributor: metaxActorsSchema,
-  data_catalog: dataCatalogSchema,
+  data_catalog: dataCatalogIdSchema,
   cumulative_state: cumulativeStateSchema,
   files: filesSchema,
   directories: directoriesSchema,

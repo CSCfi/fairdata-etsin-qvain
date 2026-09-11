@@ -15,6 +15,7 @@ import LooseProvenanceDialog from './looseProvenanceDialog'
 import { useStores } from '@/stores/stores'
 import useConfirmReload from '@/components/etsin/general/useConfirmReload'
 import { usePrompt } from '@/utils/usePrompt'
+import queryParamEnabled from '@/utils/queryParamEnabled'
 
 const Qvain = () => {
   const params = useParams()
@@ -26,7 +27,7 @@ const Qvain = () => {
     Locale: { translate },
     Matomo: { recordEvent },
   } = Stores
-  const { datasetLoading, datasetError, changed } = Qvain
+  const { datasetLoading, datasetError, changed, initPasDraft } = Qvain
 
   // Block navigation when there are unsaved changes.
   // When developing, hot module reload can cause some
@@ -58,6 +59,7 @@ const Qvain = () => {
     let identifier = matchIdentifier
     let isTemplate = false
     const templateIdentifier = queryParam(Env.history.location, 'template')
+    const isPasDraft = queryParamEnabled(Env.history.location, 'pas_draft')
 
     if (identifier) {
       recordEvent(`DATASET / ${identifier}`)
@@ -65,6 +67,9 @@ const Qvain = () => {
       identifier = templateIdentifier
       isTemplate = true
       recordEvent(`TEMPLATE / ${templateIdentifier}`)
+    } else if (isPasDraft) {
+      initPasDraft()
+      recordEvent('DATASET / DPS draft')
     } else {
       recordEvent('DATASET')
     }

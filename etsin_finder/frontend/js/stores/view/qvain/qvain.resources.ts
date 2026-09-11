@@ -25,9 +25,58 @@ import Spatials from './qvain.spatials'
 import SubjectHeadings from './qvain.subjectHeadings'
 import Temporals from './qvain.temporals'
 import Title from './qvain.title'
+import type OrgReferences from './qvain.orgReferences.v3'
+import type Env from '@/stores/domain/env'
+
+interface Controller {
+  reset?: () => void
+}
+
+interface Adapter {
+  reset?: () => void
+  fromMetaxV3(data: any): any
+  V3FieldName: string
+}
+
+interface Resource {
+  controller?: Controller
+  reset?: () => void
+  adapter?: Adapter
+  fromBackend?: (data: any, Parent: any) => void
+}
 
 class Resources {
-  constructor(Env, OrgReferences) {
+  Env: Env
+  OrgReferences: OrgReferences
+  AccessRightsDescription: AccessRightsDescription
+  AccessType: AccessType
+  ActorsV2: Actors
+  ActorsV3: ActorsV3
+  BibliographicCitation: BibliographicCitation
+  DaasResources: ExternalResources
+  DataAccess: DataAccess
+  DatasetLanguages: DatasetLanguages
+  Description: Description
+  EmbargoExpDate: EmbargoExpDate
+  ExternalResources: ExternalResources
+  FieldOfSciences: FieldOfSciences
+  Infrastructures: Infrastructures
+  IssuedDate: IssuedDate
+  Keywords: Keywords
+  Licenses: Licenses
+  OtherIdentifiers: OtherIdentifiers
+  Projects: Projects
+  ProjectV2: ProjectV2
+  Provenances: Provenances
+  RelatedResources: RelatedResources
+  RestrictionGrounds: RestrictionGrounds
+  Spatials: Spatials
+  SubjectHeadings: SubjectHeadings
+  Temporals: Temporals
+  Title: Title
+  resources: Resource[]
+
+  constructor(Env: Env, OrgReferences: OrgReferences) {
     this.Env = Env
     this.OrgReferences = OrgReferences
     this.AccessRightsDescription = new AccessRightsDescription(this)

@@ -20,6 +20,7 @@ default_supported_flags = {
     "QVAIN.METAX_V3.FRONTEND",
     "ETSIN.METAX_V3.BACKEND",
     "QVAIN.MAINTENANCE",
+    "QVAIN.PAS_DRAFTS",
     "ETSIN.REMS",  # Metax V3 REMS
     "QVAIN.REMS",  # Metax V3 REMS
     "ETSIN.GEOPORTTI_PROTO",

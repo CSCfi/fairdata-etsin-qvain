@@ -24,7 +24,7 @@ vi.mock('lodash-es', async () => {
   return { ...actual, debounce: f => actual.debounce(f, 0) }
 })
 vi.setConfig({ testTimeout: 25000 })
-import dataset from '../../__testdata__/metaxv3/datasets/dataset_ida_a.data'
+import { dataset_open_a_catalog_expanded as dataset } from '../../__testdata__/metaxv3/datasets/dataset_ida_a.data'
 import FilesMock from '@testdata/files.data'
 
 const mockAdapter = new MockAdapter(axios)
