@@ -54,6 +54,8 @@ export default {
     datasetPublish: (dataset: string) => `/v3/datasets/${dataset}/publish`,
     datasetCreateDraft: (dataset: string) => `/v3/datasets/${dataset}/create-draft`,
     datasetNewVersion: (dataset: string) => `/v3/datasets/${dataset}/new-version`,
+    datasetSetReadyForPas: (dataset: string) => `/v3/datasets/${dataset}/set-ready-for-pas`,
+    datasetCheckReadyForPas: (dataset: string) => `/v3/datasets/${dataset}/check-ready-for-pas`,
     datasets: () => `/v3/datasets`,
     aggregates: () => `/v3/datasets/aggregates`,
     datasetData: (dataset: string) => `/v3/datasets/${dataset}/data`,

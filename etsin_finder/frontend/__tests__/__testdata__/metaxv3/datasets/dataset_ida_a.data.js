@@ -136,6 +136,13 @@ export const dataset_open_a_catalog_expanded = {
   data_catalog: data_catalog_ida,
 }
 
+export const dataset_pas_draft = {
+  ...dataset_open_a_catalog_expanded,
+  ready_for_pas: {
+    draft_for_pas: '2026-08-11T14:46:00.140339+03:00',
+  },
+}
+
 export const dataset_rems = {
   ...dataset_open_a,
   data_catalog: {

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import PropTypes, { instanceOf } from 'prop-types'
 import { observer } from 'mobx-react'
 import { useNavigate, useLocation } from 'react-router'
 
@@ -13,7 +12,27 @@ import { SaveButton, PublishButton } from './submitButton.styled'
 import { DangerButton, TableButton } from '../../general/buttons'
 import Translate from '@/utils/Translate'
 
-export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtonsDisabled }) => {
+type PublishAction = 'draft' | 'publish'
+type ConfirmReason = 'rems' | 'adminOrg' | 'remsLicense' | 'remsOrg'
+
+type ConfirmState = {
+  isOpen: boolean
+  action: null | PublishAction
+  reasons: ConfirmReason[]
+  currentReasonIndex: number
+}
+
+type SubmitButtonsProps = {
+  submitButtonsRef?: React.Ref<any>
+  idSuffix?: string
+  disabled?: boolean
+}
+
+export const SubmitButtons = ({
+  submitButtonsRef = null,
+  idSuffix = '',
+  disabled: allButtonsDisabled = false,
+}: SubmitButtonsProps) => {
   const {
     Qvain: {
       Submit: {
@@ -32,6 +51,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
       remsApplicationCounts,
       userIsQvainAdmin,
       AdminOrg: { selectedAdminOrg, adminOrgs },
+      isPasDraft,
     },
     Env: { getQvainUrl },
     QvainDatasets,
@@ -45,10 +65,10 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
 
   const [draftButtonHover, setDraftButtonHover] = useState(false)
   const [publishButtonHover, setPublishButtonHover] = useState(false)
-  const [confirmState, setConfirmState] = useState({
+  const [confirmState, setConfirmState] = useState<ConfirmState>({
     isOpen: false,
-    action: null, // 'draft' | 'publish'
-    reasons: [], // ['rems', 'adminOrg']
+    action: null,
+    reasons: [],
     currentReasonIndex: 0,
   })
 
@@ -74,7 +94,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
     }
   }, [original, QvainDatasets, getQvainUrl, navigate, location.pathname, prevalidate])
 
-  const goToDatasetsCallBack = ({ identifier, isNew }) => {
+  const goToDatasetsCallBack = ({ identifier, isNew }: { identifier: string; isNew: boolean }) => {
     // go to datasets view and highlight published dataset
     QvainDatasets.setPublishedDataset({ identifier, isNew })
     navigate(getQvainUrl('/'))
@@ -86,7 +106,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
     } else {
       Matomo.recordEvent('DRAFT')
     }
-    submitDraft(adminOrgChanged ? goToDatasetsCallBack : null)
+    submitDraft(adminOrgChanged ? goToDatasetsCallBack : undefined)
   }
 
   const doSubmitPublish = () => {
@@ -98,7 +118,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
     submitPublish(goToDatasetsCallBack)
   }
 
-  const openConfirmModal = (action, reasons) => {
+  const openConfirmModal = (action: PublishAction, reasons: ConfirmReason[]) => {
     setConfirmState({
       isOpen: true,
       action,
@@ -146,7 +166,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
   }
 
   const handlePublishClick = () => {
-    const reasons = []
+    const reasons: ConfirmReason[] = []
 
     if (needConfirmREMSLicense) {
       // Change in REMS licenses or terms will invalidate
@@ -168,7 +188,10 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
     }
   }
 
-  const publishButtonLabel = 'qvain.submit'
+  const publishButtonLabel = isPasDraft ? 'qvain.pasDrafts.approveForPas' : 'qvain.submit'
+  const publishErrorDescription = isPasDraft
+    ? 'qvain.validationMessages.publish.pasDescription'
+    : 'qvain.validationMessages.publish.description'
 
   const approvedCount = remsApplicationCounts?.approved || 0
   const currentReason = confirmState.reasons[confirmState.currentReasonIndex]
@@ -201,7 +224,7 @@ export const SubmitButtons = ({ submitButtonsRef, idSuffix, disabled: allButtons
       <TooltipHoverOnSave
         isOpen={publishButtonHover}
         errors={publishValidationError?.errors || []}
-        description="qvain.validationMessages.publish.description"
+        description={publishErrorDescription}
       >
         <WrapperDivForHovering
           id="publish-button-wrapper"
@@ -259,18 +282,6 @@ const Buttons = styled.div`
   justify-content: center;
   align-items: center;
 `
-
-SubmitButtons.propTypes = {
-  submitButtonsRef: PropTypes.shape({ current: instanceOf(Element) }),
-  idSuffix: PropTypes.string,
-  disabled: PropTypes.bool,
-}
-
-SubmitButtons.defaultProps = {
-  submitButtonsRef: null,
-  idSuffix: '',
-  disabled: false,
-}
 
 const WrapperDivForHovering = styled.div`
   display: inline-block;

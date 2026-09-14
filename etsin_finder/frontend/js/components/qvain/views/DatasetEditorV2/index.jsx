@@ -11,7 +11,7 @@ import {
 } from './editor.styled'
 import { ErrorContainer, ErrorLabel, ErrorContent, ErrorButtons } from '../../general/errors'
 import { Button } from '../../../general/Button'
-import SubmitButtons from '../headers/submitButtons'
+import SubmitButtons from '../headers/SubmitButtons'
 import Unsupported from './Unsupported'
 import DataOrigin from '../../sections/DataOrigin'
 import Description from '../../sections/Description'

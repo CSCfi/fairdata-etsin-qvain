@@ -264,6 +264,7 @@ class Adapter {
       preservation_pas_process_running: dataset.preservation?.pas_process_running,
       preservation_pas_package_created: dataset.preservation?.pas_package_created,
       user_roles: dataset.user_roles,
+      ready_for_pas: dataset.ready_for_pas,
     }
 
     d.dataset_version_set = dataset.dataset_versions?.map(this.convertV3ToV2) || []

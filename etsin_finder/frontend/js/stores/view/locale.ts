@@ -382,4 +382,6 @@ class Locale {
   }
 }
 
+export type TranslateFn = Locale['translate']
+
 export default Locale

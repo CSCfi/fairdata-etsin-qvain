@@ -55,7 +55,7 @@ const TooltipHoverOnSave = ({ isOpen, children, errors, description }: TooltipHo
   return (
     <>
       {childSpan}
-      <Floating ref={refs.setFloating} style={floatingStyles}>
+      <Floating ref={refs.setFloating} style={floatingStyles} role="tooltip">
         <TooltipText>{translate(description)}</TooltipText>
         {TranslatedErrors}
         <Arrow

@@ -24,7 +24,14 @@ import {
 } from './headers.styled'
 import { useStores } from '../../utils/stores'
 
-const datasetStateTranslation = dataset => {
+const datasetStateTranslation = (dataset, isPasDraft, isReadyForPas) => {
+  if (isReadyForPas) {
+    return 'qvain.state.readyForPas'
+  }
+  if (isPasDraft) {
+    return 'qvain.state.pasDraft'
+  }
+
   if (!dataset) return ''
   if (dataset.state === 'published') {
     return 'qvain.state.published'
@@ -39,6 +46,8 @@ const StickyHeader = ({ datasetError }) => {
   const {
     Qvain: {
       original,
+      isPasDraft,
+      isReadyForPas,
       Submit: { error, response, isLoading, clearError, clearResponse },
     },
     QvainDatasets,
@@ -87,7 +96,10 @@ const StickyHeader = ({ datasetError }) => {
     <StickySubHeaderWrapper>
       <CustomSubHeader>
         {createLinkBack('left')}
-        <Translate component={DatasetState} content={datasetStateTranslation(original)} />
+        <Translate
+          component={DatasetState}
+          content={datasetStateTranslation(original, isPasDraft, isReadyForPas)}
+        />
         <Padding />
       </CustomSubHeader>
       <LockNotification />

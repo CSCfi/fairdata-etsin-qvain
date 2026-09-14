@@ -1,43 +1,43 @@
 import { isEqual } from 'lodash-es'
-import { observable, action, actionBound, computed, toJS, runInAction } from 'mobx'
-import { cumulativeStateSchema, useDoiSchema } from './qvain.dataCatalog.schemas'
+import { action, actionBound, computed, observable, runInAction, toJS } from 'mobx'
+
+import type Auth from '@/stores/domain/auth'
+import type Env from '@/stores/domain/env'
+import AbortClient, { ignoreAbort, isAbort } from '@/utils/AbortClient'
+import queryParamEnabled from '@/utils/queryParamEnabled'
+import remapActorIdentifiers from '@/utils/remapActorIdentifiers'
+import removeEmpty from '@/utils/removeEmpty'
+import safeValidateSync from '@/utils/safeValidateSync'
+import urls from '@/utils/urls'
 import {
   ACCESS_TYPE_URL,
   CUMULATIVE_STATE,
   DATA_CATALOG_IDENTIFIER,
-  REMOTE_RESOURCES_DATA_CATALOGS,
   FILES_DATA_CATALOGS,
+  REMOTE_RESOURCES_DATA_CATALOGS,
   type CumulativeState,
 } from '../../../utils/constants'
-import Sections from './qvain.sections'
-import QvainAdminOrg from './qvain.adminOrg'
-
-import ReferenceData from './qvain.referenceData'
-import Resources from './qvain.resources'
-import createQvainFilesStore from './qvain.files'
-import Submit from './qvain.submit'
-import SubmitV3 from './qvain.submit.v3'
-import Lock from './qvain.lock'
-import track, { touch } from './track'
-import queryParamEnabled from '@/utils/queryParamEnabled'
-import Adapter from './qvain.adapter'
-import remapActorIdentifiers from '@/utils/remapActorIdentifiers'
-import Modals from './structural/qvain.modal.v3'
-import AbortClient, { ignoreAbort, isAbort } from '@/utils/AbortClient'
-import urls from '@/utils/urls'
-import removeEmpty from '@/utils/removeEmpty'
-import REMSApplications from './qvain.remsApplications'
-import type OrgReferences from './qvain.orgReferences.v3'
-import type Env from '@/stores/domain/env'
-import type Auth from '@/stores/domain/auth'
 import type Locale from '../locale'
+import Adapter from './qvain.adapter'
+import QvainAdminOrg from './qvain.adminOrg'
+import { cumulativeStateSchema, useDoiSchema } from './qvain.dataCatalog.schemas'
+import createQvainFilesStore from './qvain.files'
+import Lock from './qvain.lock'
+import type OrgReferences from './qvain.orgReferences.v3'
+import ReferenceData from './qvain.referenceData'
+import REMSApplications from './qvain.remsApplications'
+import Resources from './qvain.resources'
 import {
   dataCatalogSchema,
   remsApplicationCountsSchema,
   type ApplicationCounts,
   type DataCatalog,
 } from './qvain.schemas'
-import safeValidateSync from '@/utils/safeValidateSync'
+import Sections from './qvain.sections'
+import Submit from './qvain.submit'
+import SubmitV3 from './qvain.submit.v3'
+import Modals from './structural/qvain.modal.v3'
+import track, { touch } from './track'
 
 interface HasIdentifier {
   identifier: string
@@ -107,6 +107,8 @@ class Qvain extends Resources {
 
   @observable accessor isPasDraft = false
 
+  @observable accessor pasValidationError: any = undefined
+
   @actionBound setHasUnpublishedChanges(value: boolean) {
     this.hasUnpublishedChanges = value
   }
@@ -155,6 +157,9 @@ class Qvain extends Resources {
     if (this.AdminOrg) {
       this.AdminOrg.reset()
     }
+
+    this.isPasDraft = false
+    this.pasValidationError = undefined
   }
 
   @actionBound setEditorInitialized(val: boolean) {
@@ -482,6 +487,15 @@ class Qvain extends Resources {
       dataset.cumulative_state === CUMULATIVE_STATE.YES ? CUMULATIVE_STATE.YES : CUMULATIVE_STATE.NO
     this.newCumulativeState = this.cumulativeState
 
+    // Ready for PAS
+    let pasValidationPromise: Promise<void> = Promise.resolve()
+    if (dataset.ready_for_pas?.draft_for_pas || dataset.ready_for_pas?.approved) {
+      this.setIsPasDraft(true)
+      if (!dataset.ready_for_pas?.approved) {
+        pasValidationPromise = this.fetchPasValidation()
+      }
+    }
+
     // Load DOI
     if (researchDataset?.preferred_identifier?.startsWith('doi') || dataset.use_doi_for_published) {
       this.useDoi = true
@@ -495,7 +509,11 @@ class Qvain extends Resources {
     }
 
     // Load files
-    await Promise.all([this.Files.openDataset(dataset), this.fetchREMSApplicationCounts()])
+    await Promise.all([
+      this.Files.openDataset(dataset),
+      this.fetchREMSApplicationCounts(),
+      pasValidationPromise,
+    ])
   }
 
   @computed get publishedDataset() {
@@ -615,6 +633,36 @@ class Qvain extends Resources {
     this.OtherIdentifiers.reset()
     this.ExternalResources.reset()
     this.setChanged(true)
+
+    if (v2Dataset.ready_for_pas?.draft_for_pas) {
+      this.setIsPasDraft(true)
+    }
+    this.dataCatalog = v2Dataset.data_catalog?.identifier
+  }
+
+  @computed get isReadyForPas(): boolean {
+    return !!this.original?.ready_for_pas?.approved
+  }
+
+  @computed get isValidForPas(): boolean {
+    return this.pasValidationError === null
+  }
+
+  @actionBound async fetchPasValidation() {
+    const id = this.original?.identifier
+    if (!id) {
+      return undefined
+    }
+    const url = this.Env.metaxUrls.datasetCheckReadyForPas(id)
+    try {
+      await this.client.get(url)
+      void this.Submit.prevalidate()
+      this.pasValidationError = null
+    } catch (err: any) {
+      runInAction(() => {
+        this.pasValidationError = err
+      })
+    }
   }
 
   @actionBound setIsPasDraft(val: boolean) {

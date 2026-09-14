@@ -1,3 +1,4 @@
+import * as yup from 'yup'
 import { observable, action, actionBound, computed } from 'mobx'
 import axios from 'axios'
 import { ValidationError } from 'yup'
@@ -7,28 +8,36 @@ import { qvainFormSchema, qvainFormDraftSchema } from './qvain.submit.schemas'
 import { DATA_CATALOG_IDENTIFIER, DATASET_STATE, CUMULATIVE_STATE } from '../../../utils/constants'
 import urls from '../../../utils/urls'
 import { getResponseError } from '../../../components/qvain/utils/responseError'
+import type Qvain from '.'
 
 // helper functions
-const isActionsEmpty = actions => actions.files.length === 0 && actions.directories.length === 0
+const isActionsEmpty = (actions: any) =>
+  actions.files.length === 0 && actions.directories.length === 0
+
+export type SubmitCallback = (data: { identifier: string; isNew: boolean }) => void
+
+export type SubmitFunction = (dataset: any) => any
+
+export type SubmitConfig = { draftFunction?: SubmitFunction; publishFunction: SubmitFunction }
 
 class Submit {
-  constructor(Qvain) {
+  Qvain: Qvain
+
+  constructor(Qvain: Qvain) {
     this.Qvain = Qvain
   }
 
   qvainFormDraftSchema = qvainFormDraftSchema
 
-  qvainFormSchema = qvainFormSchema
-
   @observable accessor isLoading = false
 
   @observable accessor error = undefined
 
-  @observable accessor draftValidationError = []
+  @observable accessor draftValidationError: any = []
 
-  @observable accessor publishValidationError = []
+  @observable accessor publishValidationError: any = []
 
-  @observable accessor response = null
+  @observable accessor response: any = null
 
   @observable accessor prevalidationDone = false
 
@@ -40,15 +49,15 @@ class Submit {
     this.response = null
   }
 
-  @actionBound setPrevalidationDone(val) {
+  @actionBound setPrevalidationDone(val: boolean) {
     this.prevalidationDone = val
   }
 
-  @action setLoading = state => {
+  @action setLoading = (state: boolean) => {
     this.isLoading = state
   }
 
-  @action setError = error => {
+  @action setError = (error: any) => {
     this.error = error
   }
 
@@ -56,7 +65,7 @@ class Submit {
     this.error = undefined
   }
 
-  @action setResponse = response => {
+  @action setResponse = (response: any) => {
     this.response = response
   }
 
@@ -73,6 +82,7 @@ class Submit {
     if (!original) {
       return DATASET_STATE.NEW
     }
+
     if (original.state === 'draft') {
       if (original.draft_of) return DATASET_STATE.UNPUBLISHED_DRAFT
 
@@ -101,7 +111,7 @@ class Submit {
     return true
   }
 
-  submitDraft = async cb => {
+  submitDraft = async (cb?: SubmitCallback) => {
     switch (this.submitType) {
       case DATASET_STATE.NEW:
         await this.exec(this.createNewDraft, qvainFormDraftSchema)
@@ -114,8 +124,7 @@ class Submit {
         await this.exec(this.savePublishedAsDraft, qvainFormDraftSchema)
         break
       default:
-        console.error('Unknown submit status')
-        throw new Error('Unknown submit status')
+        throw new Error(`Unknown submit status ${this.submitType}`)
     }
     const identifier = this.getResponseIdentifier()
     if (cb && identifier) {
@@ -126,7 +135,7 @@ class Submit {
     }
   }
 
-  submitPublish = async cb => {
+  submitPublish = async (cb: SubmitCallback) => {
     let isNew = false
     switch (this.submitType) {
       case DATASET_STATE.NEW:
@@ -143,8 +152,7 @@ class Submit {
         await this.exec(this.republish)
         break
       default:
-        console.error('Unknown submit status')
-        throw new Error('Unknown submit status')
+        throw new Error(`Unknown submit status ${this.submitType}`)
     }
     const identifier = this.getResponseIdentifier()
     if (cb && identifier) {
@@ -155,7 +163,7 @@ class Submit {
     }
   }
 
-  createNewVersion = async dataset => {
+  createNewVersion = async (dataset: any) => {
     const { identifier } = dataset.original
     const resp = await axios.post(urls.rpc.createNewVersion(), null, {
       params: { identifier },
@@ -165,7 +173,10 @@ class Submit {
     return data
   }
 
-  @actionBound async exec(submitFunction, schema = qvainFormSchema) {
+  @actionBound async exec(
+    submitFunction: SubmitFunction | SubmitConfig,
+    schema: yup.Schema = qvainFormSchema
+  ) {
     const {
       OtherIdentifiers: { cleanupBeforeBackend },
       editDataset,
@@ -189,7 +200,7 @@ class Submit {
 
       let draftFunction
       let publishFunction
-      if (submitFunction.draftFunction || submitFunction.publishFunction) {
+      if (typeof submitFunction !== 'function') {
         draftFunction = submitFunction.draftFunction
         publishFunction = submitFunction.publishFunction
       } else {
@@ -265,24 +276,24 @@ class Submit {
     }
   }
 
-  createNewDraft = async dataset => {
+  createNewDraft = async (dataset: any) => {
     const datasetsUrl = urls.qvain.datasets()
     const { data } = await axios.post(datasetsUrl, dataset, { params: { draft: true } })
     return data
   }
 
-  updateDataset = async dataset => {
+  updateDataset = async (dataset: any) => {
     const url = urls.qvain.dataset(dataset.original.identifier)
     const { data } = await axios.patch(url, dataset)
     return data
   }
 
-  savePublishedAsDraft = async dataset => {
+  savePublishedAsDraft = async (dataset: any) => {
     const { identifier } = dataset.original
     const res = await axios.post(urls.rpc.createDraft(), null, { params: { identifier } })
     const newIdentifier = res.data.identifier
 
-    const draftUrl = await urls.qvain.dataset(newIdentifier)
+    const draftUrl = urls.qvain.dataset(newIdentifier)
     const draftResponse = await axios.get(draftUrl)
     const draft = draftResponse.data
 
@@ -290,14 +301,14 @@ class Submit {
     return data
   }
 
-  publishWithoutUpdating = async dataset => {
+  publishWithoutUpdating = async (dataset: any) => {
     const url = urls.rpc.publishDataset()
     const { identifier } = dataset.original
     const { data } = await axios.post(url, null, { params: { identifier } })
     return { ...dataset.original, ...data }
   }
 
-  mergeDraftWithoutUpdating = async dataset => {
+  mergeDraftWithoutUpdating = async (dataset: any) => {
     const { original } = dataset
     const identifier = original?.identifier
     const url = urls.rpc.mergeDraft()
@@ -309,25 +320,25 @@ class Submit {
     return data
   }
 
-  publishNewDataset = {
+  publishNewDataset: SubmitConfig = {
     // Publishes a new dataset by creating a draft and publishing it
     draftFunction: this.createNewDraft,
     publishFunction: this.publishWithoutUpdating,
   }
 
-  publishDraft = {
+  publishDraft: SubmitConfig = {
     // Updates and publishes a draft
     draftFunction: this.updateDataset,
     publishFunction: this.publishWithoutUpdating,
   }
 
-  mergeDraft = {
+  mergeDraft: SubmitConfig = {
     // Updates draft and merges it to the published dataset
     draftFunction: this.updateDataset,
     publishFunction: this.mergeDraftWithoutUpdating,
   }
 
-  republish = {
+  republish: SubmitConfig = {
     // Saves changes as a draft and merges it to the published dataset
     draftFunction: this.savePublishedAsDraft,
     publishFunction: this.mergeDraftWithoutUpdating,
@@ -356,13 +367,14 @@ class Submit {
       isNewVersion,
     } = this.Qvain
 
-    const values = {}
-    const fileActions = Files.actionsToMetax()
-    const metadataActions = Files.metadataToMetax()
+    const values: any = {}
+    const fileActions: any = Files.actionsToMetax()
+    const metadataActions: any = Files.metadataToMetax()
 
     const filesChanged = fileActions.files.length > 0 || fileActions.directories.length > 0
     const filesRemoved =
-      fileActions.files.some(v => v.exclude) || fileActions.directories.some(v => v.exclude)
+      fileActions.files.some((v: any) => v.exclude) ||
+      fileActions.directories.some((v: any) => v.exclude)
 
     if (original && (original.state === 'published' || original.draft_of)) {
       if (filesRemoved && !canRemoveFiles) {
@@ -390,7 +402,7 @@ class Submit {
     return values
   }
 
-  updateFiles = async (identifier, fileActions, metadataActions) => {
+  updateFiles = async (identifier: string, fileActions: any, metadataActions: any) => {
     if (fileActions) {
       await axios.post(urls.qvain.datasetFiles(identifier), fileActions)
     }
@@ -399,7 +411,7 @@ class Submit {
     }
   }
 
-  updateCumulativeState = async (identifier, newCumulativeState) => {
+  updateCumulativeState = async (identifier: string, newCumulativeState: any) => {
     if (newCumulativeState != null) {
       const obj = {
         identifier,
@@ -410,8 +422,8 @@ class Submit {
     }
   }
 
-  checkDoiCompatibility = payload =>
-    new Promise((res, rej) => {
+  checkDoiCompatibility = (payload: any) =>
+    new Promise<void>((res, rej) => {
       const pid = payload.original?.research_dataset?.preferred_identifier
       const isNewDraft = !payload.original?.draft_of
       const hasPid = pid && !pid.startsWith('draft:')
@@ -425,12 +437,16 @@ class Submit {
     })
 
   // validation
-  @action setDraftValidationError = error => {
+  @action setDraftValidationError = (error: any) => {
     this.draftValidationError = error
   }
 
-  @action setPublishValidationError = error => {
+  @action setPublishValidationError = (error: any) => {
     this.publishValidationError = error
+  }
+
+  getFormSchema(): yup.Schema {
+    return qvainFormSchema
   }
 
   @action prevalidate = debounce(async () => {
@@ -441,7 +457,7 @@ class Submit {
 
     try {
       try {
-        await this.qvainFormSchema.validate(dataset, {
+        await this.getFormSchema().validate(dataset, {
           abortEarly: false,
           strict: true,
           context: { Qvain: this.Qvain },

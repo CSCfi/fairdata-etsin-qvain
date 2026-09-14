@@ -17,6 +17,7 @@ const validationMessages = {
   },
   publish: {
     description: 'Aineistoa ei voida julkaista ennen kuin seuraavat virheet on korjattu:',
+    pasDescription: 'Aineistoa ei voida merkitä valmiiksi PAS-vientiin ennen kuin seuraavat virheet on korjattu:',
   },
   title: {
     string: 'Otsikon tulisi olla arvoltaan merkkijono.',

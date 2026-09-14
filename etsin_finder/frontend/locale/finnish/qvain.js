@@ -22,6 +22,12 @@ const qvainFinnish = {
   saveDraft: 'Tallenna luonnoksena',
   submit: 'Tallenna ja julkaise',
   edit: 'Päivitä aineisto',
+  pasDrafts: {
+    approveForPas: 'Valmis PAS-vientiin',
+    draftRequiresSaving: 'Aineisto on tallennettava ensin luonnoksena',
+    alreadyReadyForPas: 'Aineisto on jo merkitty valmiiksi PAS-vientiä varten',
+    validationErrors: 'Aineisto ei ole validi PAS-vientiin',
+  },
   required: 'Pakollinen. ',
   requiredTitleOrDescription: 'Pakollinen vähintään joko suomeksi tai englanniksi.',
   unsavedChanges:
@@ -121,6 +127,8 @@ const qvainFinnish = {
     published: '',
     draft: 'Aineistokuvailua ei ole vielä julkaistu',
     changed: 'Aineistokuvailu on julkaistu, mutta se sisältää julkaisemattomia muutoksia',
+    readyForPas: 'Aineisto on merkitty valmiiksi PAS-vientiä varten',
+    pasDraft: 'Aineisto on PAS-luonnos',
   },
   ownerBanner: {
     adminOrg:

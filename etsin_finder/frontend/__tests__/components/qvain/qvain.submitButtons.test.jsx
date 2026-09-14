@@ -4,7 +4,7 @@ import { ThemeProvider } from 'styled-components'
 import ReactModal from 'react-modal'
 
 import etsinTheme from '@/styles/theme'
-import SubmitButtons from '@/components/qvain/views/headers/submitButtons'
+import SubmitButtons from '@/components/qvain/views/headers/SubmitButtons'
 import { useStores } from '@/stores/stores'
 
 ReactModal.setAppElement(document.createElement('div'))

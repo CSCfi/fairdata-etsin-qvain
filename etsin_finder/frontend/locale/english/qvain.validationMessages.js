@@ -16,6 +16,7 @@ const validationMessages = {
   },
   publish: {
     description: 'Please solve the following errors before publishing the dataset:',
+    pasDescription: 'Please solve the following errors before marking the dataset ready for DPS:',
   },
   title: {
     string: 'The title must be a string value.',

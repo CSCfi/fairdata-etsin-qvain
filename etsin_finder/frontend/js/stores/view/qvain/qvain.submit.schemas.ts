@@ -25,6 +25,9 @@ import { embargoExpDateSchema } from './qvain.embargoExpDate'
 import { actorsSchemaV3 } from './qvain.actors.v3'
 import { dataAccessMultilanguageSchema } from './qvain.dataAccess'
 import { dataAccessTypeSchema } from './qvain.approvalType'
+import { omitKeys } from '@/utils/omitKeys'
+import type Qvain from '.'
+import type { StringTranslationKey } from '../locale'
 
 const dataAccessSchemaPartial = {
   rems_approval_type: dataAccessTypeSchema, // requires Qvain store in the validation context
@@ -37,7 +40,7 @@ const accessRightsDraftSchema = yup.object().shape({
   license: licenseArrayMetaxSchema,
   access_type: accessTypeMetaxSchema,
   restriction_grounds: yup.mixed().when('access_type.identifier', {
-    is: url => url !== ACCESS_TYPE_URL.OPEN,
+    is: (url: any) => url !== ACCESS_TYPE_URL.OPEN,
     then: () => restrictionGroundsMetaxSchema,
   }),
   available: embargoExpDateSchema,
@@ -51,7 +54,7 @@ const accessRightsSchema = yup
     license: licenseArrayMetaxSchema,
     access_type: accessTypeMetaxSchema.required('qvain.validationMessages.accessType.required'),
     restriction_grounds: yup.mixed().when('access_type.identifier', {
-      is: url => url !== ACCESS_TYPE_URL.OPEN,
+      is: (url: any) => url !== ACCESS_TYPE_URL.OPEN,
       then: () => restrictionGroundsMetaxSchema,
     }),
     available: embargoExpDateSchema,
@@ -67,7 +70,8 @@ const qvainFormSchemaShape = {
   description: descriptionSchema,
   issued: yup.mixed().when('use_doi', {
     is: true,
-    then: () => yup.string().date().required('qvain.validationMessages.issuedDate.requiredIfUseDoi'),
+    then: () =>
+      yup.string().date().required('qvain.validationMessages.issuedDate.requiredIfUseDoi'),
     otherwise: () => yup.string().date().nullable(),
   }),
   access_rights: accessRightsSchema,
@@ -93,24 +97,58 @@ const qvainFormSchema = yup.object().shape(qvainFormSchemaShape)
 
 // V3 validation uses style for actors
 const qvainFormSchemaShapeV3 = {
-  ...qvainFormSchemaShape,
+  ...omitKeys(qvainFormSchemaShape, ['creator', 'publisher', 'curator', 'contributor']),
   actors: actorsSchemaV3
     .test(
       'require-creator',
       'qvain.validationMessages.actors.requiredActors.creator',
-      value => value.filter(v => v.roles.includes('creator')).length > 0
+      (value: any) => value.some((v: any) => v.roles.includes('creator'))
     )
     .test(
       'require-publisher',
       'qvain.validationMessages.actors.requiredActors.publisher',
-      value => value.filter(v => v.roles.includes('publisher')).length === 1
+      (value: any) => value.filter((v: any) => v.roles.includes('publisher')).length === 1
     ),
 }
-delete qvainFormSchemaShapeV3.creator
-delete qvainFormSchemaShapeV3.publisher
-delete qvainFormSchemaShapeV3.curator
-delete qvainFormSchemaShapeV3.contributor
 const qvainFormSchemaV3 = yup.object().shape(qvainFormSchemaShapeV3)
+
+const qvainFormPasDraftSchema = qvainFormSchemaV3
+  .test(
+    'require-draft-saved',
+    'qvain.pasDrafts.draftRequiresSaving' satisfies StringTranslationKey,
+    function (_value) {
+      const Qvain: Qvain = this.options?.context?.Qvain
+      if (Qvain.changed || !Qvain.original) {
+        return false
+      }
+      return true
+    }
+  )
+  .test(
+    'already-approved-for-pas',
+    'qvain.pasDrafts.alreadyReadyForPas' satisfies StringTranslationKey,
+    function (_value) {
+      const Qvain: Qvain = this.options?.context?.Qvain
+      if (Qvain.original?.ready_for_pas?.approved) {
+        return false
+      }
+      return true
+    }
+  )
+  .test(
+    'not-valid-for-pas',
+    'qvain.pasDrafts.validationErrors' satisfies StringTranslationKey,
+    function (_value) {
+      const Qvain: Qvain = this.options?.context?.Qvain
+      if (Qvain.changed || !Qvain.original) {
+        return true // handled by 'require-draft-saved' test
+      }
+      if (!Qvain.isValidForPas) {
+        return false
+      }
+      return true
+    }
+  )
 
 // Entire form validation for draft
 const qvainFormDraftSchema = yup.object().shape({
@@ -133,4 +171,4 @@ const qvainFormDraftSchema = yup.object().shape({
   use_doi: useDoiSchema,
 })
 
-export { qvainFormSchema, qvainFormDraftSchema, qvainFormSchemaV3 }
+export { qvainFormSchema, qvainFormDraftSchema, qvainFormSchemaV3, qvainFormPasDraftSchema }

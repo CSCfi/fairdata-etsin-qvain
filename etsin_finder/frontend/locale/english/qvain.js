@@ -22,6 +22,12 @@ const qvainEnglish = {
   saveDraft: 'Save as draft',
   submit: 'Save and Publish',
   edit: 'Update Dataset',
+  pasDrafts: {
+    approveForPas: 'Ready for DPS',
+    draftRequiresSaving: 'Draft needs to be saved first',
+    alreadyReadyForPas: 'Dataset has already been marked ready for DPS',
+    validationErrors: 'Dataset is not valid for DPS',
+  },
   required: 'Required.',
   requiredTitleOrDescription: 'Required in either Finnish or English.',
   unsavedChanges:
@@ -122,6 +128,8 @@ const qvainEnglish = {
     published: '',
     draft: 'Dataset has not yet been published',
     changed: 'Dataset has been published but unpublished changes exist',
+    readyForPas: 'Dataset has been marked ready for DPS',
+    pasDraft: 'Dataset is a DPS draft',
   },
   ownerBanner: {
     adminOrg:

@@ -246,7 +246,7 @@ export const allowedActionsSchema = strict.object({
   download: strict.boolean().default(false),
   update: strict.boolean().default(false),
   file_metadata: strict.boolean().default(false),
-  rems_status: strict.string(),
+  rems_status: strict.string().optional(),
 })
 
 export const otherIdentifierSchema = strict.object({
@@ -302,6 +302,10 @@ export const datasetSchema = strict.object({
 export type Spatial = yup.InferType<typeof spatialSchema>
 
 export type ReferenceData = yup.InferType<typeof referenceDataSchema>
+
+export type ReferenceDataUrl = {
+  url: string
+}
 
 export type Preservation = yup.InferType<typeof preservationSchema>
 

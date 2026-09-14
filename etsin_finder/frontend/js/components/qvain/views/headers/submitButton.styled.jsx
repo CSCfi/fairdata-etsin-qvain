@@ -8,6 +8,10 @@ const submitButton = css`
   font-weight: 700;
   padding: 0.25rem 2rem;
   margin-bottom: 0;
+  &:disabled {
+    pointer-events: auto;
+    cursor: default;
+  }
 `
 
 export const PublishButton = styled(Button)`

@@ -25,4 +25,13 @@ declare global {
   }
 }
 
+/** Create a type from allowed values of a const.
+
+  Example:
+  Given
+    `const CHARS = { A: 'a', B: 'b', C: 'c' } as const`
+  the allowed values by
+    `ValueOf<typeof CHARS>`
+  are `'a' | 'b' | 'c'`
+*/
 export type ValueOf<T> = T[keyof T]
