@@ -3,6 +3,7 @@ import { observer } from 'mobx-react'
 import styled from 'styled-components'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronRight, faChevronDown } from '@fortawesome/free-solid-svg-icons'
+import PropTypes from 'prop-types'
 
 import Translate from '@/utils/Translate'
 import { useStores } from '@/stores/stores'
@@ -17,10 +18,10 @@ const quoteValue = value => {
   return value
 }
 
-const DataCatalogFilterSection = () => {
+const DataCatalogFilterSection = ({ filterName }) => {
   const {
     Etsin: {
-      Search: { aggregations, isLoading, getAggregationQueryName },
+      Search: { aggregations, isLoading, getAggregationQueryName, facetsClosed, setFacetClosed },
     },
     Locale: { getValueTranslation },
   } = useStores()
@@ -29,8 +30,7 @@ const DataCatalogFilterSection = () => {
   const navigateSearch = useEtsinSearchNavigate()
 
   const catalogFilter = getAggregationQueryName('data_catalog')
-  const dataServiceFilter =
-    getAggregationQueryName('data_service') || 'facet_data_service'
+  const dataServiceFilter = getAggregationQueryName('data_service') || 'facet_data_service'
   const items = aggregations.data_catalog?.hits?.slice() || []
 
   const [isOpen, setIsOpen] = useState(query.has(catalogFilter) || query.has(dataServiceFilter))
@@ -42,6 +42,16 @@ const DataCatalogFilterSection = () => {
       }
     }
   }, [catalogFilter, dataServiceFilter, isLoading, query])
+
+  // If the user presses "Remove filters" button (in ClearFilters component),
+  // the facet is closed:
+  const facetClosed = facetsClosed[filterName]
+  useEffect(() => {
+    if (facetClosed) {
+      setIsOpen(false)
+      setFacetClosed(filterName, false)
+    }
+  }, [facetClosed, setIsOpen, setFacetClosed])
 
   const itemsSort = (a, b) => {
     const valueA = quoteValue(getValueTranslation(a.value))
@@ -103,7 +113,10 @@ const DataCatalogFilterSection = () => {
         {isLoading && <SectionSpinner data-testid="data_catalog-loading-indicator" />}
       </FilterCategory>
       <FilterItems className={isOpen ? 'open' : ''} aria-hidden={!isOpen}>
-        <Translate component="ul" attributes={{ 'aria-label': 'search.aggregations.data_catalog.title' }}>
+        <Translate
+          component="ul"
+          attributes={{ 'aria-label': 'search.aggregations.data_catalog.title' }}
+        >
           {sortedItems.map(item => {
             const catalogValue = quoteValue(getValueTranslation(item.value))
             const isCatalogActive = query.has(catalogFilter, catalogValue)
@@ -156,6 +169,10 @@ const DataCatalogFilterSection = () => {
       </FilterItems>
     </Section>
   )
+}
+
+DataCatalogFilterSection.propTypes = {
+  filterName: PropTypes.string.isRequired,
 }
 
 const DataServiceList = styled.ul`

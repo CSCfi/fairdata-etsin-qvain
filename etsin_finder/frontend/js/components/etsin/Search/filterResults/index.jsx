@@ -35,7 +35,9 @@ const FilterResults = () => {
       <span id="filterlabel" className="sr-only" aria-hidden>
         <Translate content="search.filter.filters" />
       </span>
-      {!etsinPortal.hideDataCatalogFilterSection && <DataCatalogFilterSection />}
+      {!etsinPortal.hideDataCatalogFilterSection && (
+        <DataCatalogFilterSection filterName="data_catalog" />
+      )}
       <FilterSection filterName="access_type" />
       <FilterSection filterName="organization" onlyCurrentLanguage showInput />
       <FilterSection filterName="creator" onlyCurrentLanguage showInput />

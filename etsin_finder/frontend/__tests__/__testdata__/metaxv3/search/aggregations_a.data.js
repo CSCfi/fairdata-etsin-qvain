@@ -1,11 +1,11 @@
 // This is a coherent search result response for db that has exactly one dataset (datasetA.data).
 const aggregations = {
   data_catalog: {
-    query_parameter: 'data_catalog__title',
+    query_parameter: 'facet_data_catalog',
     hits: [
       {
         value: {
-          und: 'urn:nbn:fi:att:data-catalog-ida',
+          en: 'Datasets stored in the IDA service',
         },
         count: 1,
       },

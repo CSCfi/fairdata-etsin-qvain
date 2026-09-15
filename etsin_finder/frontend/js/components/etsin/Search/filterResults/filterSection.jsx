@@ -22,8 +22,8 @@ const FilterSection = ({ filterName, onlyCurrentLanguage, showInput }) => {
         getAggregationQueryName,
         isLoading,
         fetchAggregationWithDebounce,
-        closeFacet,
-        setCloseFacet,
+        facetsClosed,
+        setFacetClosed,
         facetSearchesCleared,
         setClearFacetSearch,
       },
@@ -79,12 +79,13 @@ const FilterSection = ({ filterName, onlyCurrentLanguage, showInput }) => {
 
   // If the user presses "Remove filters" button (in ClearFilters component),
   // the facet is closed:
+  const facetClosed = facetsClosed[filterName]
   useEffect(() => {
-    if (closeFacet) {
+    if (facetClosed) {
       setIsOpen(false)
-      setCloseFacet(false)
+      setFacetClosed(filterName, false)
     }
-  }, [closeFacet, setIsOpen, setCloseFacet])
+  }, [facetClosed, setIsOpen, setFacetClosed])
 
   // Retrieve filters that respond partially or fully to the user input:
   const setFacetSearch = (value = '') => {

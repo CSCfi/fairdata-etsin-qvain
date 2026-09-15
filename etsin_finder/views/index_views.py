@@ -33,15 +33,16 @@ index_views = Blueprint("index_views", __name__)
 # Matches dataset page paths and captures the dataset UUID.
 # In the first parameter string:
 # - ^dataset/         -> path must start with "dataset/"
-# - ([0-9a-f-]+)      -> capture group 1 => UUID (hexadecimal digits and
-#                        hyphens allowed)
-# - (?:/:[0-9a-f-]+)? -> non-capturing group (?:) => optional subpage suffix
-#                        for example /:abc-123
-# - $                 -> nothing is allowed after the optional suffix
-# In second parameter:
-# re.IGNORECASE       -> case-insensitive, e.g. /Dataset/<UUID> also matches
+# - ([0-9a-f]{8}-...) -> capture group 1: UUID in the standard format
+#                        xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+# - (/|$)             -> capture group 2: either a trailing slash or the end
+#                        of the path
+# In the second parameter:
+# re.IGNORECASE       -> case-insensitive matching, e.g. /Dataset/<UUID> also
+#                        matches
 DATASET_PATH_REGEX = re.compile(
-    r"^dataset/([0-9a-f-]+)(?:/:[0-9a-f-]+)?$", re.IGNORECASE
+    r"^dataset/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(/|$)",
+    re.IGNORECASE,
 )
 
 

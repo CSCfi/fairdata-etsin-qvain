@@ -44,7 +44,19 @@ class EtsinSearch {
 
   @observable accessor temporalValidationError = null
 
-  @observable accessor closeFacet = false
+  // geolocation and temporal facets maintain their own closing state
+  // management and are not included here:
+  @observable accessor facetsClosed = {
+    data_catalog: false,
+    access_type: false,
+    organization: false,
+    creator: false,
+    field_of_science: false,
+    keyword: false,
+    infrastructure: false,
+    project: false,
+    file_type: false,
+  }
 
   @observable accessor facetSearchesCleared = {
     organization: false,
@@ -195,9 +207,8 @@ class EtsinSearch {
     this.fetchDebouncedAggregation(facetName, term)
   }
 
-  @action.bound
-  setCloseFacet(bool) {
-    this.closeFacet = bool
+  @action.bound setFacetClosed(facetName, value) {
+    this.facetsClosed[facetName] = value
   }
 
   @action.bound setClearFacetSearch(facetName, value) {
@@ -206,7 +217,9 @@ class EtsinSearch {
 
   @action.bound async resetFacetSearches() {
     try {
-      this.setCloseFacet(true)
+      Object.keys(this.facetsClosed).forEach(facetName => {
+        this.setFacetClosed(facetName, true)
+      })
       this.client.abort('all')
       const result = await this.client.get(this.aggregatesUrl, { tag: 'all' })
       Object.keys(this.facetSearchesCleared).forEach(facetName => {
@@ -260,6 +273,7 @@ class EtsinSearch {
   @action resetTemporal = () => {
     this.temporalStart = ''
     this.temporalEnd = ''
+    this.temporalOpen = false
     this.temporalValidationError = null
   }
 }

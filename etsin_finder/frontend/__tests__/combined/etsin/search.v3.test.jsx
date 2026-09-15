@@ -18,6 +18,7 @@ import EnvClass from '@/stores/domain/env'
 
 import aggregations_a from '../../__testdata__/metaxv3/search/aggregations_a.data'
 import aggregations_b from '../../__testdata__/metaxv3/search/aggregations_b.data'
+import aggregations_c from '@testdata/metaxv3/search/aggregations_c.data'
 import dataset_ida_a, {
   dataset_geolocation,
   dataset_open_a_catalog_expanded,
@@ -83,6 +84,16 @@ mockAdapter
   )
   .reply(200, aggregations_a)
 mockAdapter
+  .onGet(
+    `https://metaxv3:443/v3/datasets?facet_data_catalog=Datasets+stored+in+the+IDA+service&limit=20&offset=0&${common_query}`
+  )
+  .reply(200, { results: [dataset_ida_a], count: 1 })
+mockAdapter
+  .onGet(
+    `https://metaxv3:443/v3/datasets/aggregates?facet_data_catalog=Datasets+stored+in+the+IDA+service&limit=20&offset=0&${common_aggregates_query}`
+  )
+  .reply(200, aggregations_a)
+mockAdapter
   .onGet(`https://metaxv3:443/v3/datasets?search=test&limit=20&offset=0&${common_query}`)
   .reply(200, { ...dataset_ida_a, count: 0, results: [] })
 mockAdapter
@@ -112,6 +123,18 @@ mockAdapter
     `https://metaxv3:443/v3/datasets/aggregates?geolocation=POINT%2826.1+61.6%29&limit=20&offset=0&${common_aggregates_query}`
   )
   .reply(200, aggregations_a)
+mockAdapter
+  .onGet(
+    `https://metaxv3:443/v3/datasets?temporal__start_date=2000-01-01&temporal__end_date=2001-12-31&` +
+      `limit=20&offset=0&${common_query}`
+  )
+  .reply(200, { count: 0, results: [] })
+mockAdapter
+  .onGet(
+    `https://metaxv3:443/v3/datasets/aggregates?temporal__start_date=2000-01-01&temporal__end_date=2001-12-31&` +
+      `limit=20&offset=0&${common_aggregates_query}`
+  )
+  .reply(200, aggregations_c)
 mockAdapter
   .onGet(`https://metaxv3:443/v3/datasets/${dataset_open_a_catalog_expanded.id}`)
   .reply(200, { ...dataset_open_a_catalog_expanded, state: 'published' })
@@ -197,6 +220,159 @@ describe('Etsin search page', () => {
       expect(head.querySelector('link[rel="type"]')).not.toBeInTheDocument()
     })
 
+    describe('when the Remove filters button is clicked', () => {
+      test('it closes the facet when no filter is selected', async () => {
+        renderEtsin()
+        await waitInitialResultsLoaded()
+
+        const facets = ['Data Catalog', 'Keyword']
+
+        for (const facet of facets) {
+          // Verify that the facet is initially closed:
+          expect(screen.getByRole('button', { name: facet })).toHaveAttribute(
+            'aria-expanded',
+            'false'
+          )
+
+          // Open the facet:
+          await userEvent.click(screen.getByRole('button', { name: facet }))
+
+          // Verify that the facet is open:
+          expect(screen.getByRole('button', { name: facet })).toHaveAttribute(
+            'aria-expanded',
+            'true'
+          )
+
+          // Click the Remove filters button:
+          await userEvent.click(screen.getByRole('button', { name: 'Remove filters' }))
+
+          // Verify that the facet is closed:
+          expect(screen.getByRole('button', { name: facet })).toHaveAttribute(
+            'aria-expanded',
+            'false'
+          )
+        }
+      })
+
+      test('it closes the facet and resets filters', async () => {
+        renderEtsin()
+        await waitInitialResultsLoaded()
+
+        const facets = [
+          { facet: 'Data Catalog', filter: 'Datasets stored in the IDA service (1)' },
+          { facet: 'Keyword', filter: 'web-development (1)' },
+        ]
+
+        for (const sectionObj of facets) {
+          // Verify that the facet is initially closed:
+          expect(screen.getByRole('button', { name: sectionObj.facet })).toHaveAttribute(
+            'aria-expanded',
+            'false'
+          )
+
+          // Open the facet:
+          await userEvent.click(screen.getByRole('button', { name: sectionObj.facet }))
+
+          // Select a filter within the facet:
+          await userEvent.click(screen.getByRole('switch', { name: sectionObj.filter }))
+
+          // Verify that the filter has been selected:
+          expect(screen.getByRole('switch', { name: sectionObj.filter })).toHaveClass('active')
+
+          // Click the Remove filters button:
+          await userEvent.click(screen.getByRole('button', { name: 'Remove filters' }))
+
+          // Verify that the facet is closed:
+          expect(screen.getByRole('button', { name: sectionObj.facet })).toHaveAttribute(
+            'aria-expanded',
+            'false'
+          )
+
+          // Open the facet again and verify that the filter is no longer active:
+          await userEvent.click(screen.getByRole('button', { name: sectionObj.facet }))
+          expect(screen.getByRole('switch', { name: sectionObj.filter })).not.toHaveClass('active')
+        }
+      })
+
+      test('it closes the Time Period facet when no values are entered', async () => {
+        renderEtsin()
+        expect(await screen.findByText('1 result')).toBeInTheDocument()
+
+        // Verify that the Time Period facet is initially closed:
+        expect(screen.getByRole('button', { name: 'Time Period' })).toHaveAttribute(
+          'aria-expanded',
+          'false'
+        )
+
+        // Open the Time Period facet:
+        await userEvent.click(screen.getByRole('button', { name: 'Time Period' }))
+
+        // Verify that the input fields are empty:
+        expect(within(screen.getByTestId('temporal')).getByLabelText('From')).toHaveValue('')
+        expect(within(screen.getByTestId('temporal')).getByLabelText('To')).toHaveValue('')
+
+        // Click the Remove filters button:
+        await userEvent.click(screen.getByRole('button', { name: 'Remove filters' }))
+
+        // Verify that the facet is closed:
+        expect(screen.getByRole('button', { name: 'Time Period' })).toHaveAttribute(
+          'aria-expanded',
+          'false'
+        )
+      })
+
+      test('it closes the Time Period facet and clears the input fields', async () => {
+        renderEtsin()
+        expect(await screen.findByText('1 result')).toBeInTheDocument()
+
+        // Verify that the Time Period facet is initially closed:
+        expect(screen.getByRole('button', { name: 'Time Period' })).toHaveAttribute(
+          'aria-expanded',
+          'false'
+        )
+
+        // Open the Time Period facet:
+        await userEvent.click(screen.getByRole('button', { name: 'Time Period' }))
+
+        const temporalFacet = screen.getByTestId('temporal')
+        const fromInput = within(temporalFacet).getByLabelText('From')
+        const toInput = within(temporalFacet).getByLabelText('To')
+        const searchButton = within(temporalFacet).getByRole('button', { name: 'Search' })
+
+        // Enter values into the Time Period facet input fields:
+        fireEvent.change(fromInput, { target: { value: '2000' } })
+        fireEvent.change(toInput, { target: { value: '2001' } })
+
+        // Search for datasets using these values:
+        await userEvent.click(searchButton)
+
+        expect(await screen.findByText('0 results')).toBeInTheDocument()
+
+        // Verify that the entered values remain in the input fields after
+        // the search:
+        expect(within(screen.getByTestId('temporal')).getByLabelText('From')).toHaveValue('2000')
+        expect(within(screen.getByTestId('temporal')).getByLabelText('To')).toHaveValue('2001')
+
+        // Click the Remove filters button:
+        await userEvent.click(screen.getByRole('button', { name: 'Remove filters' }))
+
+        expect(await screen.findByText('1 result')).toBeInTheDocument()
+
+        // Verify that the facet is closed:
+        expect(screen.getByRole('button', { name: 'Time Period' })).toHaveAttribute(
+          'aria-expanded',
+          'false'
+        )
+
+        // Open the facet again:
+        await userEvent.click(screen.getByRole('button', { name: 'Time Period' }))
+
+        // Verify that the input fields are cleared:
+        expect(within(screen.getByTestId('temporal')).getByLabelText('From')).toHaveValue('')
+        expect(within(screen.getByTestId('temporal')).getByLabelText('To')).toHaveValue('')
+      })
+    })
+
     describe('when clicking keyword filter section', () => {
       test('it shows keyword aggregation', async () => {
         renderEtsin()
@@ -228,37 +404,6 @@ describe('Etsin search page', () => {
           await waitFor(() => {
             expect(keywordSectionButton).toHaveAttribute('aria-expanded', 'true')
           })
-        })
-
-        test('it closes the keyword section and resets filters when the Remove filters button is clicked', async () => {
-          renderEtsin()
-          await waitInitialResultsLoaded()
-
-          // Open the keyword facet:
-          await userEvent.click(screen.getByTestId('search-filter-keyword'))
-
-          // Select the "web-development" filter within the keyword facet:
-          await userEvent.click(await screen.findByRole('switch', { name: 'web-development (1)' }))
-
-          // Verify that the "web-development" filter has been selected:
-          expect(await screen.findByRole('switch', { name: 'web-development (1)' })).toHaveClass(
-            'active'
-          )
-
-          // Click the Remove filters button:
-          await userEvent.click(await screen.findByRole('button', { name: 'Remove filters' }))
-
-          // Verify that the facet is closed:
-          expect(await screen.findByTestId('search-filter-keyword')).toHaveAttribute(
-            'aria-expanded',
-            'false'
-          )
-
-          // Open the facet again and verify that the filter is no longer active:
-          await userEvent.click(screen.getByTestId('search-filter-keyword'))
-          expect(screen.getByRole('switch', { name: 'web-development (1)' })).not.toHaveClass(
-            'active'
-          )
         })
 
         test('it keeps the search page mounted while loading next results', async () => {
@@ -423,6 +568,14 @@ describe('Etsin search page', () => {
         ).toBeInTheDocument()
       })
     })
+
+    describe('when datasets are queried by geolocation', () => {
+      test('retrieve method is triggered once (the geolocation is applied to the map)', () => {
+        const stores = getStores()
+        renderEtsin('/datasets?geolocation=POINT(26.1 61.6)', stores)
+        expect(stores.Etsin.Search.MapSearch.retrieve).toHaveBeenCalledTimes(1)
+      })
+    })
   })
 
   describe('´given url /datasets?page=2', () => {
@@ -430,14 +583,6 @@ describe('Etsin search page', () => {
       renderEtsin('/datasets?page=2')
       expect(await screen.findByText(dataset_ida_b.title.en)).toBeInTheDocument()
       expect(await screen.findByLabelText('Current page 2')).toBeInTheDocument()
-    })
-  })
-
-  describe('when datasets are queried by geolocation', () => {
-    test('retrieve method is triggered once (the geolocation is applied to the map)', () => {
-      const stores = getStores()
-      renderEtsin('/datasets?geolocation=POINT(26.1 61.6)', stores)
-      expect(stores.Etsin.Search.MapSearch.retrieve).toHaveBeenCalledTimes(1)
     })
   })
 })
