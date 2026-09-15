@@ -30,6 +30,7 @@
     "@babel/preset-react": "^7.29.7",
     "@babel/runtime": "^7.29.7",
     "@emotion/is-prop-valid": "^1.3.1",
+    "@floating-ui/react-dom": "^2.1.9",
     "@fortawesome/fontawesome-common-types": "^6.2.1",
     "@fortawesome/fontawesome-svg-core": "^6.2.1",
     "@fortawesome/free-regular-svg-icons": "^6.2.1",

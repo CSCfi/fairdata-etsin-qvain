@@ -7,7 +7,7 @@ import { useNavigate, useLocation } from 'react-router'
 import Modal from '@/components/general/modal'
 
 import { useStores } from '@/stores/stores'
-import TooltipHoverOnSave from '@/components/qvain/general/header/tooltipHoverOnSave'
+import TooltipHoverOnSave from '@/components/qvain/general/header/TooltipHoverOnSave'
 
 import { SaveButton, PublishButton } from './submitButton.styled'
 import { DangerButton, TableButton } from '../../general/buttons'
