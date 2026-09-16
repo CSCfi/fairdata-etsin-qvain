@@ -121,6 +121,7 @@ const renderQvain = async ({ initialPath, overrides = {}, draftOverrides = {} } 
   )
   ReactModal.setAppElement(document.createElement('div'))
   await waitForElementToBeRemoved(() => screen.queryByText('Loading dataset'))
+  return stores
 }
 
 describe('Qvain with an opened dataset', () => {
@@ -279,5 +280,53 @@ describe('Qvain with an opened dataset', () => {
     })
 
     expect(screen.queryByTestId('open-add-files')).not.toBeInTheDocument()
+  })
+
+  it('shows file errors', async () => {
+    const validationError = {
+      fileset: {
+        files: [
+          {
+            code: 'missing_use_category',
+            error: 'Missing dataset_metadata.use_category',
+            files: ['/data/file1.csv'],
+          },
+          {
+            code: 'missing_file_format_version',
+            error: 'Missing characteristics.file_format_version',
+            files: ['/data/file1.csv', '/data/file2.csv'],
+          },
+        ],
+      },
+    }
+
+    filesMock.setDatasetFiles({
+      [dataset.id]: ['/data/file1.csv', '/data/file2.csv', '/data/file3.csv'],
+    })
+    const stores = await renderQvain({
+      overrides: {
+        cumulative_state: 1,
+        fileset: {
+          csc_project: 'testproject',
+          storage_service: 'ida',
+          total_files_count: 1,
+          total_files_size: 1024,
+        },
+      },
+    })
+
+    stores.Qvain.Files.parseFileErrors(validationError)
+
+    await userEvent.click(screen.getByLabelText('Open data'))
+
+    const dirRow = screen.getByText('data')
+    expect(within(dirRow).getByLabelText('Validation error')).toBeInTheDocument()
+
+    const fileRow = screen.getByText('file1.csv')
+    expect(within(fileRow).getByLabelText('Validation error')).toBeInTheDocument()
+
+    // no errors for file3
+    const file3Row = screen.getByText('file3.csv')
+    expect(within(file3Row).queryByLabelText('Validation error')).not.toBeInTheDocument()
   })
 })

@@ -184,7 +184,7 @@ const ContactForm = withFormik({
         props.close(undefined, true)
       })
       .catch(err => {
-        console.log(err)
+        console.warn(err)
         if (err.response.status === 500) {
           setStatus('error 500')
           setFieldError('sending', 'error 500')

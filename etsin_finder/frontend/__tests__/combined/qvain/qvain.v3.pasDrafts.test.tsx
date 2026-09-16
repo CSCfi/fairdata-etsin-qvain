@@ -127,8 +127,25 @@ const renderQvain = async (overrides = {}, { initialPath = '', catalogOverrides 
   await waitForElementToBeRemoved(() => screen.queryByText('Loading dataset'))
 }
 
-describe('Qvain with new dataset', () => {
-  it('shows "permit" access type for IDA dataset', async () => {
+const validationError = {
+  fileset: {
+    files: [
+      {
+        code: 'missing_use_category',
+        error: 'Missing dataset_metadata.use_category',
+        files: ['/test/file.csv'],
+      },
+      {
+        code: 'missing_file_format_version',
+        error: 'Missing characteristics.file_format_version',
+        files: ['/test/file.csv', '/test/file2.csv'],
+      },
+    ],
+  },
+}
+
+describe('Qvain with DPS draft', () => {
+  it('shows DPS validation errors', async () => {
     await renderQvain({}, { initialPath: '/dataset?pas_draft=true' })
 
     expect(screen.getByText('Dataset is a DPS draft')).toBeInTheDocument()
@@ -158,7 +175,7 @@ describe('Qvain with new dataset', () => {
     // Simulate PAS validation error
     mockAdapter
       .onGet(`https://metaxv3:443/v3/datasets/${dataset.id}/check-ready-for-pas`)
-      .reply(400, { someerror: 'happened' })
+      .reply(400, validationError)
 
     const draftButton = screen.getByRole('button', { name: 'Save as draft' })
     expect(draftButton).not.toBeDisabled()
@@ -172,7 +189,18 @@ describe('Qvain with new dataset', () => {
       'Please solve the following errors before marking the dataset ready for DPS'
     )
     expect(tooltip).toHaveTextContent('Dataset is not valid for DPS')
+    expect(tooltip).toHaveTextContent('Some files have missing metadata.')
     await userEvent.unhover(readyButton)
+
+    // Check that fileset errors are stored in fileErrors
+    expect(Object.keys(stores.Qvain.Files.fileErrors).length).toBe(2)
+    expect(stores.Qvain.Files.fileErrors['/test/file.csv'].map(e => e.code)).toEqual([
+      'missing_use_category',
+      'missing_file_format_version',
+    ])
+    expect(stores.Qvain.Files.fileErrors['/test/file2.csv'].map(e => e.code)).toEqual([
+      'missing_file_format_version',
+    ])
 
     // Simulate PAS validation error having been fixed
     mockAdapter

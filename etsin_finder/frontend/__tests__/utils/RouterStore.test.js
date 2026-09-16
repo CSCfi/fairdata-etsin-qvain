@@ -31,7 +31,7 @@ it('should provide observable location', async () => {
   try {
     await routerStore.navigate(-1)
   } catch (e) {
-    console.log(e)
+    console.warn(e)
   }
   routerStore.push('/dataset')
   expect(pathname).toEqual('/dataset')

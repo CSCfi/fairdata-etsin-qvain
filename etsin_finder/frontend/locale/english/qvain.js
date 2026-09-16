@@ -27,6 +27,7 @@ const qvainEnglish = {
     draftRequiresSaving: 'Draft needs to be saved first.',
     alreadyReadyForPas: 'Dataset has already been marked ready for DPS.',
     validationErrors: 'Dataset is not valid for DPS.',
+    fileErrors: 'Some files have missing metadata.',
   },
   required: 'Required.',
   requiredTitleOrDescription: 'Required in either Finnish or English.',

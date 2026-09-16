@@ -346,6 +346,16 @@ const files = {
     date: 'Jäädytysaika',
     name: 'Nimi',
   },
+  fileErrors: {
+    missingUseCategory: 'Tiedostometadatasta puuttuu käyttökategoria.',
+    missingFileFormatVersion: 'PAS-metadatasta puuttuu tiedostomuodon versio.',
+    missingCsvFields: 'PAS-metadatasta puuttuu CSV-määrityksiä tai merkistökoodaus.',
+    errorCount: {
+      one: 'Virhe %(count)s tiedostossa.',
+      other: 'Virhe %(count)s tiedostossa.',
+    },
+    iconLabel: 'Validointivirhe',
+  },
 }
 
 export default files

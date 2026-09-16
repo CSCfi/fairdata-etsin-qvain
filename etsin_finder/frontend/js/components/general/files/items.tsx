@@ -2,18 +2,29 @@ import PropTypes from 'prop-types'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import styled from 'styled-components'
 import { tint } from 'polished'
-import { faChevronRight, faChevronDown } from '@fortawesome/free-solid-svg-icons'
+import {
+  faChevronRight,
+  faChevronDown,
+  type IconDefinition,
+} from '@fortawesome/free-solid-svg-icons'
 import Translate from '@/utils/Translate'
 
 import { Spinner } from '../Loader'
 import withCustomProps from '@/utils/withCustomProps'
+import type { ComponentPropsWithoutRef } from 'react'
+import type { Color } from '@/styles/theme'
+import type { DirectoryView } from '@/stores/view/common.files.views'
 
-export const isDirectory = item => item.type === 'directory'
-export const isFile = item => item.type === 'file'
+type Typed = {
+  type: 'file' | 'directory'
+}
 
-const LoaderWrapper = props => (
+export const isDirectory = (item: Typed) => item.type === 'directory'
+export const isFile = (item: Typed) => item.type === 'file'
+
+const LoaderWrapper = (props: ComponentPropsWithoutRef<'div'>) => (
   <div {...props}>
-    <Spinner active size="12px" spinnerSize="0.15em" />
+    <Spinner size="12px" spinnerSize="0.15em" />
   </div>
 )
 
@@ -27,55 +38,47 @@ export const SmallLoader = styled(LoaderWrapper)`
   opacity: 0.8;
 `
 
-// eslint-disable-next-line no-unused-vars
-const IconWrapper = ({ icon, disabledColor, disabledOpacity, ...props }) => (
+type IconWrapperProps = ComponentPropsWithoutRef<'div'> & {
+  icon: IconDefinition
+  disabledColor?: string
+  disabledOpacity?: number
+  disabled?: boolean
+}
+
+const IconWrapper = ({
+  icon,
+  disabledColor = 'gray',
+  disabledOpacity = 1,
+  ...props
+}: IconWrapperProps) => (
   <div {...props}>
     <FontAwesomeIcon icon={icon} />
   </div>
 )
 
-IconWrapper.propTypes = {
-  icon: PropTypes.object.isRequired,
-  color: PropTypes.string,
-  disabledColor: PropTypes.string,
-  disabledOpacity: PropTypes.number,
-  className: PropTypes.string.isRequired,
-}
-
-IconWrapper.defaultProps = {
-  color: '',
-  disabledColor: 'gray',
-  disabledOpacity: 1,
+type ClickableIconButtonProps = ComponentPropsWithoutRef<'button'> & {
+  icon: IconDefinition
+  disabledColor?: Color
+  disabledOpacity?: number
+  spin?: boolean
+  pulse?: boolean
 }
 
 // eslint-disable-next-line no-unused-vars
-const ClickableIconButton = ({ icon, spin, pulse, disabledColor, disabledOpacity, ...props }) => (
+const ClickableIconButton = ({
+  icon,
+  spin = false,
+  pulse = false,
+  disabledColor = undefined,
+  disabledOpacity = 1,
+  ...props
+}: ClickableIconButtonProps) => (
   <button type="button" {...props}>
     <FontAwesomeIcon icon={icon} spin={spin} pulse={pulse} />
   </button>
 )
 
-ClickableIconButton.propTypes = {
-  icon: PropTypes.object.isRequired,
-  className: PropTypes.string.isRequired,
-  onClick: PropTypes.func,
-  disabled: PropTypes.bool,
-  disabledColor: PropTypes.string,
-  disabledOpacity: PropTypes.number,
-  spin: PropTypes.bool,
-  pulse: PropTypes.bool,
-}
-
-ClickableIconButton.defaultProps = {
-  onClick: () => {},
-  disabled: false,
-  disabledColor: '',
-  disabledOpacity: 1,
-  spin: false,
-  pulse: false,
-}
-
-export const Icon = styled(IconWrapper)`
+export const Icon = styled(IconWrapper)<IconWrapperProps>`
   width: 1.3rem;
   height: 1.3rem;
   font-size: 1.1rem;
@@ -85,7 +88,7 @@ export const Icon = styled(IconWrapper)`
   position: relative;
   flex-shrink: 0;
 
-  ${props => (props.disabled ? `color: ${props.theme.color[props.disabledColor]};` : '')}
+  ${props => (props.disabled ? `color: ${props.theme.color[props.disabledColor as Color]};` : '')}
 
   ${props => props.disabled && props.disabledOpacity && `opacity: ${props.disabledOpacity}`}
 `
@@ -94,7 +97,7 @@ export const ClickableIcon = styled(ClickableIconButton)`
   background: none;
   border: none;
   font-size: 1.1rem;
-  color: ${props => props.theme.color[props.color || 'primary']};
+  color: ${props => props.theme.color[(props.color as Color) || 'primary']};
   width: 1.3rem;
   height: 1.3rem;
   flex-shrink: 0;
@@ -105,7 +108,7 @@ export const ClickableIcon = styled(ClickableIconButton)`
   ${props =>
     props.disabled &&
     `
-  color: ${props.theme.color[props.disabledColor]};
+  color: ${props.theme.color[props.disabledColor as Color]};
   opacity: ${props.disabledOpacity};
   `}
 
@@ -113,10 +116,16 @@ export const ClickableIcon = styled(ClickableIconButton)`
 }
 `
 
-export const ToggleOpenButton = ({ item, directoryView, ...props }) => {
+type ToggleOpenButtonProps = {
+  item: any
+  directoryView: DirectoryView
+}
+
+export const ToggleOpenButton = ({ item, directoryView, ...props }: ToggleOpenButtonProps) => {
   const isOpen = directoryView.isOpen(item)
   const action = isOpen ? 'close' : 'open'
   return (
+    <>
     <Translate
       component={ClickableIcon}
       icon={isOpen ? faChevronDown : faChevronRight}
@@ -126,6 +135,7 @@ export const ToggleOpenButton = ({ item, directoryView, ...props }) => {
       data-cy={`${action}-${item.name}`}
       {...props}
     />
+    </>
   )
 }
 
@@ -134,7 +144,7 @@ ToggleOpenButton.propTypes = {
   directoryView: PropTypes.object.isRequired,
 }
 
-const CheckboxWrapper = ({ className, ...props }) => (
+const CheckboxWrapper = ({ className, ...props }: { className: string }) => (
   <div className={className}>
     <ItemCheckbox {...props} />
   </div>
@@ -185,7 +195,12 @@ export const FileCount = styled.span`
   white-space: nowrap;
 `
 
-export const ItemRow = withCustomProps(styled.li)`
+type ItemRowProps = {
+  isOpen: boolean
+  disabled?: boolean
+}
+
+export const ItemRow = withCustomProps(styled.li)<ItemRowProps>`
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -199,7 +214,12 @@ export const ItemRow = withCustomProps(styled.li)`
   ${props => (props.disabled ? 'color: #888' : '')}
 `
 
-export const ItemSpacer = withCustomProps(styled.div)`
+type ItemSpacerProps = {
+  level: number
+  shrink?: boolean
+}
+
+export const ItemSpacer = withCustomProps(styled.div)<ItemSpacerProps>`
   width: ${props => props.level * 1.3}em;
   margin: 0;
   padding: 0;
@@ -223,9 +243,9 @@ export const Items = styled.ul`
 export const Tag = withCustomProps(styled.div)`
   font-size: 75%;
   font-weight: bold;
-  background: ${p => (p.color && tint(0.8, p.theme.color[p.color])) || '#cdf'};
+  background: ${p => (p.color && tint(0.8, p.theme.color[p.color as Color] as string)) || '#cdf'};
   min-width: 20px;
-  border: 1px solid ${p => (p.color && tint(0.5, p.color && p.theme.color[p.color])) || '#bce'};
+  border: 1px solid ${p => (p.color && tint(0.5, p.color && (p.theme.color[p.color as Color] as string))) || '#bce'};
   border-radius: 4px;
   text-align: center;
   margin-left: 2px;
@@ -234,7 +254,12 @@ export const Tag = withCustomProps(styled.div)`
   white-space: nowrap;
 `
 
-export const PlainTag = withCustomProps(styled.div)`
+type PlainTagProps = {
+  width?: string
+  nowrap?: boolean
+}
+
+export const PlainTag = withCustomProps(styled.div)<PlainTagProps>`
   font-size: 90%;
   border-radius: 4px;
   text-align: left;

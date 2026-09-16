@@ -1,20 +1,29 @@
 import { useRef } from 'react'
-import PropTypes from 'prop-types'
 import styled from 'styled-components'
 
 import { isAlreadyTranslated } from '../errors/validationError'
-import { useFloating, flip, shift, arrow } from '@floating-ui/react-dom'
+import { useFloating, flip, shift, arrow, offset } from '@floating-ui/react-dom'
 import { useStores } from '@/stores/stores'
 import type { TranslationKey } from '@/stores/view/locale'
 
 type TooltipHoverOnSaveProps = {
   isOpen: boolean
-  errors: any[]
+  errors: string[] | string
   children: React.ReactNode
-  description: TranslationKey
+  description?: TranslationKey
 }
 
-const TooltipHoverOnSave = ({ isOpen, children, errors, description }: TooltipHoverOnSaveProps) => {
+const TooltipHoverOnSave = ({
+  isOpen,
+  children,
+  errors: _errors,
+  description = undefined,
+}: TooltipHoverOnSaveProps) => {
+  let errors = _errors
+  if (!Array.isArray(errors)) {
+    errors = [errors]
+  }
+
   const {
     Locale: { translate },
   } = useStores()
@@ -23,7 +32,7 @@ const TooltipHoverOnSave = ({ isOpen, children, errors, description }: TooltipHo
 
   const { refs, floatingStyles, middlewareData, placement } = useFloating({
     placement: 'bottom',
-    middleware: [shift(), flip(), arrow({ element: arrowRef, padding: 5 })],
+    middleware: [offset(10), shift(), flip(), arrow({ element: arrowRef, padding: 5 })],
   })
 
   const childSpan = (
@@ -56,7 +65,7 @@ const TooltipHoverOnSave = ({ isOpen, children, errors, description }: TooltipHo
     <>
       {childSpan}
       <Floating ref={refs.setFloating} style={floatingStyles} role="tooltip">
-        <TooltipText>{translate(description)}</TooltipText>
+        {description && <TooltipText>{translate(description)}</TooltipText>}
         {TranslatedErrors}
         <Arrow
           ref={arrowRef}
@@ -69,13 +78,6 @@ const TooltipHoverOnSave = ({ isOpen, children, errors, description }: TooltipHo
       </Floating>
     </>
   )
-}
-
-TooltipHoverOnSave.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  errors: PropTypes.array.isRequired,
-  children: PropTypes.element.isRequired,
-  description: PropTypes.string.isRequired,
 }
 
 export default TooltipHoverOnSave

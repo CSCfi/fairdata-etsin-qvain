@@ -72,7 +72,6 @@ const Response = ({ response, requestClose }) => {
 
 Response.propTypes = {
   response: PropTypes.object,
-  history: PropTypes.object.isRequired,
   requestClose: PropTypes.func,
 }
 

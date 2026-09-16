@@ -198,7 +198,7 @@ class Auth {
     try {
       await this.fetchUserData()
     } catch (err) {
-      console.log(err)
+      console.warn(err)
       throw err
     } finally {
       runInAction(() => {

@@ -674,6 +674,8 @@ class Qvain extends Resources {
       runInAction(() => {
         this.pasValidationError = err
       })
+      const data = err?.response?.data
+      this.Files.parseFileErrors(data)
     }
   }
 

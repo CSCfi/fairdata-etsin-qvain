@@ -27,6 +27,7 @@ const qvainFinnish = {
     draftRequiresSaving: 'Aineisto on tallennettava ensin luonnoksena.',
     alreadyReadyForPas: 'Aineisto on jo merkitty valmiiksi PAS-vientiä varten.',
     validationErrors: 'Aineisto ei ole validi PAS-vientiin.',
+    fileErrors: 'Tiedostojen metadatassa on puutteita.',
   },
   required: 'Pakollinen. ',
   requiredTitleOrDescription: 'Pakollinen vähintään joko suomeksi tai englanniksi.',

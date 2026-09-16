@@ -19,14 +19,18 @@ import {
 import EditDropdown from './selectedItemsDropdown'
 
 import { useStores } from '../../../../utils/stores'
+import WarningIcon, { getDirectoryErrors, getFileErrors } from './WarningIcon'
 
 const SelectedItemsTreeItemBase = ({ treeProps, item, level, parentArgs }) => {
-  const { Qvain } = useStores()
+  const {
+    Qvain,
+    Locale: { translate },
+  } = useStores()
   const { Files } = Qvain
 
   const { directoryView } = treeProps
   const { parentAdded, parentRemoved } = parentArgs
-  const { userHasRightsToEditProject } = Files
+  const { userHasRightsToEditProject, fileErrors } = Files
   const { canRemoveFiles } = Qvain
 
   const handleClickRemove = removedItem => {
@@ -61,28 +65,39 @@ const SelectedItemsTreeItemBase = ({ treeProps, item, level, parentArgs }) => {
   const name = item.name
 
   const isOpen = isDirectory(item) && directoryView.isOpen(item)
-  const getDirectoryContent = () => (
-    <>
-      <ToggleOpenButton item={item} directoryView={directoryView} />
-      <Icon icon={isOpen ? faFolderOpen : faFolder} />
-      <ItemTitle>
-        {name}
-        {item.loading && <SmallLoader />}
-      </ItemTitle>
-      {newTag}
-      {removedTag}
-    </>
-  )
+  const getDirectoryContent = () => {
+    const errors = getDirectoryErrors(item.path, fileErrors, translate)
 
-  const getFileContent = () => (
-    <>
-      <NoIcon />
-      <Icon icon={faFile} />
-      <ItemTitle>{name}</ItemTitle>
-      {newTag}
-      {removedTag}
-    </>
-  )
+    return (
+      <>
+        <ToggleOpenButton item={item} directoryView={directoryView} />
+        <Icon icon={isOpen ? faFolderOpen : faFolder} />
+        <ItemTitle>
+          {name}
+          {item.loading && <SmallLoader />}
+          {errors.length > 0 && <WarningIcon errors={errors} />}
+        </ItemTitle>
+        {newTag}
+        {removedTag}
+      </>
+    )
+  }
+
+  const getFileContent = () => {
+    const errors = getFileErrors(item.path, fileErrors, translate)
+    return (
+      <>
+        <NoIcon />
+        <Icon icon={faFile} />
+        <ItemTitle>
+          {name}
+          {errors.length > 0 && <WarningIcon errors={errors} />}
+        </ItemTitle>
+        {newTag}
+        {removedTag}
+      </>
+    )
+  }
 
   const content = isDirectory(item) ? getDirectoryContent() : getFileContent()
 

@@ -35,7 +35,7 @@ const FormatChanger = () => {
       const url = metaxUrls.datasetFormat(identifier, format.value)
       window.open(url, '_blank').focus()
     } else {
-      console.log(`Invalid value selected for dataset format: ${format.value}`)
+      console.warn(`Invalid value selected for dataset format: ${format.value}`)
     }
   }
 

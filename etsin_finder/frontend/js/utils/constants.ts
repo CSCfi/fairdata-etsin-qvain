@@ -116,3 +116,11 @@ export const LOGINERRORS = {
   MISSING_FAIRDATA_USER: 'missing_fairdata_user_id',
   MISSING_ORGANIZATION: 'missing_organization_id',
 } as const
+
+export const FILE_ERROR_CODES = {
+  MISSING_USE_CATEGORY: 'missing_use_category',
+  MISSING_FILE_FORMAT_VERSION: 'missing_file_format_version',
+  MISSING_CSV_FIELDS: 'missing_csv_fields',
+} as const
+
+export type FileErrorCode = ValueOf<typeof FILE_ERROR_CODES>

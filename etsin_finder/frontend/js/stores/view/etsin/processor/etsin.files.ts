@@ -44,7 +44,7 @@ class FilesProcessor extends EtsinProcessor {
         if (resolved) resolved(this.Packages)
       })
       .catch(e => {
-        console.log('failed to fetch packages:', e)
+        console.warn('failed to fetch packages:', e)
         if (rejected) rejected(e)
       })
     return { id, promise, abort: () => this.packagesClient.abort() }

@@ -149,6 +149,15 @@ const qvainFormPasDraftSchema = qvainFormSchemaV3
       return true
     }
   )
+  .test('file-errors', 'qvain.pasDrafts.fileErrors', function (_value) {
+    const Qvain: Qvain = this.options?.context?.Qvain
+
+    const filesWithErrors = Object.values(Qvain.Files.fileErrors).filter(arr => arr.length > 0)
+    if (filesWithErrors.length > 0) {
+      return false
+    }
+    return true
+  })
 
 // Entire form validation for draft
 const qvainFormDraftSchema = yup.object().shape({

@@ -8,44 +8,8 @@ import Submit, { type SubmitCallback, type SubmitConfig, type SubmitFunction } f
 import remapActorIdentifiers from '@/utils/remapActorIdentifiers'
 import { ACCESS_TYPE_URL, DATASET_STATE } from '@/utils/constants'
 import type Qvain from '.'
+import type { Actions } from './qvain.files.v3'
 
-type ReferenceDataUrl = {
-  url: string
-}
-
-export type FileActionType = 'add' | 'remove' | 'update'
-
-export type FileActionMetadata = {
-  title: string | undefined
-  description: string | undefined
-  file_type: ReferenceDataUrl | undefined
-  use_category: ReferenceDataUrl | undefined
-}
-
-export type FileAction = {
-  action: FileActionType
-  id: string
-  dataset_metadata?: FileActionMetadata | null
-}
-
-export type DirectoryActionMetadata = {
-  title: string | undefined
-  description: string | undefined
-  use_category: ReferenceDataUrl | undefined
-}
-
-export type DirectoryAction = {
-  action: FileActionType
-  pathname: string
-  dataset_metadata?: DirectoryActionMetadata | null
-}
-
-export type Actions = {
-  directory_actions: DirectoryAction[]
-  file_actions: FileAction[]
-  storage_service: string
-  csc_project: string
-}
 class SubmitV3 extends Submit {
   constructor(Qvain: Qvain) {
     super(Qvain)

@@ -244,7 +244,8 @@ const QvainFilesMixin = superclass =>
       clear(item)
     }
 
-    @actionBound async applyInEdit(values, { applyToChildren = false } = {}) {
+    @actionBound
+    async applyInEdit(values, { applyToChildren = false } = {}) {
       this.Qvain.setChanged(true)
       this.inEdit.title = values.title
       this.inEdit.description = values.description
@@ -337,7 +338,8 @@ const QvainFilesMixin = superclass =>
       this.Qvain.setChanged(true)
     }
 
-    @action applyPASMeta = values => {
+    @actionBound
+    applyPASMeta(values) {
       this.Qvain.metadataModalFile.pasMeta = values
       this.Qvain.setMetadataModalFile(null)
     }

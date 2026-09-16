@@ -344,6 +344,16 @@ const files = {
     date: 'Freeze Time',
     name: 'Name',
   },
+  fileErrors: {
+    missingUseCategory: 'File metadata is missing use category.',
+    missingFileFormatVersion: 'Digital preservation metadata is missing file format version.',
+    missingCsvFields: 'Digital preservation metadata is missing CSV fields or encoding.',
+    errorCount: {
+      one: '%(count)s file with validation errors.',
+      other: '%(count)s files with validation errors.',
+    },
+    iconLabel: 'Validation error',
+  },
 }
 
 export default files

@@ -65,7 +65,7 @@ const Dataset = () => {
   const query = identifier => {
     // in production integer based identifiers are not permitted.
     if (import.meta.env.MODE === 'production' && /^\d+$/.test(identifier)) {
-      console.log('Using integer as identifier not permitted')
+      console.warn('Using integer as identifier not permitted')
       setCustomError('error.invalidIdentifier')
       return
     }
