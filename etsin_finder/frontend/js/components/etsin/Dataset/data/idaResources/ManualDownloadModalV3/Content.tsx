@@ -142,7 +142,11 @@ const Content = ({ Packages }: { Packages: Packages }) => {
 
   const loading = !downloadInfo
   if (loading) {
-    return <Loader active />
+    return (
+      <LoaderWrapper>
+        <Loader active />
+      </LoaderWrapper>
+    )
   }
 
   const expires = dateFormat(downloadInfo.expires)
@@ -175,6 +179,13 @@ const Content = ({ Packages }: { Packages: Packages }) => {
     </Wrapper>
   )
 }
+
+const LoaderWrapper = styled.div`
+  min-height: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`
 
 const Wrapper = styled.div`
   margin-bottom: 1rem;
