@@ -4,7 +4,7 @@ import path from 'path'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-import { decoratorPreset } from './common.config'
+import { decoratorPreset } from './common.config.js'
 
 export default defineConfig(({ mode }) => {
   // Create .env file to set env variables
@@ -39,15 +39,18 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: [
-        { find: '@', replacement: path.resolve(__dirname, './js') },
-        { find: '@helpers', replacement: path.resolve(__dirname, './__tests__/test-helpers') },
+        { find: '@', replacement: path.resolve(import.meta.dirname, './js') },
+        {
+          find: '@helpers',
+          replacement: path.resolve(import.meta.dirname, './__tests__/test-helpers'),
+        },
         {
           find: /^@helpers\/(.*)$/,
-          replacement: path.resolve(__dirname, './__tests__/test-helpers/$1'),
+          replacement: path.resolve(import.meta.dirname, './__tests__/test-helpers/$1'),
         },
         {
           find: /@testdata\/(.*)$/,
-          replacement: path.resolve(__dirname, './__tests__/__testdata__/$1'),
+          replacement: path.resolve(import.meta.dirname, './__tests__/__testdata__/$1'),
         },
       ],
     },

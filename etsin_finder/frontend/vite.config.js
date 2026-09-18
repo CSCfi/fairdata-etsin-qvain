@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-import { decoratorPreset } from './common.config'
+import { decoratorPreset } from './common.config.js'
 
 // Vite config that builds the JS code but not the index.html page.
 // Build produces ./build/.vite/manifest.json that the backend
@@ -65,7 +65,7 @@ export default defineConfig(({ command, mode }) => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './js'),
+        '@': path.resolve(import.meta.dirname, './js'),
       },
     },
   }
