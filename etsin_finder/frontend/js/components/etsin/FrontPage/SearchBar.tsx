@@ -3,7 +3,6 @@ import styled from 'styled-components'
 import { observer } from 'mobx-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
-import Translate from '@/utils/Translate'
 import useQuery, { useEtsinSearchNavigate } from '@/components/etsin/general/useQuery'
 import { Input } from '@/components/etsin/general/Input'
 
@@ -16,6 +15,7 @@ const SearchBar = () => {
     Etsin: {
       Search: { setTerm, term },
     },
+    Locale: { translate },
   } = useStores()
 
   const query = useQuery()
@@ -27,24 +27,21 @@ const SearchBar = () => {
     setTerm(search || '')
   }, [search, setTerm, Matomo])
 
-  const handleSubmit = e => {
-    e.preventDefault()
+  const handleSubmit = (event: React.MouseEvent<Element> | React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     query.set('search', term)
-    query.set('page', 1)
+    query.set('page', '1')
     navigateSearch(query)
   }
 
   return (
     <ErrorBoundary>
-      <form onSubmit={e => handleSubmit(e)} role="search">
+      <form onSubmit={handleSubmit} role="search">
         <SearchContainer>
           <SearchInner>
-            <Translate
-              component="label"
-              content="search.name"
-              htmlFor="searchBarInput"
-              className="sr-only"
-            />
+            <label htmlFor="searchBarInput" className="sr-only">
+              {translate('search.name')}
+            </label>
             <IconContainer>
               <CustomFontAwesomeIcon
                 onClick={handleSubmit}
@@ -53,12 +50,12 @@ const SearchBar = () => {
                 transform="shrink-4"
               />
             </IconContainer>
-            <Translate
-              component={Input}
+            <Input
+              autoFocus
               id="searchBarInput"
-              attributes={{ placeholder: 'search.placeholder' }}
+              placeholder={translate('search.placeholder')}
               value={term}
-              onChange={e => setTerm(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTerm(e.currentTarget.value)}
             />
           </SearchInner>
         </SearchContainer>

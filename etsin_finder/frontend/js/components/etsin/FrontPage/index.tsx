@@ -7,7 +7,7 @@ import Translate from '@/utils/Translate'
 import SearchBar from '@/components/etsin/FrontPage/SearchBar'
 import { useStores } from '@/stores/stores'
 
-const FrontPageV3 = () => {
+const FrontPage = () => {
   const {
     Accessibility,
     Matomo: { recordEvent },
@@ -17,11 +17,15 @@ const FrontPageV3 = () => {
   } = useStores()
 
   useEffect(() => {
-    Accessibility.handleNavigation('home')
+    Accessibility.handleNavigation('home', false)
     recordEvent('HOME')
+  }, [recordEvent, Accessibility])
 
-    fetchOverallCount()
-  }, [fetchOverallCount, overallCount, recordEvent, Accessibility])
+  useEffect(() => {
+    if (overallCount == null) {
+      fetchOverallCount()
+    }
+  }, [fetchOverallCount, overallCount])
 
   return (
     <div className="search-page">
@@ -31,7 +35,7 @@ const FrontPageV3 = () => {
             <h1>
               <Translate content="home.titleV3" />
               &nbsp;
-              {overallCount > 0 && (
+              {overallCount != null && overallCount > 0 && (
                 <Translate with={{ count: overallCount }} content="home.count" />
               )}
             </h1>
@@ -67,7 +71,12 @@ const TextHolder = styled.div`
   }
 `
 
-const HeroBanner = ({ className, children }) => (
+type HeroBannerProps = {
+  className: string
+  children: React.ReactNode
+}
+
+const HeroBanner = ({ className, children }: HeroBannerProps) => (
   <Hero className={className}>
     <Center>{children}</Center>
   </Hero>
@@ -109,4 +118,4 @@ HeroBanner.propTypes = {
   className: PropTypes.string,
 }
 
-export default observer(FrontPageV3)
+export default observer(FrontPage)
