@@ -275,6 +275,9 @@ class Adapter {
       v.metadata_owner_admin_org = d.metadata_owner_admin_org
       v.sources = d.sources
       v.user_roles = d.user_roles
+      if (v.id === d.id) {
+        v.ready_for_pas = dataset.ready_for_pas
+      }
     })
 
     // include v3 fileset object as it is

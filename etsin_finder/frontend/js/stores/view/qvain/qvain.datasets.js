@@ -34,6 +34,7 @@ class QvainDatasets {
         'persistent_identifier',
         'state',
         'title',
+        'ready_for_pas',
       ].join(','),
     }
     this.ownDatasets = new QvainDatasetList({

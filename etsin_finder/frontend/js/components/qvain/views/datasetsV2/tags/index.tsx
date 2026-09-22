@@ -1,4 +1,5 @@
 import { useStores } from '@/stores/stores'
+import type { StringTranslationKey } from '@/stores/view/locale'
 import { DATA_CATALOG_IDENTIFIER } from '@/utils/constants'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -25,7 +26,12 @@ const Published = styled(State)`
   color: ${p => p.theme.color.tags.green};
 `
 
-const states = {
+type StateTag = {
+  Component: React.ElementType
+  translation: StringTranslationKey
+}
+
+const states: Record<string, StateTag> = {
   draft: {
     Component: Draft,
     translation: 'qvain.datasets.state.draft',
@@ -38,19 +44,33 @@ const states = {
     Component: Changed,
     translation: 'qvain.datasets.state.changed',
   },
+  pasDraft: {
+    Component: Draft,
+    translation: 'qvain.datasets.state.pasDraft',
+  },
+  readyForPas: {
+    Component: Draft,
+    translation: 'qvain.datasets.state.readyForPas',
+  },
 }
 
-const getDatasetState = dataset => {
+const getDatasetState = (dataset: any) => {
   if (dataset.state === 'published') {
     if (dataset.next_draft) {
       return 'changed'
     }
     return 'published'
   }
+  if (dataset.ready_for_pas?.approved) {
+    return 'readyForPas'
+  }
+  if (dataset.ready_for_pas?.draft_for_pas) {
+    return 'pasDraft'
+  }
   return 'draft'
 }
 
-const getPreservationTranslation = dataset => {
+const getPreservationTranslation = (dataset: any) => {
   if (dataset.preservation_pas_process_running) {
     return 'qvain.datasets.preservation.processing'
   }
@@ -60,7 +80,7 @@ const getPreservationTranslation = dataset => {
   return null
 }
 
-export const DatasetStateTag = ({ dataset }) => {
+export const DatasetStateTag = ({ dataset }: { dataset: any }) => {
   const {
     Locale: { translate },
   } = useStores()

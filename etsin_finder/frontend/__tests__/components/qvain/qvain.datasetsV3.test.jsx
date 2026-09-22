@@ -224,6 +224,81 @@ describe('DatasetsV3', () => {
           },
         ],
       },
+      {
+        id: '10942031-abfc-41d1-ae82-d1d3a8f92d8a',
+        data_catalog: 'urn:nbn:fi:att:data-catalog-ida',
+        metadata_owner: {
+          id: 'c183707a-dad5-402f-a3d5-42a9a5ff770f',
+          user: {
+            first_name: 'fd_user3_first',
+            last_name: 'fd_user3_läst',
+            organization: 'csc.fi',
+            username: 'fd_user3',
+            admin_organizations: [],
+          },
+          organization: 'csc.fi',
+          admin_organization: 'csc.fi',
+        },
+        persistent_identifier: 'doi:10.82614/10942031-abfc-41d1-ae82-d1d3a8f92d8a',
+        state: 'draft',
+        title: {
+          en: 'PAS draft',
+        },
+        created: '2023-03-24T10:47:59Z',
+        ready_for_pas: {
+          draft_for_pas: '2023-03-25T10:47:59Z',
+        },
+        dataset_versions: [
+          {
+            id: '10942031-abfc-41d1-ae82-d1d3a8f92d8a',
+            title: {
+              en: 'PAS draft',
+            },
+            persistent_identifier: 'doi:10.82614/f5212244-bde3-4f81-9489-d912bdde234e',
+            state: 'draft',
+            created: '2023-03-24T10:47:59Z',
+            version: 1,
+          },
+        ],
+      },
+      {
+        id: '70942031-abfc-41d1-ae82-d1d3a8f92d8a',
+        data_catalog: 'urn:nbn:fi:att:data-catalog-ida',
+        metadata_owner: {
+          id: 'c183707a-dad5-402f-a3d5-42a9a5ff770f',
+          user: {
+            first_name: 'fd_user3_first',
+            last_name: 'fd_user3_läst',
+            organization: 'csc.fi',
+            username: 'fd_user3',
+            admin_organizations: [],
+          },
+          organization: 'csc.fi',
+          admin_organization: 'csc.fi',
+        },
+        persistent_identifier: 'doi:10.82614/10942031-abfc-41d1-ae82-d1d3a8f92d8a',
+        state: 'draft',
+        title: {
+          en: 'Ready PAS draft',
+        },
+        created: '2022-03-24T10:47:59Z',
+        ready_for_pas: {
+          draft_for_pas: '2027-03-26T10:47:59Z',
+          approved: '2027-03-27T10:47:59Z',
+        },
+        dataset_versions: [
+          {
+            id: '70942031-abfc-41d1-ae82-d1d3a8f92d8a',
+            title: {
+              en: 'Ready PAS draft',
+            },
+            persistent_identifier: 'doi:10.82614/75212244-bde3-4f81-9489-d912bdde234e',
+            state: 'draft',
+            created: '2022-03-24T10:47:59Z',
+            version: 1,
+          },
+        ],
+      },
     ])
 
     await renderDatasets()
@@ -236,6 +311,8 @@ describe('DatasetsV3', () => {
     expect(rows).toEqual([
       ['PAS process running', 'Published, DPS processing'],
       ['Dataset in PAS catalog', 'Published, DPS'],
+      ['PAS draft', 'DPS draft'],
+      ['Ready PAS draft', 'Ready for DPS'],
     ])
 
     const getMoreActions = async button => {

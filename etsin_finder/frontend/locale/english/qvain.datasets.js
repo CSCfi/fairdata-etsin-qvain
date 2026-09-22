@@ -22,6 +22,8 @@ const datasets = {
     draft: 'Draft',
     published: 'Published',
     changed: 'Unpublished changes',
+    readyForPas: 'Ready for DPS',
+    pasDraft: 'DPS draft',
   },
   preservation: {
     label: 'DPS',
