@@ -37,7 +37,7 @@ const getActionMenuItem = action => {
 }
 
 const getActionButton = action => (
-  <Cell key={action.text} onlyNarrow={action.moreIfNarrow}>
+  <ActionWrapper key={action.text} onlyNarrow={action.moreIfNarrow}>
     <Translate
       onClick={action.handler}
       content={action.shortText}
@@ -46,7 +46,7 @@ const getActionButton = action => (
       onlyIcon={action.onlyIcon}
       attributes={{ 'aria-label': action.text }}
     />
-  </Cell>
+  </ActionWrapper>
 )
 
 const getTitle = (getValueTranslation, dataset) => {
@@ -92,7 +92,8 @@ const Dataset = ({ dataset, group, isExpanded, expandGroup, isLatest, versionNum
   const { getValueTranslation } = Locale
 
   const actions = getDatasetActionsV2(Stores, dataset, group)
-  const dataCatalogIdentifier = dataset.data_catalog?.identifier || dataset.data_catalog?.id || dataset.data_catalog
+  const dataCatalogIdentifier =
+    dataset.data_catalog?.identifier || dataset.data_catalog?.id || dataset.data_catalog
   const isDaas = dataCatalogIdentifier === DATA_CATALOG_IDENTIFIER.DAAS
   return (
     <StyledDataset
@@ -116,19 +117,21 @@ const Dataset = ({ dataset, group, isExpanded, expandGroup, isLatest, versionNum
         {datasetOwner(dataset, Auth.userName, Auth.user.adminOrganizations)}
       </Cell>
       <Cell className="dataset-created">{formatAge(Locale, loadTime, dataset.date_created)}</Cell>
-      {actions.filter(action => action.icon).map(action => getActionButton(action))}
-      <Cell className="dataset-more">
-        <Dropdown
-          buttonContent="qvain.datasets.moreActions"
-          buttonComponent={IconButton}
-          buttonProps={{ icon: faEllipsisH }}
-          align="left"
-          icon={null}
-        >
-          {actions
-            .filter(({ moreIfNarrow, more }) => moreIfNarrow || more)
-            .map(action => getActionMenuItem(action))}
-        </Dropdown>
+      <Cell className="dataset-actions">
+        <Actions>
+          {actions.filter(action => action.icon).map(action => getActionButton(action))}
+          <Dropdown
+            buttonContent="qvain.datasets.moreActions"
+            buttonComponent={IconButton}
+            buttonProps={{ icon: faEllipsisH }}
+            align="left"
+            icon={null}
+          >
+            {actions
+              .filter(({ moreIfNarrow, more }) => moreIfNarrow || more)
+              .map(action => getActionMenuItem(action))}
+          </Dropdown>
+        </Actions>
       </Cell>
       <PadCell />
     </StyledDataset>
@@ -196,6 +199,28 @@ const Cell = withCustomProps(styled.td)`
 `
 
 const PadCell = styled.td.attrs({ 'aria-hidden': true })``
+
+const Actions = styled.div`
+  display: grid;
+  gap: 0.25rem;
+  vertical-align: middle;
+  text-align: center;
+  grid-template-columns: 1fr;
+  @media screen and (min-width: ${p => p.theme.breakpoints.lg}) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+`
+
+const ActionWrapper = withCustomProps(styled.div)`
+  ${p =>
+    p.onlyNarrow &&
+    `
+    display: none;
+  `}
+  @media screen and (min-width: ${p => p.theme.breakpoints.lg}) {
+    display: block;
+  }
+`
 
 const Title = styled.div`
   word-break: break-word;

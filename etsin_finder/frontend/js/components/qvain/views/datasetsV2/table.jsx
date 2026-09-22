@@ -73,14 +73,7 @@ const Table = ({ datasets }) => {
             <Translate component={HeadCell} content="qvain.datasets.tableRows.state" />
             <Translate component={HeadCell} content="qvain.datasets.tableRows.owner" />
             <Translate component={HeadCell} content="qvain.datasets.tableRows.created" />
-            <Translate component={IconHeadCell} content="qvain.datasets.tableRows.edit" />
-            <Translate
-              component={IconHeadCell}
-              content="qvain.datasets.tableRows.preview"
-              onlyWide
-            />
-            <Translate component={IconHeadCell} content="qvain.datasets.tableRows.share" onlyWide />
-            <Translate component={IconHeadCell} content="qvain.datasets.moreActions" />
+            <Translate component={IconHeadCell} content="qvain.datasets.tableRows.actions" />
             <PadHeadCell />
           </Header>
         </thead>
