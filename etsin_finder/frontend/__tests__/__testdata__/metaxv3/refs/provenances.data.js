@@ -23,4 +23,13 @@ export const provenance_a = {
   event_outcome: event_outcome_a,
   outcome_description: { en: 'Destruction complete' },
   is_associated_with: [],
+  preservation_event: {
+    id: 'efbaf4b4-0ef9-4d57-af04-6451294aa864',
+    url: 'http://uri.suomi.fi/codelist/fairdata/preservation_event/code/cre',
+    in_scheme: 'http://uri.suomi.fi/codelist/fairdata/preservation_event',
+    pref_label: {
+      en: 'Creation',
+      fi: 'Luonti',
+    },
+  },
 }

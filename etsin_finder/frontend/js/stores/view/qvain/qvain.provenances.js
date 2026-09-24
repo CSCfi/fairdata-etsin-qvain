@@ -21,6 +21,7 @@ export const Provenance = ({
   usedEntities,
   associations = undefined,
   lifecycle = undefined,
+  preservationEvent = undefined,
 }) => ({
   uiid,
   name,
@@ -33,6 +34,7 @@ export const Provenance = ({
   usedEntities,
   associations,
   lifecycle,
+  preservationEvent,
 })
 
 // PROVENANCE
@@ -40,10 +42,11 @@ export const provenanceNameSchema = yup.object().shape({
   fi: yup.mixed().when('en', {
     is: val => val.length > 0,
     then: () => yup.string().typeError('qvain.validationMessages.history.provenance.nameRequired'),
-    otherwise: () => yup
-      .string()
-      .typeError('qvain.validationMessages.history.provenance.nameRequired')
-      .required('qvain.validationMessages.history.provenance.nameRequired'),
+    otherwise: () =>
+      yup
+        .string()
+        .typeError('qvain.validationMessages.history.provenance.nameRequired')
+        .required('qvain.validationMessages.history.provenance.nameRequired'),
   }),
   en: yup.string().typeError('qvain.validationMessages.history.provenance.nameRequired'),
 })
@@ -108,10 +111,11 @@ class Provenances extends Field {
             }
           : undefined,
       spatial: p.locations.toBackend()[0],
-      event_outcome: { identifier: (p.outcome || {}).url },
+      event_outcome: p.outcome && { identifier: p.outcome.url },
       used_entity: p.usedEntities.toBackend(),
       was_associated_with: p.associations.toBackend,
-      lifecycle_event: { identifier: (p.lifecycle || {}).url },
+      lifecycle_event: p.lifecycle && { identifier: p.lifecycle.url },
+      preservation_event: p.preservationEvent && { identifier: p.preservationEvent.url },
     }))
   }
 
@@ -161,6 +165,11 @@ export const Lifecycle = (name, url) => ({
   url,
 })
 
+export const PreservationEvent = (name, url) => ({
+  name,
+  url,
+})
+
 export const ProvenanceModel = (provenanceData, Qvain) => ({
   uiid: uuidv4(),
   name: parseTranslationField(provenanceData.title),
@@ -182,6 +191,12 @@ export const ProvenanceModel = (provenanceData, Qvain) => ({
     ? Lifecycle(
         provenanceData.lifecycle_event.pref_label,
         provenanceData.lifecycle_event.identifier
+      )
+    : undefined,
+  preservationEvent: provenanceData.preservation_event
+    ? PreservationEvent(
+        provenanceData.preservation_event.pref_label,
+        provenanceData.preservation_event.identifier
       )
     : undefined,
 })

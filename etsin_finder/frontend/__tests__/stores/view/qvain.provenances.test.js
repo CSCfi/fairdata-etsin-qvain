@@ -143,6 +143,7 @@ describe('Provenances', () => {
         usedEntities: { toBackend: vi.fn() },
         associations: { toBackend: undefined },
         lifecycle: { url: 'lifecycle_identifier' },
+        preservationEvent: { url: 'preservation_event_identifier' },
       }
 
       beforeEach(() => {
@@ -164,6 +165,7 @@ describe('Provenances', () => {
             event_outcome: { identifier: 'outcome_identifier' },
             used_entity: undefined,
             was_associated_with: undefined,
+            preservation_event: { identifier: 'preservation_event_identifier' },
             lifecycle_event: { identifier: 'lifecycle_identifier' },
           },
         ]
