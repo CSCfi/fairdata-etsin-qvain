@@ -1,4 +1,4 @@
-import { action, computed, observable, runInAction } from 'mobx'
+import { action, actionBound, computed, observable, runInAction } from 'mobx'
 import PromiseManager from '../../../utils/promiseManager'
 import Modal from './modal'
 
@@ -72,7 +72,7 @@ class QvainDatasets {
 
   @observable accessor publishedDataset = null
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.ownDatasets.reset()
     this.adminDatasets.reset()
     this.publishedDataset = null
@@ -84,11 +84,11 @@ class QvainDatasets {
     this.publishedDataset = publishedDataset
   }
 
-  @action.bound setSearchTerm(term = '') {
+  @actionBound setSearchTerm(term = '') {
     this.currentDatasets.setSearchTerm(term)
   }
 
-  @action.bound removeDatasetChanges(dataset) {
+  @actionBound removeDatasetChanges(dataset) {
     delete dataset.next_draft
   }
 
@@ -100,7 +100,7 @@ class QvainDatasets {
     return this.currentDatasets?.moreAvailable
   }
 
-  @action.bound showMore() {
+  @actionBound showMore() {
     return this.currentDatasets?.showMore()
   }
 
@@ -136,15 +136,15 @@ class QvainDatasets {
     return this.currentDatasets?.sort
   }
 
-  @action.bound setError(error) {
+  @actionBound setError(error) {
     this.currentDatasets?.setError(error)
   }
 
-  @action.bound setShowCount(showCount) {
+  @actionBound setShowCount(showCount) {
     this.currentDatasets?.setShowCount(showCount)
   }
 
-  @action.bound removeDataset(dataset) {
+  @actionBound removeDataset(dataset) {
     this.currentDatasets?.removeDataset(dataset)
   }
 
@@ -204,11 +204,11 @@ class QvainDatasetList {
 
   @observable accessor onlyManualApproval = false
 
-  @action.bound setSearchTerm(term = '') {
+  @actionBound setSearchTerm(term = '') {
     this.searchTerm = term
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     if (this.datasets.replace) {
       this.datasets.replace([])
     } else {
@@ -263,12 +263,12 @@ class QvainDatasetList {
     }
   }
 
-  @action.bound setDatasets(datasets) {
+  @actionBound setDatasets(datasets) {
     this.datasets = datasets
     this.onLoad?.()
   }
 
-  @action.bound attachDrafts(datasets, drafts) {
+  @actionBound attachDrafts(datasets, drafts) {
     // Assign draft dataset to next_draft field of original dataset, so all fields
     // of the draft are available from the original dataset instead of just identifiers.
     const datasetsById = {}
@@ -283,15 +283,15 @@ class QvainDatasetList {
     })
   }
 
-  @action.bound removeDataset(dataset) {
+  @actionBound removeDataset(dataset) {
     dataset.date_removed = new Date() // datasets that have date_removed are ignored in the list
   }
 
-  @action.bound setError(error) {
+  @actionBound setError(error) {
     this.error = error
   }
 
-  @action.bound clearError() {
+  @actionBound clearError() {
     this.error = null
   }
 
@@ -299,18 +299,18 @@ class QvainDatasetList {
     return this.showCount.current < filterGroups(this.searchTerm, this.datasetGroups).length
   }
 
-  @action.bound setShowCount({ initial, current, increment }) {
+  @actionBound setShowCount({ initial, current, increment }) {
     this.showCount = { initial, current, increment }
   }
 
-  @action.bound setOnlyManualApproval(value) {
+  @actionBound setOnlyManualApproval(value) {
     if (value != this.onlyManualApproval) {
       this.onlyManualApproval = value
       this.loadDatasets()
     }
   }
 
-  @action.bound showMore() {
+  @actionBound showMore() {
     this.showCount = {
       ...this.showCount,
       current: this.showCount.current + this.showCount.increment,

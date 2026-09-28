@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { action, actionBound } from 'mobx'
 import * as yup from 'yup'
 
 import SingleValueField from './qvain.singleValueField'
@@ -44,7 +44,7 @@ class AccessType extends SingleValueField {
     this.value = at ? this.Model({ ...at.pref_label }, at.identifier) : this.defaultValue
   }
 
-  @action.bound
+  @actionBound
   set(newValue) {
     super.set(newValue)
 

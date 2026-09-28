@@ -1,4 +1,3 @@
-import { Provider } from 'mobx-react'
 import { ThemeProvider } from 'styled-components'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -6,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import etsinTheme from '@/styles/theme'
 import DatePicker, { handleDatePickerChange } from '@/components/qvain/general/V2/Datepicker'
 import LocaleStore from '@/stores/view/locale'
+import { StoresProvider } from '@/stores/stores'
 
 // Fake system time so calendar always shows same month.
 // This also requires disabling delay in userEvent.
@@ -30,13 +30,13 @@ describe('Qvain DatePicker', () => {
 
   const renderPicker = stores =>
     render(
-      <Provider Stores={stores}>
+      <StoresProvider store={stores}>
         <ThemeProvider theme={etsinTheme}>
           <summary id="events" onKeyDown={onKeyDown}>
             <DatePicker onChange={date => handleDatePickerChange(date, setInputDate)} />
           </summary>
         </ThemeProvider>
-      </Provider>
+      </StoresProvider>
     )
 
   afterEach(() => {

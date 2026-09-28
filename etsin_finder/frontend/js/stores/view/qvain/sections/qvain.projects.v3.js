@@ -1,4 +1,4 @@
-import { observable, action } from 'mobx'
+import { observable, actionBound } from 'mobx'
 import { object, array, string, mixed } from 'yup'
 import { CommonAdapter, ListAdapter } from '../structural/qvain.adapters'
 import {
@@ -59,14 +59,14 @@ export class FunderAdapter extends CommonAdapter {
     super(args)
   }
 
-  @action.bound toMetaxV3() {
+  @actionBound toMetaxV3() {
     return {
       funder_type: this.instance.funder_type,
       organization: this.instance.organization.adapter.toMetaxV3(),
     }
   }
 
-  @action.bound fromMetaxV3(data) {
+  @actionBound fromMetaxV3(data) {
     this.instance.funder_type = data?.funder_type
     this.instance.organization = new FunderOrganization()
     this.instance.organization.adapter.fromMetaxV3(data?.organization)
@@ -93,7 +93,7 @@ export class FundAdapter extends CommonAdapter {
     super(args)
   }
 
-  @action.bound toMetaxV3() {
+  @actionBound toMetaxV3() {
     // Qvain supports only one funding per project for now
     return removeEmpty([
       {
@@ -103,7 +103,7 @@ export class FundAdapter extends CommonAdapter {
     ])
   }
 
-  @action.bound fromMetaxV3(data) {
+  @actionBound fromMetaxV3(data) {
     this.instance.funding_identifier = data[0]?.funding_identifier || ''
     this.instance.funder = new Funder()
     this.instance.funder.adapter.fromMetaxV3(data[0]?.funder)
@@ -163,7 +163,7 @@ class ProjectAdapter extends CommonAdapter {
     super(args)
   }
 
-  @action.bound fromMetaxV3(data) {
+  @actionBound fromMetaxV3(data) {
     this.instance.title = {
       fi: data.title.fi || '',
       en: data.title.en || '',
@@ -177,7 +177,7 @@ class ProjectAdapter extends CommonAdapter {
     this.instance.funding.adapter.fromMetaxV3(data.funding)
   }
 
-  @action.bound toMetaxV3() {
+  @actionBound toMetaxV3() {
     return {
       title: this.instance.title,
       project_identifier: this.instance.project_identifier,

@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import axios from 'axios'
 import { ValidationError } from 'yup'
 import { qvainFormSchemaV3 } from './qvain.submit.schemas'
@@ -19,7 +19,7 @@ class SubmitV3 extends Submit {
     return this.response?.id
   }
 
-  @action.bound async exec(submitFunction, schema = qvainFormSchemaV3) {
+  @actionBound async exec(submitFunction, schema = qvainFormSchemaV3) {
     const {
       OtherIdentifiers: { cleanupBeforeBackend },
       editDataset,

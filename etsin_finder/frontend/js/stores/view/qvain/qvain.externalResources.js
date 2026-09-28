@@ -1,4 +1,4 @@
-import { action, computed } from 'mobx'
+import { action, actionBound, computed } from 'mobx'
 import { v4 as uuidv4 } from 'uuid'
 
 import { externalResourceSchema, externalResourceDaasSchema } from './qvain.dataCatalog.schemas'
@@ -105,16 +105,16 @@ class ExternalResources extends Field {
       },
     }))
 
-  @action.bound
+  @actionBound
   reset() {
     super.reset()
   }
 
-  @action.bound clearInEdit() {
+  @actionBound clearInEdit() {
     super.clearInEdit()
   }
 
-  @action.bound async validateAndSave() {
+  @actionBound async validateAndSave() {
     const schema =
       this.translationsRoot === 'qvain.files.daasCatalog'
         ? externalResourceDaasSchema
@@ -129,7 +129,7 @@ class ExternalResources extends Field {
     }
   }
 
-  @action.bound setUseCategory(useCategory) {
+  @actionBound setUseCategory(useCategory) {
     this.inEdit.useCategory = useCategory
   }
 
@@ -137,11 +137,11 @@ class ExternalResources extends Field {
     this.inEdit.dataService = dataService
   }
 
-  @action.bound setFileType(fileType) {
+  @actionBound setFileType(fileType) {
     this.inEdit.fileType = fileType
   }
 
-  @action.bound setTitleTranslation(translation, language) {
+  @actionBound setTitleTranslation(translation, language) {
     this.inEdit.title[language] = translation
   }
 

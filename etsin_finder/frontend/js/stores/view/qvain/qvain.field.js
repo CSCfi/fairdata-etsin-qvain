@@ -1,5 +1,5 @@
 import * as yup from 'yup'
-import { observable, computed, action, toJS } from 'mobx'
+import { observable, computed, action, actionBound, toJS } from 'mobx'
 import { cloneDeep } from 'lodash-es'
 
 class Field {
@@ -28,7 +28,7 @@ class Field {
 
   @observable accessor validationError
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.storage = []
     this.hasChanged = false
     this.inEdit = undefined
@@ -40,7 +40,7 @@ class Field {
     this.hasChanged = val
   }
 
-  @action.bound create(data = undefined) {
+  @actionBound create(data = undefined) {
     if (data) {
       this.inEdit = this.Template(data)
     } else {
@@ -92,7 +92,7 @@ class Field {
     this.attachRefs(refs, this.storage[index])
   }
 
-  @action.bound async validateAndSave() {
+  @actionBound async validateAndSave() {
     const { inEdit, save, clearInEdit, setValidationError, schema } = this
     try {
       await schema.validate(inEdit, { strict: true })
@@ -103,7 +103,7 @@ class Field {
     }
   }
 
-  @action.bound clearInEdit() {
+  @actionBound clearInEdit() {
     this.validationError = ''
     this.setChanged(false)
     this.editMode = false
@@ -115,7 +115,7 @@ class Field {
     this.Parent.setChanged(true)
   }
 
-  @action.bound edit(uiid) {
+  @actionBound edit(uiid) {
     this.validationError = ''
     this.setChanged(false)
     this.editMode = true
@@ -134,7 +134,7 @@ class Field {
     this.validationError = error
   }
 
-  @action.bound
+  @actionBound
   fromBackendBase(data, Qvain) {
     this.reset()
     if (data !== undefined) {

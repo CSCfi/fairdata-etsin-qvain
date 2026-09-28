@@ -1,4 +1,4 @@
-import { action, computed, observable, runInAction } from 'mobx'
+import { actionBound, computed, observable, runInAction } from 'mobx'
 import * as yup from 'yup'
 
 import type Env from '@/stores/domain/env'
@@ -167,12 +167,12 @@ class EtsinDatasetRems {
   // application id -> form id -> field id -> field value
   @observable accessor formValues: ApplicationFormData = {}
 
-  @action.bound clearApplication() {
+  @actionBound clearApplication() {
     this.acceptLicenses[''] = false
     this.formValues[-1] = {}
   }
 
-  @action.bound
+  @actionBound
   setFormValue(applicationId: number, formId: number, fieldId: string, value: string) {
     this.formValues[applicationId] = this.formValues[applicationId] || {}
     this.formValues[applicationId][formId] = this.formValues[applicationId][formId] || {}
@@ -202,7 +202,7 @@ class EtsinDatasetRems {
     return true
   }
 
-  @action.bound
+  @actionBound
   loadApplicationFormValues(application: Application) {
     const id = application['application/id'] || -1
     const forms = application['application/forms'] || []
@@ -218,19 +218,19 @@ class EtsinDatasetRems {
     }
   }
 
-  @action.bound setAcceptLicenses(applicationId: number, value: boolean) {
+  @actionBound setAcceptLicenses(applicationId: number, value: boolean) {
     this.acceptLicenses[applicationId] = value
   }
 
-  @action.bound setShowModal(value: boolean) {
+  @actionBound setShowModal(value: boolean) {
     this.showModal = value
   }
 
-  @action.bound setApplicationBase(value?: ApplicationBase) {
+  @actionBound setApplicationBase(value?: ApplicationBase) {
     this.applicationBase = value
   }
 
-  @action.bound setApplications(applications: Application[] | undefined) {
+  @actionBound setApplications(applications: Application[] | undefined) {
     this.applications = applications
     if (applications) {
       const entries = Object.fromEntries(applications.map(a => [`app-${a['application/id']}`, a]))
@@ -250,15 +250,15 @@ class EtsinDatasetRems {
     }
   }
 
-  @action.bound setApplicationBaseError(value: any) {
+  @actionBound setApplicationBaseError(value: any) {
     this.applicationBaseError = value
   }
 
-  @action.bound setApplicationsError(value: any) {
+  @actionBound setApplicationsError(value: any) {
     this.applicationsError = value
   }
 
-  @action.bound async fetchApplicationBase() {
+  @actionBound async fetchApplicationBase() {
     if (this.isLoadingApplicationBase) {
       return
     }
@@ -276,7 +276,7 @@ class EtsinDatasetRems {
     }
   }
 
-  @action.bound async fetchApplications() {
+  @actionBound async fetchApplications() {
     if (this.isLoadingApplications) {
       return
     }
@@ -294,7 +294,7 @@ class EtsinDatasetRems {
     }
   }
 
-  @action.bound async fetchApplicationDetails(application: Application) {
+  @actionBound async fetchApplicationDetails(application: Application) {
     if (this.isLoadingApplications) {
       return
     }
@@ -385,7 +385,7 @@ class EtsinDatasetRems {
     return payload
   }
 
-  @action.bound async createApplication() {
+  @actionBound async createApplication() {
     const applicationBase = this.applicationBase
     if (!applicationBase) {
       throw new Error('Missing application form')
@@ -402,7 +402,7 @@ class EtsinDatasetRems {
     await this.promiseManager.add(submit(), 'create-application')
   }
 
-  @action.bound async submitApplication(application: Application) {
+  @actionBound async submitApplication(application: Application) {
     const applicationId = application['application/id']
     const url = this.Env.metaxUrls.datasetREMSApplicationSubmit(
       this.EtsinDataset.identifier!,

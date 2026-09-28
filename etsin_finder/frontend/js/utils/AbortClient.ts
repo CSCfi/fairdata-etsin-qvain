@@ -1,6 +1,6 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
-import { observable, action, when } from 'mobx'
+import { observable, actionBound, when } from 'mobx'
 
 export const isAbort = (error: any) => axios.isCancel(error)
 
@@ -65,7 +65,7 @@ class AbortClient {
     return new AbortClientApi(this, config)
   }
 
-  @action.bound
+  @actionBound
   createController(tag: undefined | string | string[]) {
     let tags = tag || []
     if (!Array.isArray(tags)) {
@@ -81,7 +81,7 @@ class AbortClient {
     return controller
   }
 
-  @action.bound
+  @actionBound
   clearController(controller: ControllerEntry) {
     controller.done = true
     this.controllers.replace(this.controllers.filter(({ done }) => !done))

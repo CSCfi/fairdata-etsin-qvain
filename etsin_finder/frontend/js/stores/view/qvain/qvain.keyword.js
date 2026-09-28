@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import * as yup from 'yup'
 import ReferenceField from './qvain.referenceField'
 
@@ -30,7 +30,7 @@ class Keywords extends ReferenceField {
     this.reset()
   }
 
-  @action.bound
+  @actionBound
   addItemStr() {
     if (this.itemStr.length > 0) {
       const keywordsInString = this.itemStr.split(',').map(word => word.trim())

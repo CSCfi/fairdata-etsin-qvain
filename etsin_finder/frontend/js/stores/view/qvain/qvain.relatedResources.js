@@ -1,4 +1,4 @@
-import { action, computed } from 'mobx'
+import { action, actionBound, computed } from 'mobx'
 import { v4 as uuidv4 } from 'uuid'
 
 import * as yup from 'yup'
@@ -101,12 +101,12 @@ class RelatedResources extends Field {
     this.fromBackendBase(dataset.relation, Qvain)
   }
 
-  @action.bound createPublication() {
+  @actionBound createPublication() {
     this.setChanged(false)
     this.inEdit = Publication()
   }
 
-  @action.bound createOtherResource() {
+  @actionBound createOtherResource() {
     this.create()
     this.inEdit.otherResource = true
   }

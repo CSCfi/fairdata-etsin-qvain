@@ -1,4 +1,4 @@
-import { observable, action, computed } from 'mobx'
+import { observable, action, actionBound, computed } from 'mobx'
 
 import { hasMetadata } from '../common.files.items'
 import { getAction, itemIsSelected } from '../common.files.utils'
@@ -33,7 +33,7 @@ const QvainFilesMixin = superclass =>
       this.AddItemsView = new AddItemsView(this)
       this.promiseManager = new PromiseManager()
       this.addItem = this.addItem.bind(this)
-      this.reset()
+      superclass.prototype.reset.call(this)
     }
 
     fileMetadataSchema = fileMetadataSchema
@@ -62,7 +62,7 @@ const QvainFilesMixin = superclass =>
 
     @observable accessor inEdit = undefined
 
-    @action.bound reset() {
+    @actionBound reset() {
       super.reset.call(this)
       this.SelectedItemsView.reset()
       this.AddItemsView.reset()
@@ -75,7 +75,7 @@ const QvainFilesMixin = superclass =>
       return this.Auth.user.idaProjects.includes(this.selectedProject)
     }
 
-    @action.bound async loadDirectory(dir) {
+    @actionBound async loadDirectory(dir) {
       if (this.userHasRightsToEditProject) {
         return itemLoaderAny.loadDirectory({
           Files: this,
@@ -92,7 +92,7 @@ const QvainFilesMixin = superclass =>
       })
     }
 
-    @action.bound async changeProject(projectId) {
+    @actionBound async changeProject(projectId) {
       super.reset()
       this.selectedProject = projectId
       return this.loadProjectRoot()
@@ -244,7 +244,7 @@ const QvainFilesMixin = superclass =>
       clear(item)
     }
 
-    @action.bound async applyInEdit(values, { applyToChildren = false } = {}) {
+    @actionBound async applyInEdit(values, { applyToChildren = false } = {}) {
       this.Qvain.setChanged(true)
       this.inEdit.title = values.title
       this.inEdit.description = values.description
@@ -285,7 +285,7 @@ const QvainFilesMixin = superclass =>
       return recurse(dir)
     }
 
-    @action.bound async copyUseCategoryToSelectedChildren(dir) {
+    @actionBound async copyUseCategoryToSelectedChildren(dir) {
       if (dir?.type === 'directory') {
         await this.loadSelectedChildDirectories(dir)
 

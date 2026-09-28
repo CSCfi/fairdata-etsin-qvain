@@ -1,4 +1,4 @@
-import { computed, observable, action } from 'mobx'
+import { computed, observable, actionBound } from 'mobx'
 
 class Modal {
   constructor() {
@@ -10,11 +10,11 @@ class Modal {
     return !!this.data
   }
 
-  @action.bound open(data) {
+  @actionBound open(data) {
     this.data = data
   }
 
-  @action.bound close() {
+  @actionBound close() {
     this.data = null
   }
 }

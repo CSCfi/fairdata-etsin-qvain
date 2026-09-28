@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { observable, action, autorun } from 'mobx'
+import { observable, action, actionBound, autorun } from 'mobx'
 
 class Accessibility {
   constructor(Env, Locale) {
@@ -74,12 +74,12 @@ class Accessibility {
     }
   }
 
-  @action.bound
+  @actionBound
   setPreviousLocation(location) {
     this.previousLocation = location
   }
 
-  @action.bound
+  @actionBound
   handleNavigation(location, resetFocus = true) {
     if (this.Env.isQvain) {
       this.setQvainPageTitle(this.Locale.translate('general.qvainPageTitle'))

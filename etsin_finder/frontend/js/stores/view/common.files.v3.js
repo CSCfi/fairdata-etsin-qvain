@@ -1,9 +1,9 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 
 import FilesBase from './common.files.base'
 
 class FilesBaseV3 extends FilesBase {
-  @action.bound async openDataset(dataset) {
+  @actionBound async openDataset(dataset) {
     this.reset()
     this.datasetIdentifier = dataset.identifier
     const datasetContent = dataset.dataset || dataset

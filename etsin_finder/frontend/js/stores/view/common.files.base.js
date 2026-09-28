@@ -1,4 +1,4 @@
-import { observable, action, runInAction, computed } from 'mobx'
+import { observable, actionBound, runInAction, computed } from 'mobx'
 
 import { Project } from './common.files.items'
 import PromiseManager from '../../utils/promiseManager'
@@ -30,7 +30,7 @@ class FilesBase {
 
   @observable accessor initialLoadCount = 200
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.datasetIdentifier = null
     this.root = null
     this.selectedProject = undefined
@@ -41,7 +41,7 @@ class FilesBase {
   }
 
   // eslint-disable-next-line no-unused-vars
-  @action.bound async openDataset(dataset) {
+  @actionBound async openDataset(dataset) {
     throw new Error('not implemented')
   }
 
@@ -50,7 +50,7 @@ class FilesBase {
     throw new Error('not implemented')
   }
 
-  @action.bound async loadAllDirectories() {
+  @actionBound async loadAllDirectories() {
     const loadChildren = async dir =>
       Promise.all(
         dir.directories.map(async d => {
@@ -61,7 +61,7 @@ class FilesBase {
     await loadChildren(this.root)
   }
 
-  @action.bound async loadDirectory(dir) {
+  @actionBound async loadDirectory(dir) {
     return itemLoaderPublic.loadDirectory({
       Files: this,
       dir,
@@ -70,7 +70,7 @@ class FilesBase {
     })
   }
 
-  @action.bound async loadProjectRoot() {
+  @actionBound async loadProjectRoot() {
     const alreadyLoading =
       this.loadingProjectRoot && this.loadingProjectRoot.identifier === this.selectedProject
     if (alreadyLoading || (this.root && this.root.projectIdentifier === this.selectedProject)) {
@@ -169,7 +169,7 @@ class FilesBase {
     return null
   }
 
-  @action.bound async retry() {
+  @actionBound async retry() {
     if (this.loadingProjectRoot && this.loadingProjectRoot.error) {
       this.loadingProjectRoot = null
     }

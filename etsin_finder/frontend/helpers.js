@@ -1,4 +1,4 @@
-/* eslint-disable no-var */
+ 
 
 // The function won't be transpiled so avoid too modern features here.
 function insertBeforeStyled(element) {

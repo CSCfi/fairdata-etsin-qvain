@@ -9,7 +9,7 @@
 // * To navigate and replace current item in history, call .navigate(to, { replace: true })
 // * To navigate to previous item, call .navigate(-1)
 // * For backwards compatibility, methods push, replace, and goBack are also provided
-import { observable, action } from 'mobx'
+import { observable, actionBound } from 'mobx'
 
 export class RouterStore {
   constructor() {
@@ -23,7 +23,7 @@ export class RouterStore {
 
   unsubscribe = null
 
-  @action.bound
+  @actionBound
   syncWithRouter(router) {
     this.unsubscribe?.()
     this.router = router
@@ -34,7 +34,7 @@ export class RouterStore {
     return this.unsubscribe
   }
 
-  @action.bound
+  @actionBound
   setLocation(location) {
     this.location = location
   }

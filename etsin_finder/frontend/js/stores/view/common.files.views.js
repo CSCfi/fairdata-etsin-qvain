@@ -1,4 +1,4 @@
-import { observable, action, runInAction } from 'mobx'
+import { observable, action, actionBound, runInAction } from 'mobx'
 import {
   itemLoaderNew,
   itemLoaderExisting,
@@ -40,7 +40,7 @@ export class DirectoryView {
 
   isOpen = dir => !!(this.openState[dir.key] || dir.type === 'project')
 
-  @action.bound setDirectoryFilter(dir, filter) {
+  @actionBound setDirectoryFilter(dir, filter) {
     this.directoryFilters[dir.identifier] = filter.toLowerCase()
   }
 
@@ -48,7 +48,7 @@ export class DirectoryView {
     return this.directoryFilters[dir.identifier] || ''
   }
 
-  @action.bound setDirectorySort(dir, sort) {
+  @actionBound setDirectorySort(dir, sort) {
     this.directorySort[dir.identifier] = sort
   }
 
@@ -56,7 +56,7 @@ export class DirectoryView {
     return this.directorySort[dir.identifier]
   }
 
-  @action.bound getOrCreateDirectorySort(dir) {
+  @actionBound getOrCreateDirectorySort(dir) {
     if (!this.directorySort[dir.identifier]) this.setDirectorySort(dir, new Sort())
     return this.directorySort[dir.identifier]
   }
@@ -343,15 +343,15 @@ export class SelectedItemsView extends DirectoryView {
 
   @observable accessor hideRemoved
 
-  @action.bound toggleHideRemoved() {
+  @actionBound toggleHideRemoved() {
     this.hideRemoved = !this.hideRemoved
   }
 
-  @action.bound setHideRemoved(val) {
+  @actionBound setHideRemoved(val) {
     this.hideRemoved = val
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     super.reset()
     this.hideRemoved = false
   }

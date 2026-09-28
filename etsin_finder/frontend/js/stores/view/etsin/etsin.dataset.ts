@@ -1,4 +1,4 @@
-import { observable, action, computed, runInAction } from 'mobx'
+import { observable, action, actionBound, computed, runInAction } from 'mobx'
 import {
   DATA_CATALOG_IDENTIFIER,
   ACCESS_TYPE_URL,
@@ -449,7 +449,7 @@ class EtsinDataset {
 
   @observable accessor fetchingIsDownloadAvailable: boolean = false
 
-  @action.bound
+  @actionBound
   async fetchIsDownloadAvailable() {
     if (!this.identifier) {
       return
@@ -657,7 +657,7 @@ class EtsinDataset {
     this.inInfo = resource
   }
 
-  @action.bound set(field: string, data: any) {
+  @actionBound set(field: string, data: any) {
     if (field === 'emails') {
       this.emailInfo = data
       return

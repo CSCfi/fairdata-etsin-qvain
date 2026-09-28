@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import { attachMandatoryArgs } from './helpers'
 
 export class CommonAdapter {
@@ -8,7 +8,7 @@ export class CommonAdapter {
     this.init()
   }
 
-  @action.bound init() {
+  @actionBound init() {
     // add initial actions to this function in inherited classes using mobx override
   }
 
@@ -35,7 +35,7 @@ export class ListAdapter extends CommonAdapter {
     this.attachMandatoryArgs(args)
   }
 
-  @action.bound fromMetaxV3(data) {
+  @actionBound fromMetaxV3(data) {
     if (!data) {
       this.instance.storage = []
       return
@@ -48,7 +48,7 @@ export class ListAdapter extends CommonAdapter {
     })
   }
 
-  @action.bound toMetaxV3() {
+  @actionBound toMetaxV3() {
     return this.instance.storage.map(item => item.adapter.toMetaxV3())
   }
 }

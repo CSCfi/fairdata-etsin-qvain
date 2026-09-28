@@ -1,4 +1,4 @@
-import { action, observable, computed } from 'mobx'
+import { actionBound, observable, computed } from 'mobx'
 
 class SingleValueField {
   constructor(Parent, Schema = undefined, defaultValue = undefined) {
@@ -12,21 +12,21 @@ class SingleValueField {
 
   @observable accessor validationError = null
 
-  @action.bound set(newValue) {
+  @actionBound set(newValue) {
     this.value = newValue
     this.Parent.setChanged(true)
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.value = this.defaultValue
     this.validationError = undefined
   }
 
-  @action.bound setValidationError(error) {
+  @actionBound setValidationError(error) {
     this.validationError = error
   }
 
-  @action.bound
+  @actionBound
   validate() {
     if (!this.Schema) return
     this.Schema.validate(this.value, { strict: true })

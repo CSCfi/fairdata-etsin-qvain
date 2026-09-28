@@ -1,4 +1,4 @@
-import { observable, action, runInAction, computed } from 'mobx'
+import { observable, action, actionBound, runInAction, computed } from 'mobx'
 import urls from '../../utils/urls'
 
 import { DOWNLOAD_API_REQUEST_STATUS } from '../../utils/constants'
@@ -41,21 +41,21 @@ class Packages {
     return this.Env.packageSizeLimit
   }
 
-  @action.bound openManualDownloadModal(item) {
+  @actionBound openManualDownloadModal(item) {
     this.manualDownloadUrlGetter = item
     this.Notifications.setEmailError(null)
   }
 
-  @action.bound closeManualDownloadModal() {
+  @actionBound closeManualDownloadModal() {
     this.manualDownloadUrlGetter = null
   }
 
-  @action.bound openPackageModal(path) {
+  @actionBound openPackageModal(path) {
     this.packageModalPath = path
     this.Notifications.setEmailError(null)
   }
 
-  @action.bound closePackageModal() {
+  @actionBound closePackageModal() {
     this.packageModalPath = null
   }
 
@@ -190,7 +190,7 @@ class Packages {
     this.error = null
   }
 
-  @action.bound checkStatus() {
+  @actionBound checkStatus() {
     // Check if downloads should be available
     if (!this.Env.Flags.flagEnabled('DOWNLOAD_API_V2.STATUS_CHECK')) {
       this.statusPromise = Promise.resolve() // always ok
@@ -202,7 +202,7 @@ class Packages {
     return this.statusPromise
   }
 
-  @action.bound async checkStatusV2() {
+  @actionBound async checkStatusV2() {
     try {
       const statusUrl = this.Env.metaxUrls.downloadStatus()
       await this.client.get(statusUrl) // raises error for non-200 status

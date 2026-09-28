@@ -1,5 +1,5 @@
 import * as yup from 'yup'
-import { action, observable, computed } from 'mobx'
+import { actionBound, observable, computed } from 'mobx'
 import { CommonAdapter } from '../structural/qvain.adapters'
 import { CommonController } from '../structural/qvain.controllers'
 import { CommonModel } from '../structural/qvain.models'
@@ -52,7 +52,7 @@ export class OrganizationAdapter extends CommonAdapter {
     super(args)
   }
 
-  @action.bound fromMetaxV3(data) {
+  @actionBound fromMetaxV3(data) {
     const fields = ['organization', 'department', 'subdepartment']
 
     if (!data) {
@@ -78,7 +78,7 @@ export class OrganizationAdapter extends CommonAdapter {
     }
   }
 
-  @action.bound toMetaxV3() {
+  @actionBound toMetaxV3() {
     if (!this.instance.hasOrganization) return null
     const org = removeEmpty({
       url: this.instance.organization.url,
@@ -114,27 +114,27 @@ export class OrganizationController extends CommonController {
     super(args)
   }
 
-  @action.bound setOrganization(data) {
+  @actionBound setOrganization(data) {
     this.instance.organization = data
   }
 
-  @action.bound setDepartment(data) {
+  @actionBound setDepartment(data) {
     this.instance.department = data
   }
 
-  @action.bound setSubdepartment(data) {
+  @actionBound setSubdepartment(data) {
     this.instance.subdepartment = data
   }
 
-  @action.bound set({ section, fieldName, value }) {
+  @actionBound set({ section, fieldName, value }) {
     this.instance[section][fieldName] = value
   }
 
-  @action.bound setSection({ section, value }) {
+  @actionBound setSection({ section, value }) {
     this.instance[section] = value
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.instance.organization = {}
     this.instance.department = {}
     this.instance.subdepartment = {}

@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import DataOrigin from './sections/DataOrigin'
 import Description from './sections/Description'
 import Actors from './sections/Actors'
@@ -34,13 +34,13 @@ class Sections {
     }
   }
 
-  @action.bound expandPopulatedSections(dataset) {
+  @actionBound expandPopulatedSections(dataset) {
     Object.values(this.all).forEach(section => {
       section.expandIfPopulated(dataset)
     })
   }
 
-  @action.bound collapseAll() {
+  @actionBound collapseAll() {
     Object.values(this.all).forEach(section => {
       section.setExpanded(false)
     })

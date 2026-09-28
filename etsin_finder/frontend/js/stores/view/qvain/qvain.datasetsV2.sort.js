@@ -1,4 +1,4 @@
-import { action, computed, observable } from 'mobx'
+import { actionBound, computed, observable } from 'mobx'
 import moment from 'moment'
 
 const stateToNumber = dataset => {
@@ -17,7 +17,7 @@ class QvainDatasetsV2 {
     this.reset()
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.type = 'dateCreated'
     this.reverse = false
   }
@@ -26,7 +26,7 @@ class QvainDatasetsV2 {
 
   @observable accessor reverse
 
-  @action.bound toggleReverse() {
+  @actionBound toggleReverse() {
     this.reverse = !this.reverse
   }
 
@@ -36,7 +36,7 @@ class QvainDatasetsV2 {
     return this.options.find(opt => opt.value === this.type)
   }
 
-  @action.bound setOption(option) {
+  @actionBound setOption(option) {
     if (this.type !== option.value) {
       this.type = option.value
       this.reverse = false

@@ -1,7 +1,7 @@
 import getResponseError from '@/components/qvain/utils/responseError'
 import { getPASMeta } from '@/stores/view/common.files.items'
 import AbortClient, { isAbort } from '@/utils/AbortClient'
-import { action, computed, observable, runInAction } from 'mobx'
+import { action, actionBound, computed, observable, runInAction } from 'mobx'
 
 export default class MetadataModalState {
   client = new AbortClient()
@@ -44,15 +44,15 @@ export default class MetadataModalState {
     this.Stores = Stores
   }
 
-  @action.bound setResponse(response) {
+  @actionBound setResponse(response) {
     this.response = response
   }
 
-  @action.bound setFileChanged(value) {
+  @actionBound setFileChanged(value) {
     this.fileChanged = value
   }
 
-  @action.bound openFile(file) {
+  @actionBound openFile(file) {
     this.file = file
     if (file) {
       const pasObj = file.pasMeta || {}
@@ -132,7 +132,7 @@ export default class MetadataModalState {
     })
   }
 
-  @action.bound
+  @actionBound
   setValue(field, option) {
     this.values[field] = option?.value
     this.fileChanged = true
@@ -158,7 +158,7 @@ export default class MetadataModalState {
     this.setValue('csvHasHeader', csvHasHeaderOption)
   }
 
-  @action.bound setFileFormat(formatOption) {
+  @actionBound setFileFormat(formatOption) {
     this.values.fileFormat = formatOption?.value
     this.values.formatVersion = ''
     this.fileChanged = true
@@ -180,15 +180,15 @@ export default class MetadataModalState {
     }
   }
 
-  @action.bound showConfirmClose() {
+  @actionBound showConfirmClose() {
     this.confirmClose = true
   }
 
-  @action.bound hideConfirmClose() {
+  @actionBound hideConfirmClose() {
     this.confirmClose = false
   }
 
-  @action.bound clearResponse() {
+  @actionBound clearResponse() {
     this.response = null
   }
 
@@ -237,7 +237,7 @@ export default class MetadataModalState {
     }
   }
 
-  @action.bound setLoading(value) {
+  @actionBound setLoading(value) {
     this.loading = value
   }
 

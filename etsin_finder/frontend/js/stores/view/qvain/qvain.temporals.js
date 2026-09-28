@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import { computed, action } from 'mobx'
+import { computed, action, actionBound } from 'mobx'
 import * as yup from 'yup'
 import Field from './qvain.field'
 
@@ -39,12 +39,12 @@ class Temporals extends Field {
     }))
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     super.reset()
     super.create()
   }
 
-  @action.bound clearInEdit() {
+  @actionBound clearInEdit() {
     return this.create()
   }
 

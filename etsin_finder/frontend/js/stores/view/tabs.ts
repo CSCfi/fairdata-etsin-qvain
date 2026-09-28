@@ -1,4 +1,4 @@
-import { observable, action, computed } from 'mobx'
+import { observable, actionBound, computed } from 'mobx'
 
 class Tabs {
   constructor(options: Record<string, any> = {}, active: string | undefined = undefined) {
@@ -15,15 +15,15 @@ class Tabs {
   // active is the id of the current tab, e.g. 'own' or 'admin'
   @observable accessor active: string | undefined
 
-  @action.bound setOptions(options: Record<string, any>) {
+  @actionBound setOptions(options: Record<string, any>) {
     this.options = options
   }
 
-  @action.bound addOption(id: string, value: any) {
+  @actionBound addOption(id: string, value: any) {
     this.options[id] = value
   }
 
-  @action.bound setActive(val: string | undefined) {
+  @actionBound setActive(val: string | undefined) {
     this.active = val
   }
 

@@ -1,8 +1,6 @@
-import { override } from 'mobx'
 import Temporals, { TemporalModel, TemporalTemplate } from '@/stores/view/qvain/qvain.temporals'
 
 vi.mock('mobx')
-override.mockImplementation(func => func)
 
 vi.mock('@/stores/view/qvain/qvain.field', () => {
   class Field {

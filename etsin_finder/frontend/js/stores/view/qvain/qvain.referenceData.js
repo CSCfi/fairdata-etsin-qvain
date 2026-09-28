@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { observable, action } from 'mobx'
+import { observable, actionBound } from 'mobx'
 
 import { METAX_FAIRDATA_ROOT_URL } from '../../../utils/constants'
 
@@ -82,7 +82,7 @@ class ReferenceData {
     )
   }
 
-  @action.bound setCacheValue(key, value) {
+  @actionBound setCacheValue(key, value) {
     this.cache[key] = value
   }
 

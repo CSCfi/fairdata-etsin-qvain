@@ -1,6 +1,6 @@
 import * as yup from 'yup'
 
-import { observable, action } from 'mobx'
+import { observable, actionBound } from 'mobx'
 import axios from 'axios'
 import urls from '../../utils/urls'
 
@@ -24,16 +24,16 @@ class Notifications {
 
   @observable accessor emailError = null
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.email = ''
     this.emailError = null
   }
 
-  @action.bound setEmailError(error) {
+  @actionBound setEmailError(error) {
     this.emailError = error
   }
 
-  @action.bound setEmail(email) {
+  @actionBound setEmail(email) {
     this.email = email
 
     // remove error if email is ok
@@ -45,7 +45,7 @@ class Notifications {
     }
   }
 
-  @action.bound validateEmail(required) {
+  @actionBound validateEmail(required) {
     try {
       const schema = required ? requiredEmailSchema : emailSchema
       schema.validateSync(this.email)

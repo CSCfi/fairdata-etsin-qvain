@@ -1,4 +1,4 @@
-import { action, observable } from 'mobx'
+import { action, actionBound, observable } from 'mobx'
 
 import type Env from '@/stores/domain/env'
 import PromiseManager from '../../../utils/promiseManager'
@@ -22,7 +22,7 @@ export class EtsinFiles extends FilesBaseV3 {
 
   @observable accessor directories = []
 
-  @action.bound reset() {
+  @actionBound reset() {
     super.reset.call(this)
     this.View.reset()
     this.inInfo = null

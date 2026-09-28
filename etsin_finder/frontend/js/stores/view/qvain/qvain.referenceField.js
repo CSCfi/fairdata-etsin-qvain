@@ -1,5 +1,5 @@
 import * as yup from 'yup'
-import { action, observable, computed } from 'mobx'
+import { action, actionBound, observable, computed } from 'mobx'
 
 export const referenceObjectSchema = yup.object().shape({
   identifier: yup.string().required(),
@@ -45,7 +45,7 @@ class ReferenceField {
     this.Parent.setChanged(true)
   }
 
-  @action.bound
+  @actionBound
   addItemStr() {
     if (this.itemStr && this.validate()) {
       this.add(this.itemStr)
@@ -75,7 +75,7 @@ class ReferenceField {
     this.validationError = value
   }
 
-  @action.bound
+  @actionBound
   validateStr() {
     this.setValidationError(null)
     if (!this.itemSchema || !this.itemStr) return true
@@ -94,7 +94,7 @@ class ReferenceField {
     return true
   }
 
-  @action.bound
+  @actionBound
   validate() {
     this.setValidationError(null)
     if (!this.Schema || !this.validateStr()) return false

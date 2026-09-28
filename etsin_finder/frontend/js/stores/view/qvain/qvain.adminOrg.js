@@ -1,4 +1,4 @@
-import { observable, action, computed } from 'mobx'
+import { observable, actionBound, computed } from 'mobx'
 
 class QvainAdminOrg {
   constructor(Env, Auth, Locale, Qvain) {
@@ -31,7 +31,7 @@ class QvainAdminOrg {
     return this.Auth.user.adminOrganizations || []
   }
 
-  @action.bound setSelectedAdminOrg(adminOrg) {
+  @actionBound setSelectedAdminOrg(adminOrg) {
     if (adminOrg?.value === this.selectedAdminOrg?.value) {
       return
     }
@@ -39,7 +39,7 @@ class QvainAdminOrg {
     this.setConfirmationSelected(false)
   }
 
-  @action.bound selectDefaultAdminOrg() {
+  @actionBound selectDefaultAdminOrg() {
     if (this.Qvain.isNewDataset) {
       let defaultAdminOrg
       if (this.Auth.user?.defaultAdminOrganization === null) {
@@ -64,12 +64,12 @@ class QvainAdminOrg {
       this.setConfirmationSelected(true)
     }
   }
-  @action.bound reset() {
+  @actionBound reset() {
     this.selectDefaultAdminOrg()
     this.setConfirmationSelected(false)
   }
 
-  @action.bound setConfirmationSelected(confirmationSelected) {
+  @actionBound setConfirmationSelected(confirmationSelected) {
     this.confirmationSelected = confirmationSelected
     this.Qvain.Submit.prevalidate()
   }

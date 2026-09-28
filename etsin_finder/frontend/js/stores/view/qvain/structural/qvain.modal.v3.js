@@ -1,4 +1,4 @@
-import { observable, action } from 'mobx'
+import { observable, actionBound } from 'mobx'
 import { CommonController } from './qvain.controllers'
 
 class ModalController extends CommonController {
@@ -12,15 +12,15 @@ class ModalController extends CommonController {
 
   @observable accessor hasChanged = false
 
-  @action.bound set(args) {
+  @actionBound set(args) {
     this.controller.set(args)
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.controller.reset()
   }
 
-  @action.bound setHasChanged(value = true) {
+  @actionBound setHasChanged(value = true) {
     this.hasChanged = value
   }
 }
@@ -31,7 +31,7 @@ class Modals {
 
   @observable accessor modals = []
 
-  @action.bound open(args) {
+  @actionBound open(args) {
     if (!args.listId || !args.data || !args.save) {
       console.error(`Cannot open modal, arguments missing.
         Required args: listId, data, save,
@@ -58,7 +58,7 @@ class Modals {
     }
   }
 
-  @action.bound save(listId) {
+  @actionBound save(listId) {
     this.validate(listId)
     if (this.hasValidationErrors(listId)) return
 
@@ -67,12 +67,12 @@ class Modals {
     modal.save(modal)
   }
 
-  @action.bound close(listId) {
+  @actionBound close(listId) {
     const index = this.getIndex(listId)
     return this.modals.splice(index, 1)[0]
   }
 
-  @action.bound validate(listId) {
+  @actionBound validate(listId) {
     const modal = this.modals[this.getIndex(listId)]
     modal.controller.validate()
     this.modals[this.getIndex()] = modal

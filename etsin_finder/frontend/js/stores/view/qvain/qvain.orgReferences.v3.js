@@ -1,4 +1,4 @@
-import { action, observable, runInAction } from 'mobx'
+import { actionBound, observable, runInAction } from 'mobx'
 import axios from 'axios'
 
 class OrgReferences {
@@ -18,7 +18,7 @@ class OrgReferences {
     organizations: {},
   }
 
-  @action.bound isLoading(referenceName, scope) {
+  @actionBound isLoading(referenceName, scope) {
     const loading = this.loading[referenceName]
     return scope ? loading[scope] : loading
   }
@@ -31,7 +31,7 @@ class OrgReferences {
     return url.toString()
   }
 
-  @action.bound async fetchOrganizations(parent) {
+  @actionBound async fetchOrganizations(parent) {
     // Fetch child reference organizations of parent organization,
     // or all top-level organizations if no parent is defined.
     if (parent && parent.isReference === false) {

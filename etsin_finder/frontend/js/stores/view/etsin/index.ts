@@ -1,4 +1,4 @@
-import { action, observable, computed } from 'mobx'
+import { action, actionBound, observable, computed } from 'mobx'
 import { isAbort } from '@/utils/AbortClient'
 import EtsinDataset from './etsin.dataset'
 import DatasetProcessor from './processor/etsin.dataset'
@@ -90,7 +90,7 @@ class Etsin {
     )
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.abortAllRequests()
     this.EtsinDataset = new EtsinDataset({
       Access: this.Access,
@@ -119,11 +119,11 @@ class Etsin {
     }
   }
 
-  @action.bound setCustomError(message: StringTranslationKey) {
+  @actionBound setCustomError(message: StringTranslationKey) {
     this.errors.custom = [{ translation: message }]
   }
 
-  @action.bound abortAllRequests() {
+  @actionBound abortAllRequests() {
     Object.values(this.requests).forEach(component =>
       component.forEach(r => {
         r?.abort()
@@ -131,7 +131,7 @@ class Etsin {
     )
   }
 
-  @action.bound abortRequest(component: string, id: string) {
+  @actionBound abortRequest(component: string, id: string) {
     const request = this.requests[component].find(p => p?.id === id)
     if (request) request.abort()
   }
@@ -251,13 +251,13 @@ class Etsin {
     )
   }
 
-  @action.bound setLoadingOn() {
+  @actionBound setLoadingOn() {
     this.Accessibility.announcePolite(this.Locale.translate('dataset.loading'))
     this.isLoading.dataset = true
     this.isLoading.files = true
   }
 
-  @action.bound setLoadingOff(component: string) {
+  @actionBound setLoadingOff(component: string) {
     this.isLoading[component] = false
   }
 

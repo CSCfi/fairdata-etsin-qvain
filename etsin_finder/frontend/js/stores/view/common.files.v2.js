@@ -1,4 +1,4 @@
-import { observable, action, computed, runInAction } from 'mobx'
+import { observable, action, actionBound, computed, runInAction } from 'mobx'
 
 import urls from '../../utils/urls'
 import { dirIdentifierKey, fileIdentifierKey } from './common.files.items'
@@ -14,14 +14,14 @@ class FilesBaseV2 extends FilesBase {
 
   @observable accessor loadingDraftOfProjects = null
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.draftOfHasProject = null
     this.loadingProjectInfo = null
     this.loadingMetadata = null
     super.reset()
   }
 
-  @action.bound async openDataset(dataset) {
+  @actionBound async openDataset(dataset) {
     this.reset()
     runInAction(() => {
       if (!this.datasetIdentifier) this.datasetIdentifier = dataset.identifier
@@ -224,7 +224,7 @@ class FilesBaseV2 extends FilesBase {
     return super.loading
   }
 
-  @action.bound async retry() {
+  @actionBound async retry() {
     if (this.loadingProjectInfo && this.loadingProjectInfo.error) {
       this.loadingProjectInfo = null
     }

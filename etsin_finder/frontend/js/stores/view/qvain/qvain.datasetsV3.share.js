@@ -1,4 +1,4 @@
-import { action, computed, reaction, observable, runInAction } from 'mobx'
+import { actionBound, computed, reaction, observable, runInAction } from 'mobx'
 
 import AbortClient, { isAbort } from '@/utils/AbortClient'
 import PromiseManager from '../../../utils/promiseManager'
@@ -67,7 +67,7 @@ class Share {
     }
   }
 
-  @action.bound resetValues() {
+  @actionBound resetValues() {
     this.searchError = undefined
     this.permissionLoadError = undefined
     this.permissionChangeError = undefined
@@ -97,7 +97,7 @@ class Share {
     return this.promiseManager.count('permissions') > 0
   }
 
-  @action.bound
+  @actionBound
   requestCloseModal() {
     if (this.isInviting) {
       return
@@ -111,17 +111,17 @@ class Share {
     }
   }
 
-  @action.bound
+  @actionBound
   setConfirmClose(confirmClose) {
     this.confirmClose = confirmClose
   }
 
-  @action.bound
+  @actionBound
   setSelectedUsers(users) {
     this.selectedUsers.replace(users)
   }
 
-  @action.bound
+  @actionBound
   setSearchError(err) {
     this.searchError = err
   }
@@ -132,7 +132,7 @@ class Share {
     this.searchDelay = delay
   }
 
-  @action.bound
+  @actionBound
   async searchUsers(str) {
     this.client.abort('search')
     this.setSearchError(undefined)
@@ -161,7 +161,7 @@ class Share {
     return this.promiseManager.add(search(), 'search')
   }
 
-  @action.bound
+  @actionBound
   async sendInvite() {
     const results = []
     const invite = async user => {
@@ -190,7 +190,7 @@ class Share {
     this.fetchPermissions() // fetch in background
   }
 
-  @action.bound
+  @actionBound
   removeAddedUsersFromSelected() {
     // Remove users that already have permissions from selection.
     const successes = this.userPermissions.filter(u => u.role).map(u => u.uid)
@@ -198,7 +198,7 @@ class Share {
     this.setSelectedUsers(unsuccessful)
   }
 
-  @action.bound
+  @actionBound
   async fetchPermissions() {
     const fetchPerms = async () => {
       try {
@@ -263,7 +263,7 @@ class Share {
     return this.Env.metaxUrls.datasetPermissionsEditor(this.datasetIdentifier, user.uid)
   }
 
-  @action.bound
+  @actionBound
   async removeUserPermission(user) {
     const loseAccess = this.loseAccessIfRemoved
     const remove = async () => {
@@ -306,7 +306,7 @@ class Share {
     return success
   }
 
-  @action.bound
+  @actionBound
   requestRemoveUserPermission(user) {
     this.userPermissionToRemove = user
   }
@@ -321,7 +321,7 @@ class Share {
     return perm.uid === this.Auth.userName && !perm.isProjectMember
   }
 
-  @action.bound
+  @actionBound
   async confirmRemoveUserPermission() {
     const success = await this.removeUserPermission(this.userPermissionToRemove)
     if (success) {
@@ -329,38 +329,38 @@ class Share {
     }
   }
 
-  @action.bound
+  @actionBound
   cancelRemoveUserPermission() {
     this.userPermissionToRemove = undefined
     this.setPermissionChangeError(undefined)
   }
 
-  @action.bound
+  @actionBound
   async setSearchResults(results) {
     this.searchResults.replace(results)
   }
 
-  @action.bound
+  @actionBound
   setProject(project) {
     this.project = project
   }
 
-  @action.bound
+  @actionBound
   setPermissionChangeError(error) {
     this.permissionChangeError = error
   }
 
-  @action.bound
+  @actionBound
   setUserPermissions(perms) {
     this.userPermissions = perms
   }
 
-  @action.bound
+  @actionBound
   setInviteMessage(message) {
     this.inviteMessage = message
   }
 
-  @action.bound
+  @actionBound
   setInviteResults(results) {
     this.inviteResults = results
   }

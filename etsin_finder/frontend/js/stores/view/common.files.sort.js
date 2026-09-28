@@ -1,4 +1,4 @@
-import { observable, action, computed } from 'mobx'
+import { observable, actionBound, computed } from 'mobx'
 
 export const DIRECTORY_NAME = 'directory_path'
 export const FILE_NAME = 'file_path'
@@ -19,7 +19,7 @@ class Sort {
   constructor() {
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.currentOption = nameOption
     this.reverse = false
   }
@@ -32,19 +32,19 @@ class Sort {
 
   @observable accessor hasChanged = false
 
-  @action.bound
+  @actionBound
   setOption(value) {
     this.currentOption = value
     this.hasChanged = true
   }
 
-  @action.bound
+  @actionBound
   toggleReverse() {
     this.reverse = !this.reverse
     this.hasChanged = true
   }
 
-  @action.bound
+  @actionBound
   getSortedItems(dir) {
     const items = [...dir.directories, ...dir.files]
     const sorted = items.sort((a, b) => a.index[this.paginationKey] - b.index[this.paginationKey])

@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import EtsinProcessor, { type IdFetchParams, type FetchResponse } from '.'
 import type Env from '@/stores/domain/env'
 import safeValidateSync from '@/utils/safeValidateSync'
@@ -28,7 +28,7 @@ export class DatasetProcessorV3 extends EtsinProcessor {
     }
   }
 
-  @action.bound fetch({ id, resolved, rejected }: IdFetchParams): FetchResponse {
+  @actionBound fetch({ id, resolved, rejected }: IdFetchParams): FetchResponse {
     const url = this.Env.metaxUrls.dataset(id)
 
     // If dataset was already provided by the backend, don't fetch it from Metax
@@ -64,7 +64,7 @@ export class DatasetProcessorV3 extends EtsinProcessor {
     return { id, promise, abort: () => this.client.abort(tag) }
   }
 
-  @action.bound
+  @actionBound
   fetchEmails({ id, resolved, rejected }: IdFetchParams) {
     const url = this.Env.metaxUrls.datasetContact(id)
     const tag = `dataset-${id}-emails`

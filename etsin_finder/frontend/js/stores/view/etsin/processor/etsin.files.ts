@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import Packages from '../../packages'
 import createFilesStore, { EtsinFiles } from '../etsin.files'
 import EtsinProcessor, { type DatasetFetchParams, type FetchResponse } from '.'
@@ -19,7 +19,7 @@ class FilesProcessor extends EtsinProcessor {
     this.packagesClient = this.Packages.client
   }
 
-  @action.bound
+  @actionBound
   fetch({ dataset, resolved, rejected }: DatasetFetchParams): FetchResponse {
     if (!dataset.identifier) return null
     this.Packages.clearPackages()
@@ -34,7 +34,7 @@ class FilesProcessor extends EtsinProcessor {
     return { id, promise, abort: () => this.filesClient.abort() }
   }
 
-  @action.bound
+  @actionBound
   fetchPackages({ dataset, resolved, rejected }: DatasetFetchParams): FetchResponse {
     if (!dataset.identifier) return null
 

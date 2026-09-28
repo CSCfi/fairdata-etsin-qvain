@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import { observable, action, computed } from 'mobx'
+import { observable, action, actionBound, computed } from 'mobx'
 import * as yup from 'yup'
 
 import Locations from './qvain.provenances.locations'
@@ -78,14 +78,14 @@ class Provenances extends Field {
   }
 
   // override
-  @action.bound reset() {
+  @actionBound reset() {
     super.reset()
     this.selectedActor = undefined
     this.provenancesWithNonExistingActors = []
   }
 
   // override
-  @action.bound create() {
+  @actionBound create() {
     this.setChanged(false)
     this.editMode = false
     this.inEdit = Provenance({
@@ -97,7 +97,7 @@ class Provenances extends Field {
     })
   }
 
-  @action.bound
+  @actionBound
   toBackend() {
     return this.storage.map(p => ({
       title: p.name,
@@ -119,7 +119,7 @@ class Provenances extends Field {
     }))
   }
 
-  @action.bound
+  @actionBound
   fromBackend(dataset, Qvain) {
     this.provenancesWithNonExistingActors = []
     if (dataset.provenance) {

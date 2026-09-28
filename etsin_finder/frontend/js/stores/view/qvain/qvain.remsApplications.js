@@ -1,7 +1,7 @@
 import Tabs from '@/stores/view/tabs'
 import AbortClient, { ignoreAbort } from '@/utils/AbortClient'
 import PromiseManager from '@/utils/promiseManager'
-import { action, computed, observable, runInAction } from 'mobx'
+import { actionBound, computed, observable, runInAction } from 'mobx'
 
 class REMSApplications {
   constructor(Env) {
@@ -50,7 +50,7 @@ class REMSApplications {
     return filtered
   }
 
-  @action.bound async fetchApplications() {
+  @actionBound async fetchApplications() {
     this.client.abort('fetch-applications')
     const exec = async () => {
       let url
@@ -76,7 +76,7 @@ class REMSApplications {
     return this.promiseManager.count('fetch-applications') > 0
   }
 
-  @action.bound async fetchSelectedApplicationDetails() {
+  @actionBound async fetchSelectedApplicationDetails() {
     const application = this.selectedApplication
     if (!application) {
       return
@@ -98,7 +98,7 @@ class REMSApplications {
     })
   }
 
-  @action.bound async applicationAction(action) {
+  @actionBound async applicationAction(action) {
     const application = this.selectedApplication
     const applicationId = application['application/id']
     let url
@@ -123,45 +123,45 @@ class REMSApplications {
     this.setSelectedAction(null)
   }
 
-  @action.bound approveApplication() {
+  @actionBound approveApplication() {
     return this.applicationAction('approve')
   }
 
-  @action.bound rejectApplication() {
+  @actionBound rejectApplication() {
     return this.applicationAction('reject')
   }
 
-  @action.bound closeApplication() {
+  @actionBound closeApplication() {
     return this.applicationAction('close')
   }
 
-  @action.bound returnApplication() {
+  @actionBound returnApplication() {
     return this.applicationAction('return')
   }
 
-  @action.bound setApplications(applications) {
+  @actionBound setApplications(applications) {
     this.applications = applications
   }
 
-  @action.bound setFilter(value) {
+  @actionBound setFilter(value) {
     this.filter = value
   }
 
-  @action.bound setSearchTerm(value) {
+  @actionBound setSearchTerm(value) {
     this.searchTerm = value
   }
 
-  @action.bound setSelectedApplication(application) {
+  @actionBound setSelectedApplication(application) {
     this.selectedApplication = application
     this.setCommentText('')
     this.setSelectedAction(null)
   }
 
-  @action.bound setSelectedAction(action) {
+  @actionBound setSelectedAction(action) {
     this.selectedAction = action
   }
 
-  @action.bound setCommentText(value) {
+  @actionBound setCommentText(value) {
     this.commentText = value
   }
 }

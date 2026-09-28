@@ -1,6 +1,6 @@
 import { DAAS_CATALOG_SERVICE_USERS } from '@/utils/constants'
 import axios from 'axios'
-import { action, computed, observable, runInAction } from 'mobx'
+import { actionBound, computed, observable, runInAction } from 'mobx'
 import * as yup from 'yup'
 import EnvClass from './env'
 
@@ -48,7 +48,7 @@ class Auth {
 
   @observable accessor loginError = null
 
-  @action.bound
+  @actionBound
   setLoginError(val = null) {
     this.loginError = val
   }
@@ -65,19 +65,19 @@ class Auth {
     return this.user.groups.find(a => a === DAAS_CATALOG_SERVICE_USERS)
   }
 
-  @action.bound
+  @actionBound
   resetUser() {
     this.setUser({})
     this.loginError = null
   }
 
-  @action.bound
+  @actionBound
   reset() {
     this.resetUser()
     this.loading = false
   }
 
-  @action.bound
+  @actionBound
   setUser(user: any) {
     try {
       this.user = UserSchema.validateSync(user)
@@ -100,7 +100,7 @@ class Auth {
     return requestUrl.origin === metaxUrl.origin
   }
 
-  @action.bound
+  @actionBound
   enableRequestInterceptors() {
     // Enable interceptors for handling Metax V3 authentication
 
@@ -144,7 +144,7 @@ class Auth {
     )
   }
 
-  @action.bound
+  @actionBound
   async updateCsrf() {
     // Update CSRF token from Metax V3, return true if the user still matches.
     const username = this.user.name
@@ -153,7 +153,7 @@ class Auth {
     return this.user.name == username
   }
 
-  @action.bound
+  @actionBound
   async fetchUserData() {
     try {
       const res = await axios.get(this.Env.metaxUrls.user(), {
@@ -192,7 +192,7 @@ class Auth {
     }
   }
 
-  @action.bound
+  @actionBound
   async checkLogin() {
     this.loading = true
     try {
@@ -208,7 +208,7 @@ class Auth {
     }
   }
 
-  @action.bound
+  @actionBound
   async logout() {
     try {
       await axios.delete('/api/session')

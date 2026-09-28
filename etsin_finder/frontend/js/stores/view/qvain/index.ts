@@ -1,5 +1,5 @@
 import { isEqual } from 'lodash-es'
-import { observable, action, computed, toJS, runInAction } from 'mobx'
+import { observable, action, actionBound, computed, toJS, runInAction } from 'mobx'
 import { cumulativeStateSchema, useDoiSchema } from './qvain.dataCatalog.schemas'
 import {
   ACCESS_TYPE_URL,
@@ -107,7 +107,7 @@ class Qvain extends Resources {
 
   @observable accessor isPasDraft = false
 
-  @action.bound setHasUnpublishedChanges(value: boolean) {
+  @actionBound setHasUnpublishedChanges(value: boolean) {
     this.hasUnpublishedChanges = value
   }
 
@@ -157,7 +157,7 @@ class Qvain extends Resources {
     }
   }
 
-  @action.bound setEditorInitialized(val: boolean) {
+  @actionBound setEditorInitialized(val: boolean) {
     this.editorInitialized = val
   }
 
@@ -204,15 +204,15 @@ class Qvain extends Resources {
 
   @observable accessor showFileMetadata = false
 
-  @action.bound setDatasetLoading(value: boolean) {
+  @actionBound setDatasetLoading(value: boolean) {
     this.datasetLoading = value
   }
 
-  @action.bound setDatasetError(value: any) {
+  @actionBound setDatasetError(value: any) {
     this.datasetError = value
   }
 
-  @action.bound
+  @actionBound
   async fetchDataset(
     identifier: string,
     { isTemplate = false, draftOf = undefined, loading = true } = {}
@@ -350,7 +350,7 @@ class Qvain extends Resources {
     return this.dataCatalogConfigs[this.dataCatalog as any] || {}
   }
 
-  @action.bound async ensureBasicDataCatalogs() {
+  @actionBound async ensureBasicDataCatalogs() {
     try {
       // Ensures IDA, ATT and DaaS catalogs have been loaded to dataCatalogConfigs
       if (!this.Env.Flags.flagEnabled('QVAIN.METAX_V3.FRONTEND')) {
@@ -507,7 +507,7 @@ class Qvain extends Resources {
     return undefined
   }
 
-  @action.bound async fetchREMSApplicationCounts() {
+  @actionBound async fetchREMSApplicationCounts() {
     // Fetch REMS application counts when dataset has been published with "permit" access type
     const publishedDataset = this.publishedDataset
     const accessRights = publishedDataset?.research_dataset?.access_rights
@@ -617,11 +617,11 @@ class Qvain extends Resources {
     this.setChanged(true)
   }
 
-  @action.bound setIsPasDraft(val: boolean) {
+  @actionBound setIsPasDraft(val: boolean) {
     this.isPasDraft = val
   }
 
-  @action.bound initPasDraft() {
+  @actionBound initPasDraft() {
     this.resetQvainStore()
     this.setDataCatalog(DATA_CATALOG_IDENTIFIER.IDA)
     this.setIsPasDraft(true)

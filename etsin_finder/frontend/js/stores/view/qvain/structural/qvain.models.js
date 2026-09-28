@@ -1,4 +1,4 @@
-import { observable, action } from 'mobx'
+import { observable, actionBound } from 'mobx'
 import { v4 as uuidv4 } from 'uuid'
 
 export class CommonModel {
@@ -7,7 +7,7 @@ export class CommonModel {
     this.init()
   }
 
-  @action.bound init() {
+  @actionBound init() {
     // use this method for initial actions of the inherited class
   }
 }

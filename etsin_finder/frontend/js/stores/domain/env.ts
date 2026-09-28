@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { action, computed, observable } from 'mobx'
+import { action, actionBound, computed, observable } from 'mobx'
 import RouterStore from '@/utils/RouterStore'
 
 import Flags from './env.flags'
@@ -28,7 +28,7 @@ export class Env {
 
   @observable accessor metaxUrls: typeof urls.metaxV3 = addHostToUrls(urls.metaxV3, '')
 
-  @action.bound
+  @actionBound
   updateMetaxUrls() {
     this.metaxUrls = addHostToUrls(urls.metaxV3, this.metaxV3Host)
   }
@@ -119,7 +119,7 @@ export class Env {
 
   @observable accessor osChoice: OSOption = getOS() // os choice in ui dialogs
 
-  @action.bound setOSChoice(os: OSOption) {
+  @actionBound setOSChoice(os: OSOption) {
     this.osChoice = os
   }
 

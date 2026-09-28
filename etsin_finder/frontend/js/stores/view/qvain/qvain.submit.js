@@ -1,4 +1,4 @@
-import { observable, action, computed } from 'mobx'
+import { observable, action, actionBound, computed } from 'mobx'
 import axios from 'axios'
 import { ValidationError } from 'yup'
 import { debounce } from 'lodash-es'
@@ -32,7 +32,7 @@ class Submit {
 
   @observable accessor prevalidationDone = false
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.prevalidationDone = false
     this.draftValidationError = []
     this.publishValidationError = []
@@ -40,7 +40,7 @@ class Submit {
     this.response = null
   }
 
-  @action.bound setPrevalidationDone(val) {
+  @actionBound setPrevalidationDone(val) {
     this.prevalidationDone = val
   }
 
@@ -52,7 +52,7 @@ class Submit {
     this.error = error
   }
 
-  @action.bound clearError() {
+  @actionBound clearError() {
     this.error = undefined
   }
 
@@ -60,7 +60,7 @@ class Submit {
     this.response = response
   }
 
-  @action.bound clearResponse() {
+  @actionBound clearResponse() {
     this.response = null
   }
 
@@ -165,7 +165,7 @@ class Submit {
     return data
   }
 
-  @action.bound async exec(submitFunction, schema = qvainFormSchema) {
+  @actionBound async exec(submitFunction, schema = qvainFormSchema) {
     const {
       OtherIdentifiers: { cleanupBeforeBackend },
       editDataset,
@@ -341,11 +341,11 @@ class Submit {
     return true
   }
 
-  @action.bound prepareDataset() {
+  @actionBound prepareDataset() {
     return handleSubmitToBackend(this.Qvain)
   }
 
-  @action.bound prepareActions() {
+  @actionBound prepareActions() {
     const {
       original,
       Files,

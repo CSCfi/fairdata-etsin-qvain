@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { toJS, observable, action, runInAction, computed } from 'mobx'
+import { toJS, observable, action, actionBound, runInAction, computed } from 'mobx'
 import * as yup from 'yup'
 
 import { METAX_FAIRDATA_ROOT_URL, ENTITY_TYPE, ROLE } from '../../../utils/constants'
@@ -484,7 +484,7 @@ class Actors {
     await this.mergeActorsOrganizationsWithReferences()
   }
 
-  @action.bound async fetchReferenceOrganizations(parent) {
+  @actionBound async fetchReferenceOrganizations(parent) {
     // Fetch child reference organizations of parent organization,
     // or all top-level organizations if no parent is defined.
     if (parent && !maybeReference(this.getOrganizationIdentifier(parent))) {
@@ -538,7 +538,7 @@ class Actors {
     this.onSuccessfulCreationCallbacks = []
   }
 
-  @action.bound
+  @actionBound
   fromBackend(researchDataset) {
     // Load actors
     this.orphanActors = []
@@ -829,13 +829,13 @@ export class ActorsRef {
 
   @observable accessor actorsRef = {}
 
-  @action.bound clone() {
+  @actionBound clone() {
     const ref = new ActorsRef({ actors: this.actors, roles: this.roles })
     ref.actorsRef = { ...this.actorsRef }
     return ref
   }
 
-  @action.bound setActorsRef(afbs, roles) {
+  @actionBound setActorsRef(afbs, roles) {
     const actorsRefArray = this.actors.actors.filter(actor =>
       afbs.find(afb => this.actors.isActorEqual(afb, actor))
     )
@@ -848,7 +848,7 @@ export class ActorsRef {
     roles.forEach(role => this.addRoleForAll(role))
   }
 
-  @action.bound addRefsOnlyToActors(afbs) {
+  @actionBound addRefsOnlyToActors(afbs) {
     afbs.forEach(afb => {
       const isInActors = this.actors.actors.find(actor => this.actors.isActorEqual(afb, actor))
       if (!isInActors) {

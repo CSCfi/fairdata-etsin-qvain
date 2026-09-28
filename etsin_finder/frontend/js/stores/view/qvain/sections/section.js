@@ -1,4 +1,4 @@
-import { observable, action, runInAction } from 'mobx'
+import { observable, actionBound, runInAction } from 'mobx'
 
 class Section {
   constructor({ parent, translationsRoot = '', fields = {} }) {
@@ -21,19 +21,19 @@ class Section {
 
   @observable accessor isExpanded = false
 
-  @action.bound toggleExpanded = () => {
+  @actionBound toggleExpanded = () => {
     this.isExpanded = !this.isExpanded
   }
 
-  @action.bound setExpanded(v) {
+  @actionBound setExpanded(v) {
     this.isExpanded = !!v
   }
 
-  @action.bound getField(fieldName) {
+  @actionBound getField(fieldName) {
     return this.fields[fieldName]
   }
 
-  @action.bound expandIfPopulated() {
+  @actionBound expandIfPopulated() {
     return false
   }
 }
@@ -46,7 +46,7 @@ export class SectionWithList extends Section {
     this.listName = listName
   }
 
-  @action.bound getField(fieldName) {
+  @actionBound getField(fieldName) {
     if (!fieldName) {
       return this[this.listName]
     }

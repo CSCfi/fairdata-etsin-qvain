@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import { ValidationError } from 'yup'
 
 import { attachMandatoryArgs } from './helpers'
@@ -11,18 +11,18 @@ export class CommonController {
     this.attachMandatoryArgs(args)
   }
 
-  @action.bound init() {
+  @actionBound init() {
     // add initial actions of the inherited class by overriding init()
     // in the inherited class's definition
   }
 
   attachMandatoryArgs = attachMandatoryArgs
 
-  @action.bound set({ fieldName, value }) {
+  @actionBound set({ fieldName, value }) {
     this.instance[fieldName] = value
   }
 
-  @action.bound validate(fieldName) {
+  @actionBound validate(fieldName) {
     if (fieldName)
       try {
         this.instance.validationError[fieldName] = ''
@@ -51,7 +51,7 @@ export class CommonController {
       })
   }
 
-  @action.bound setValidationError(key, e) {
+  @actionBound setValidationError(key, e) {
     this.instance.validationError[key] = e.message
   }
 }
@@ -67,7 +67,7 @@ export class ListController extends CommonController {
     }
   }
 
-  @action.bound save() {
+  @actionBound save() {
     this.validate()
 
     const foundIndex = this.instance.storage.findIndex(
@@ -83,15 +83,15 @@ export class ListController extends CommonController {
     this.create()
   }
 
-  @action.bound edit(itemId) {
+  @actionBound edit(itemId) {
     this.instance.inEdit = this.instance.storage.find(i => i.itemId === itemId).clone()
   }
 
-  @action.bound create() {
+  @actionBound create() {
     this.instance.inEdit = new this.Model()
   }
 
-  @action.bound remove(itemId) {
+  @actionBound remove(itemId) {
     this.instance.storage = this.instance.storage.filter(item => item.itemId !== itemId)
   }
 }
@@ -104,7 +104,7 @@ export class ListModalController extends CommonController {
     this.attachMandatoryArgs(args)
   }
 
-  @action.bound save(temp) {
+  @actionBound save(temp) {
     const isNew = temp.isNew
 
     if (isNew) {
@@ -115,7 +115,7 @@ export class ListModalController extends CommonController {
     }
   }
 
-  @action.bound create() {
+  @actionBound create() {
     this.Qvain.Modals.open({
       listId: this.listId,
       save: this.save,
@@ -124,7 +124,7 @@ export class ListModalController extends CommonController {
     })
   }
 
-  @action.bound edit(itemId) {
+  @actionBound edit(itemId) {
     const data = this.instance.storage.find(item => item.itemId === itemId).adapter.clone()
     this.Qvain.Modals.open({
       listId: this.listId,
@@ -134,15 +134,15 @@ export class ListModalController extends CommonController {
     })
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.instance.storage = []
   }
 
-  @action.bound getValidationErrors(data) {
+  @actionBound getValidationErrors(data) {
     return Object.values(data.validationError)
   }
 
-  @action.bound remove(itemId) {
+  @actionBound remove(itemId) {
     this.instance.storage = this.instance.storage.filter(item => item.itemId !== itemId)
   }
 }

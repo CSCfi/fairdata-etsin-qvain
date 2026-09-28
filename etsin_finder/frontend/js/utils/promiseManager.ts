@@ -1,4 +1,4 @@
-import { computed, observable, action } from 'mobx'
+import { computed, observable, action, actionBound } from 'mobx'
 
 type PromiseWithTag = {
   promise: Promise<any>
@@ -33,7 +33,7 @@ export default class PromiseManager {
 
   // Keep track of promises and cancel all of them when reset() is called.
   // The canceled promises fail silently; resolve/reject callbacks of a canceled promise won't be called.
-  @action.bound add<T>(
+  @actionBound add<T>(
     promise: Promise<T>,
     tags: string | Array<string>,
     options: Record<string, any> = {}

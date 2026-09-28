@@ -1,4 +1,4 @@
-import { computed, action } from 'mobx'
+import { computed, actionBound } from 'mobx'
 import SingleValueField from './qvain.singleValueField'
 import removeEmpty from '@/utils/removeEmpty'
 
@@ -9,7 +9,7 @@ class MultiLanguageField extends SingleValueField {
     this.characterLimit = characterLimit
   }
 
-  @action.bound set(value, lang) {
+  @actionBound set(value, lang) {
     this.value[lang] = value
     this.setValidationError(null)
     this.Parent.setChanged(true)

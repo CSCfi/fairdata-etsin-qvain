@@ -1,4 +1,4 @@
-import { observable, action, runInAction, when } from 'mobx'
+import { observable, action, actionBound, runInAction, when } from 'mobx'
 
 import { isAbort } from '@/utils/AbortClient'
 import urls from '../../utils/urls'
@@ -441,7 +441,7 @@ class ItemLoader {
     return `${this.fetchType}${filter && '-'}${filter.toLowerCase()}-${sort.paginationKey}`
   }
 
-  @action.bound
+  @actionBound
   hasMore({ dir, sort, filter = '' }) {
     if (dir.pagination.fullyLoaded) {
       return false
@@ -550,14 +550,14 @@ class ItemLoader {
     return true
   }
 
-  @action.bound
+  @actionBound
   async updateDirectoriesAndFiles({ dir, newItems, paginationKey, offset }) {
     await this.updateFileDetails(dir)
     this.updateFiles(dir, newItems)
     this.updatePagination(dir, newItems, paginationKey, offset)
   }
 
-  @action.bound
+  @actionBound
   async updateFileDetails(dir) {
     const counts = await dir.pagination.fileCountsPromise
     const existingCounts = await dir.pagination.existingFileCountsPromise
@@ -570,7 +570,7 @@ class ItemLoader {
     })
   }
 
-  @action.bound
+  @actionBound
   updateFiles(dir, newItems) {
     // Ignore items that have already been loaded
     const oldDirs = new Set(dir.directories.map(d => d.identifier))
@@ -588,7 +588,7 @@ class ItemLoader {
     )
   }
 
-  @action.bound
+  @actionBound
   updatePagination(dir, newItems, paginationKey, offset) {
     const newItemsLength = newItems.directories.length + newItems.files.length
     dir.pagination.offsets[paginationKey] = offset + newItemsLength
@@ -615,7 +615,7 @@ class ItemLoader {
     }
   }
 
-  @action.bound
+  @actionBound
   getOffset({ dir, sort, filter = '' }) {
     // Determine pagination offset required to get more data from metax.
     const items = sort.getSortedItems(dir)

@@ -1,4 +1,4 @@
-import { action, observable, runInAction } from 'mobx'
+import { action, actionBound, observable, runInAction } from 'mobx'
 import FilesBaseV3 from '../common.files.v3'
 import QvainFilesMixin from './qvain.files.mixin'
 
@@ -30,12 +30,12 @@ class QvainFilesV3 extends QvainFilesMixin(FilesBaseV3) {
     })
   }
 
-  @action.bound async openDataset(dataset) {
+  @actionBound async openDataset(dataset) {
     this.hasPublishedFiles = null
     return Promise.all([super.openDataset(dataset), this.checkHasPublishedFiles(dataset)])
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     this.hasPublishedFiles = null
     super.reset()
   }

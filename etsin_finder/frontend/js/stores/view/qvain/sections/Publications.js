@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import Section from './section'
 
 class Publications extends Section {
@@ -11,7 +11,7 @@ class Publications extends Section {
   // used for checking if dataset has items
   metaxFieldName = 'relation'
 
-  @action.bound expandIfPopulated(dataset) {
+  @actionBound expandIfPopulated(dataset) {
     if (dataset.relation?.length > 0) {
       this.setExpanded(true)
     }

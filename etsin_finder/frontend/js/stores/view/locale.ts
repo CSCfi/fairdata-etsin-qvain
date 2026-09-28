@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { get } from 'lodash-es'
-import { observable, action, computed } from 'mobx'
+import { observable, action, actionBound, computed } from 'mobx'
 import moment from 'moment'
 import finnish from '@/../locale/finnish'
 import english from '@/../locale/english'
@@ -196,7 +196,7 @@ class Locale {
 
   @observable accessor datasetTitleLanguages = datasetTitleLanguages
 
-  @action.bound saveLanguage() {
+  @actionBound saveLanguage() {
     return axios.post(urls.language(), { language: this.currentLang })
   }
 
@@ -214,14 +214,14 @@ class Locale {
     }
   }
 
-  @action.bound
+  @actionBound
   toggleLang(options: { save?: boolean } = {}) {
     const { save } = options
     const current = this.currentLang
     this.setLang(current === 'fi' ? 'en' : 'fi', { save })
   }
 
-  @action.bound
+  @actionBound
   loadLang() {
     const langParamValue: string | null = queryParam(this.Env.history.location, 'lang')
     const isUILang = this.languages.includes(langParamValue as UILanguage)

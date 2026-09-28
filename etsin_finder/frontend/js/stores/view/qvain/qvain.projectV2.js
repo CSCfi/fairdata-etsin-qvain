@@ -1,4 +1,4 @@
-import { observable, action, computed, runInAction } from 'mobx'
+import { observable, actionBound, computed, runInAction } from 'mobx'
 import * as yup from 'yup'
 import { v4 as uuidv4 } from 'uuid'
 import { cloneDeep } from 'lodash-es'
@@ -152,7 +152,7 @@ class ProjectV2 extends Field {
 
   @observable accessor translationsRoot = 'qvain.projectV2'
 
-  @action.bound fromBackend(dataset, Qvain) {
+  @actionBound fromBackend(dataset, Qvain) {
     if (dataset.is_output_of) {
       dataset.is_output_of.forEach(proj => {
         touch(proj.lifecycle_event, proj.event_outcome)
@@ -161,7 +161,7 @@ class ProjectV2 extends Field {
     this.fromBackendBase(dataset.is_output_of, Qvain)
   }
 
-  @action.bound toBackend = () =>
+  @actionBound toBackend = () =>
     this.storage.map(project => {
       const item = {
         name: project.name,
@@ -179,7 +179,7 @@ class ProjectV2 extends Field {
       return item
     })
 
-  @action.bound create(data) {
+  @actionBound create(data) {
     super.create(data)
     this.setChanged(false)
     this.orgInEdit = { uiid: uuidv4(), organization: null }
@@ -187,20 +187,20 @@ class ProjectV2 extends Field {
     this.orgValidationError = null
   }
 
-  @action.bound edit(uiid) {
+  @actionBound edit(uiid) {
     super.edit(uiid)
     this.orgInEdit = { uiid: uuidv4(), organization: null }
     this.fetchAllOptions()
     this.orgValidationError = null
   }
 
-  @action.bound reset() {
+  @actionBound reset() {
     super.reset()
     this.orgInEdit = { uiid: uuidv4(), organization: null }
     this.orgValidationError = null
   }
 
-  @action.bound changeOrgInEdit(dep, value) {
+  @actionBound changeOrgInEdit(dep, value) {
     this.setChanged(true)
 
     const org = { ...this.orgInEdit }
@@ -227,7 +227,7 @@ class ProjectV2 extends Field {
     this.fetchOrgOptions()
   }
 
-  @action.bound saveOrg() {
+  @actionBound saveOrg() {
     if (!this.validateOrg()) {
       return
     }
@@ -242,7 +242,7 @@ class ProjectV2 extends Field {
     this.orgInEdit = { uiid: uuidv4(), organization: null }
   }
 
-  @action.bound validateOrg() {
+  @actionBound validateOrg() {
     try {
       organizationObjectSchema.validateSync(this.orgInEdit, { strict: true })
       this.orgValidationError = null
@@ -253,12 +253,12 @@ class ProjectV2 extends Field {
     return true
   }
 
-  @action.bound async fetchAllOptions() {
+  @actionBound async fetchAllOptions() {
     this.fetchOrgOptions()
     this.fetchFunderOrgOptions()
   }
 
-  @action.bound async fetchOrgOptions() {
+  @actionBound async fetchOrgOptions() {
     const organizations = {
       organization: this.options.organizations.organization || (await this.fetch('all')),
       department: await this.fetch(this.orgInEdit.organization?.value),
@@ -269,7 +269,7 @@ class ProjectV2 extends Field {
     })
   }
 
-  @action.bound async fetchFunderOrgOptions() {
+  @actionBound async fetchFunderOrgOptions() {
     const funderOrg = {
       organization: this.options.funderOrg.organization || (await this.fetch('all')),
       department: await this.fetch(this.inEdit?.funderOrganization?.organization?.value),
@@ -280,7 +280,7 @@ class ProjectV2 extends Field {
     })
   }
 
-  @action.bound async fetch(parentId = null) {
+  @actionBound async fetch(parentId = null) {
     if (!parentId) {
       return []
     }
@@ -296,17 +296,17 @@ class ProjectV2 extends Field {
     return parseOptions(hits)
   }
 
-  @action.bound editOrg(uiid) {
+  @actionBound editOrg(uiid) {
     const item = this.inEdit.organizations.find(i => i.uiid === uiid)
     this.orgInEdit = { ...item }
   }
 
-  @action.bound removeOrg(uiid) {
+  @actionBound removeOrg(uiid) {
     const index = this.inEdit.organizations.findIndex(i => i.uiid === uiid)
     this.inEdit.organizations.splice(index, 1)
   }
 
-  @action.bound changeFunderOrgInEdit(dep, value) {
+  @actionBound changeFunderOrgInEdit(dep, value) {
     this.setChanged(true)
 
     const funderOrg = { ...this.inEdit.funderOrganization }

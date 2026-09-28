@@ -1,4 +1,4 @@
-import { action, observable, computed, runInAction } from 'mobx'
+import { action, actionBound, observable, computed, runInAction } from 'mobx'
 import AbortClient, { isAbort } from '@/utils/AbortClient'
 import EtsinMapSearch from './etsin.mapSearch'
 import { debounce } from 'lodash-es'
@@ -78,12 +78,12 @@ class EtsinSearch {
     return this.res?.results
   }
 
-  @action.bound
+  @actionBound
   getAggregation(name) {
     return this.aggregations[name]?.hits || []
   }
 
-  @action.bound
+  @actionBound
   getAggregationQueryName(name) {
     return this.aggregations[name]?.query_parameter
   }
@@ -92,7 +92,7 @@ class EtsinSearch {
     return this.currentPage * this.itemsPerPage - this.itemsPerPage
   }
 
-  @action.bound async fetchOverallCount() {
+  @actionBound async fetchOverallCount() {
     const url = `${this.Env.metaxUrls.datasets()}?limit=1&latest_versions=true&state=published`
     const res = await this.client.get(url)
     runInAction(() => {
@@ -100,7 +100,7 @@ class EtsinSearch {
     })
   }
 
-  @action.bound
+  @actionBound
   async submit(query) {
     this.setUsedTerm(query.get('search'))
     if (query.has('page')) {
@@ -151,12 +151,12 @@ class EtsinSearch {
     return null
   }
 
-  @action.bound setRes(res) {
+  @actionBound setRes(res) {
     this.res = res
     delete this.res.aggregations
   }
 
-  @action.bound setAggregations(aggregations) {
+  @actionBound setAggregations(aggregations) {
     for (const [key, aggregation] of Object.entries(aggregations)) {
       this.setAggregation(key, aggregation)
     }
@@ -165,7 +165,7 @@ class EtsinSearch {
   /* The aggregation parameter is not set directly as the value of
   aggregations[key], but a new corresponding object is created from it so
   that subobject changes are registered: */
-  @action.bound setAggregation(key, aggregation) {
+  @actionBound setAggregation(key, aggregation) {
     this.aggregations[key] = {
       query_parameter: aggregation.query_parameter,
       hits: [...aggregation.hits],
@@ -176,7 +176,7 @@ class EtsinSearch {
   parameter to results that correspond partly or fully to the value of the
   term parameter.
   */
-  @action.bound
+  @actionBound
   async fetchAggregation(facetName, term = '') {
     try {
       const url =
@@ -201,21 +201,21 @@ class EtsinSearch {
     await this.fetchAggregation(facetName, term)
   }, 200)
 
-  @action.bound
+  @actionBound
   fetchAggregationWithDebounce(facetName, term) {
     this.client.abort(facetName)
     this.fetchDebouncedAggregation(facetName, term)
   }
 
-  @action.bound setFacetClosed(facetName, value) {
+  @actionBound setFacetClosed(facetName, value) {
     this.facetsClosed[facetName] = value
   }
 
-  @action.bound setClearFacetSearch(facetName, value) {
+  @actionBound setClearFacetSearch(facetName, value) {
     this.facetSearchesCleared[facetName] = value
   }
 
-  @action.bound async resetFacetSearches() {
+  @actionBound async resetFacetSearches() {
     try {
       Object.keys(this.facetsClosed).forEach(facetName => {
         this.setFacetClosed(facetName, true)
@@ -237,15 +237,15 @@ class EtsinSearch {
     }
   }
 
-  @action.bound setTerm(term) {
+  @actionBound setTerm(term) {
     this.term = term
   }
 
-  @action.bound setUsedTerm(term) {
+  @actionBound setUsedTerm(term) {
     this.usedTerm = term
   }
 
-  @action.bound setPage(pageNum) {
+  @actionBound setPage(pageNum) {
     this.res = null
     this.currentPage = pageNum
   }

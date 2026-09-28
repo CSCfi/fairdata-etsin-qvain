@@ -1,4 +1,4 @@
-import { action } from 'mobx'
+import { actionBound } from 'mobx'
 import * as yup from 'yup'
 import SingleValueField from './qvain.singleValueField'
 import { touch } from './track'
@@ -38,7 +38,7 @@ class RestrictionGrounds extends SingleValueField {
 
   toBackend = () => (this.value ? [{ identifier: this.value.identifier }] : undefined)
 
-  @action.bound validate() {
+  @actionBound validate() {
     if (!this.Schema) return undefined
     return this.Schema.validate(this.value?.identifier || '', { strict: true })
       .then(() => {
