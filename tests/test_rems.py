@@ -24,28 +24,28 @@ class TestRems(BaseTest):
         assert rems_service.ENABLED is True
         assert rems_service.USER_ID == user_id
         assert rems_service.API_KEY == "1234"
-        assert rems_service.HOST == "fake host"
+        assert rems_service.HOST == "fake_host"
         assert rems_service.HEADERS == {
             "Accept": "application/json",
             "x-rems-api-key": "1234",
             "x-rems-user-id": "RDowner@funet.fi",
         }
         assert (
-            rems_service.REMS_URL == "https://fake host/api/entitlements?resource={0}"
+            rems_service.REMS_URL == "https://fake_host/api/entitlements?resource={0}"
         )
-        assert rems_service.REMS_ENTITLEMENTS == "https://fake host/api/entitlements"
-        assert rems_service.REMS_CREATE_USER == "https://fake host/api/users/create"
+        assert rems_service.REMS_ENTITLEMENTS == "https://fake_host/api/entitlements"
+        assert rems_service.REMS_CREATE_USER == "https://fake_host/api/users/create"
         assert (
             rems_service.REMS_GET_MY_APPLICATIONS
-            == "https://fake host/api/my-applications/"
+            == "https://fake_host/api/my-applications/"
         )
         assert (
             rems_service.REMS_CATALOGUE_ITEMS
-            == "https://fake host/api/catalogue-items?resource={0}"
+            == "https://fake_host/api/catalogue-items?resource={0}"
         )
         assert (
             rems_service.REMS_CREATE_APPLICATION
-            == "https://fake host/api/applications/create"
+            == "https://fake_host/api/applications/create"
         )
         assert rems_service.proxies == {"https": "proxy"}
 

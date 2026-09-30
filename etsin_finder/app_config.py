@@ -109,7 +109,7 @@ def _get_test_app_config():
         "FD_REMS": {
             "ENABLED": True,
             "API_KEY": 1234,
-            "HOST": "fake host",
+            "HOST": "fake_host",
             "HTTPS_PROXY": "proxy",
         },
         "METAX_V3_API": {
