@@ -330,7 +330,7 @@ describe('Qvain with an opened dataset', () => {
           state: 'published',
           persistent_identifier: 'doi:10.234567/test-123',
         },
-        { initialPath: `/dataset/${dataset.id}?new_version` }
+        { initialPath: `/dataset/${dataset.id}?new_version=true` }
       )
       const doiSelector = screen.getByLabelText('to have a DOI', { exact: false })
       expect(doiSelector).toBeChecked()
@@ -344,7 +344,7 @@ describe('Qvain with an opened dataset', () => {
           state: 'published',
           persistent_identifier: 'urn:nbn:fi:att:test-123',
         },
-        { initialPath: `/dataset/${dataset.id}?new_version` }
+        { initialPath: `/dataset/${dataset.id}?new_version=true` }
       )
       const doiSelector = screen.getByLabelText('to have a DOI', { exact: false })
       expect(doiSelector).not.toBeChecked()

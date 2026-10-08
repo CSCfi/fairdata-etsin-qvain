@@ -94,7 +94,7 @@ export const getCreateNewVersionAction = (Stores, dataset) => {
     more: true,
     handler: async () => {
       recordEvent(`NEW_VERSION / ${identifier}`)
-      history.navigate(getQvainUrl(`/dataset/${dataset.identifier}?new_version`))
+      history.navigate(getQvainUrl(`/dataset/${dataset.identifier}?new_version=true`))
     },
   }
 }

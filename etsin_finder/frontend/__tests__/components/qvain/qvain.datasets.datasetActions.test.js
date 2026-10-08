@@ -113,7 +113,7 @@ describe('getCreateNewVersionAction', () => {
 
       it('should call navigate to editor url', () => {
         expect(stores.Env.history.navigate).toHaveBeenCalledWith(
-          `/qvain/dataset/published-id?new_version`
+          `/qvain/dataset/published-id?new_version=true`
         )
       })
     }
