@@ -236,14 +236,14 @@ describe('Qvain with an opened dataset', () => {
   })
 
   it('shows DOI option as checked by default after selecting IDA catalog', async () => {
-    const section = (await renderSection(/Data Origin/))!
+    const section = (await renderSection(/Data Origin/, { persistent_identifier: undefined }))!
     const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')!
     await userEvent.click(idaButton)
     expect(within(section).getByLabelText('to have a DOI', { exact: false })).toBeChecked()
   })
 
   it('shows DOI option as unchecked due to user action after selecting IDA catalog', async () => {
-    const section = (await renderSection(/Data Origin/))!
+    const section = (await renderSection(/Data Origin/, { persistent_identifier: undefined }))!
     const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')!
     const doiSelector = within(section).getByLabelText('to have a DOI', { exact: false })
 
@@ -256,7 +256,7 @@ describe('Qvain with an opened dataset', () => {
   })
 
   it('shows DOI option as checked due to user action after selecting IDA catalog', async () => {
-    const section = (await renderSection(/Data Origin/))!
+    const section = (await renderSection(/Data Origin/, { persistent_identifier: undefined }))!
     const idaButton = within(section).getByText('Choose "IDA"', { exact: false }).closest('button')!
     const remoteResourcesButton = within(section)
       .getByText('Choose "Remote Resources', { exact: false })
@@ -1173,7 +1173,7 @@ describe('Qvain with an opened dataset', () => {
     await waitFor(() => {
       expect(stores.Qvain.original).toBeDefined()
     })
-    expect(stores.Qvain.original.metadata_owner_admin_org).toBe('org-1')
+    expect(stores.Qvain.original!.metadata_owner_admin_org).toBe('org-1')
 
     // Re-initialize admin org after user is updated - this should find org-1 in the options
     stores.Qvain.AdminOrg.selectDefaultAdminOrg()
@@ -1299,7 +1299,7 @@ describe('Qvain with an opened dataset', () => {
     await waitFor(() => {
       expect(stores.Qvain.original).toBeDefined()
     })
-    expect(stores.Qvain.original.metadata_owner_admin_org).toBe('org-1')
+    expect(stores.Qvain.original!.metadata_owner_admin_org).toBe('org-1')
 
     // Re-initialize admin org after user is updated - this should find org-1 in the options
     // Make sure adminOrgOptions has the org before calling selectDefaultAdminOrg

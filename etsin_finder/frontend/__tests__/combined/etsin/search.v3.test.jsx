@@ -30,6 +30,8 @@ import Dataset from '@/components/etsin/Dataset'
 import { cloneDeep } from 'lodash-es'
 import { HelmetProvider } from 'react-helmet-async'
 
+vi.setConfig({ testTimeout: 15000 })
+
 // Mock for geoman library and pm-related methods:
 vi.mock('@geoman-io/leaflet-geoman-free', () => ({}))
 

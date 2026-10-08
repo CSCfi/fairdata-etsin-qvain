@@ -16,7 +16,6 @@ import {
 import { metaxActorsSchema, metaxActorSchema, getRequiredMetaxActorSchema } from './qvain.actors'
 import {
   cumulativeStateSchema,
-  useDoiSchema,
   dataCatalogIdSchema,
   dataCatalogDraftSchema,
 } from './qvain.dataCatalog.schemas'
@@ -28,6 +27,7 @@ import { dataAccessTypeSchema } from './qvain.approvalType'
 import { omitKeys } from '@/utils/omitKeys'
 import type Qvain from '.'
 import type { StringTranslationKey } from '../locale'
+import { generatePidOnPublishSchema } from './qvain.schemas'
 
 const dataAccessSchemaPartial = {
   rems_approval_type: dataAccessTypeSchema, // requires Qvain store in the validation context
@@ -91,7 +91,7 @@ const qvainFormSchemaShape = {
   cumulative_state: cumulativeStateSchema,
   files: filesSchema,
   directories: directoriesSchema,
-  use_doi: useDoiSchema,
+  generate_pid_on_publish: generatePidOnPublishSchema,
 }
 const qvainFormSchema = yup.object().shape(qvainFormSchemaShape)
 
@@ -168,7 +168,7 @@ const qvainFormDraftSchema = yup.object().shape({
   cumulative_state: cumulativeStateSchema,
   files: filesSchema,
   directories: directoriesSchema,
-  use_doi: useDoiSchema,
+  generate_pid_on_publish: generatePidOnPublishSchema,
 })
 
 export { qvainFormSchema, qvainFormDraftSchema, qvainFormSchemaV3, qvainFormPasDraftSchema }

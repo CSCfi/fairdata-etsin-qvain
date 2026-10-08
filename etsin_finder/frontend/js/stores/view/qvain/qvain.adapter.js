@@ -247,7 +247,7 @@ class Adapter {
       date_created: dataset.created,
       date_removed: dataset.removed,
       state: dataset.state,
-      use_doi_for_published: dataset.generate_pid_on_publish === 'DOI',
+      generate_pid_on_publish: dataset.generate_pid_on_publish, // V3
       draft_of: this.relatedDraftV3ToV2(dataset.draft_of),
       next_draft: this.relatedDraftV3ToV2(dataset.next_draft),
       cumulative_state: dataset.cumulative_state,
@@ -386,6 +386,7 @@ class Adapter {
     }
   }
 
+  // eslint-disable-next-line no-unused-vars
   convertQvainV2ToV3(dataset, { isNewVersion = false } = {}) {
     // Convert Qvain front->backend V2 format to Metax V3 format
     const isDaas = dataset.data_catalog === DATA_CATALOG_IDENTIFIER.DAAS
@@ -412,13 +413,8 @@ class Adapter {
       projects: dataset.projects,
       cumulative_state: dataset.cumulative_state,
       bibliographic_citation: dataset.bibliographic_citation,
-    }
-
-    // Set generate_pid_on_publish when either:
-    // - there is no existing pid
-    // - a new version is being created
-    if (isNewVersion || !dataset.original?.research_dataset?.preferred_identifier) {
-      d.generate_pid_on_publish = dataset.use_doi ? 'DOI' : 'URN'
+      // Use existing value when generate_pid_on_publish is not set
+      generate_pid_on_publish: dataset.generate_pid_on_publish || undefined,
     }
 
     // include v3 fileset object as it is

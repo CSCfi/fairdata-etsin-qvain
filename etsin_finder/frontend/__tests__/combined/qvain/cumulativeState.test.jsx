@@ -46,6 +46,13 @@ stores.Auth.setUser({
 })
 
 const dataset = {
+  allowed_actions: {
+    download: true,
+    rems_status: 'no_application',
+    update: true,
+    file_metadata: true,
+  },
+  state: 'draft',
   identifier: 100,
   cumulative_state: CUMULATIVE_STATE.NO,
   research_dataset: {

@@ -1,30 +1,28 @@
 import styled from 'styled-components'
-import PropTypes from 'prop-types'
 
-const Image = ({ src, src2x, disabled }) => {
-  const attrs = { src }
+type ImageProps = {
+  src: string
+  src2x?: string
+  disabled?: boolean
+}
+
+const Image = ({ src, src2x, disabled = false }: ImageProps) => {
+  let srcSet: undefined | string
   if (src2x) {
-    attrs.srcSet = `${src} 1x, ${src2x} 2x`
+    srcSet = `${src} 1x, ${src2x} 2x`
   }
   return (
     <ImageWrapper disabled={disabled}>
-      <img alt="" {...attrs} />
+      <img alt="" src={src} srcSet={srcSet} />
     </ImageWrapper>
   )
 }
 
-Image.propTypes = {
-  src: PropTypes.string.isRequired,
-  src2x: PropTypes.string,
-  disabled: PropTypes.bool,
+type ImageWrapperProps = {
+  disabled?: boolean
 }
 
-Image.defaultProps = {
-  src2x: undefined,
-  disabled: false,
-}
-
-const ImageWrapper = styled.div`
+const ImageWrapper = styled.div<ImageWrapperProps>`
   width: 64px;
   height: 65px;
   margin: 0 0.5rem;

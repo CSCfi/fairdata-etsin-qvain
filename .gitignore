@@ -11,6 +11,7 @@ __pycache__
 coverage
 .env
 .cursor/
+*.swp
 
 # Backup files from git merge
 *.orig

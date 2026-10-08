@@ -4,7 +4,7 @@ import ReactModal from 'react-modal'
 import { Route, Routes } from 'react-router'
 import { ThemeProvider } from 'styled-components'
 
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import Qvain from '@/components/qvain/views/main'
@@ -123,6 +123,8 @@ const renderQvain = async (overrides = {}, { initialPath = '', catalogOverrides 
       </DataMemoryRouter>
     </ThemeProvider>
   )
+
+  await waitForElementToBeRemoved(() => screen.queryByText('Loading dataset'))
 }
 
 describe('Qvain with new dataset', () => {

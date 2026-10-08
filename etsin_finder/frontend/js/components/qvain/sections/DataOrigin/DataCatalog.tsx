@@ -22,8 +22,6 @@ const DataCatalog = observer(() => {
   return isPas ? <PasDataCatalog /> : <BasicDataCatalog />
 })
 
-DataCatalog.displayName = 'DataCatalog'
-
 const PasDataCatalog = observer(() => {
   const {
     Qvain: { isPreserved },
@@ -33,13 +31,7 @@ const PasDataCatalog = observer(() => {
     <FieldGroup>
       <ButtonContainer>
         {isPreserved ? (
-          <CatalogButton
-            tabIndex={0}
-            id="pas-catalog-btn"
-            type="button"
-            image={PasSvg}
-            onClick={() => undefined}
-          >
+          <CatalogButton image={PasSvg} onClick={() => undefined}>
             <Translate
               component={'div'}
               attributes={{ title: 'qvain.sections.dataOrigin.buttons.pas.done.title' }}
@@ -48,14 +40,7 @@ const PasDataCatalog = observer(() => {
             </Translate>
           </CatalogButton>
         ) : (
-          <CatalogButton
-            tabIndex={0}
-            id="pas-catalog-btn"
-            type="button"
-            image={PasSvg}
-            onClick={() => undefined}
-            disabled
-          >
+          <CatalogButton image={PasSvg} onClick={() => undefined} disabled>
             <Translate
               component={'div'}
               attributes={{ title: 'qvain.sections.dataOrigin.buttons.pas.inProcess.title' }}
@@ -69,12 +54,9 @@ const PasDataCatalog = observer(() => {
   )
 })
 
-PasDataCatalog.displayName = 'PasDataCatalog'
-
 const BasicDataCatalog = observer(() => {
   const {
     Auth: { hasRightsToDaas },
-
     Qvain: {
       setDataCatalog,
       isDataCatalogDecided,
@@ -83,6 +65,7 @@ const BasicDataCatalog = observer(() => {
       ensureBasicDataCatalogs,
       basicDataCatalogsError,
     },
+    Locale: { translate },
   } = useStores()
 
   useEffect(() => {
@@ -106,7 +89,6 @@ const BasicDataCatalog = observer(() => {
       ? setDataCatalog(undefined)
       : setDataCatalog(DATA_CATALOG_IDENTIFIER.DAAS)
 
-
   if (basicDataCatalogsError) {
     return <DataCatalogError />
   }
@@ -114,42 +96,39 @@ const BasicDataCatalog = observer(() => {
   return (
     <FieldGroup>
       <ButtonContainer>
-        <Translate
-          id="ida-catalog-btn"
+        <CatalogButton
           onClick={idaOnClick}
-          component={CatalogButton}
           image={IdaSvg}
-          attributes={{ title: 'qvain.sections.dataOrigin.buttons.ida.title' }}
+          title={translate('qvain.sections.dataOrigin.buttons.ida.title')}
           selected={dataCatalog === DATA_CATALOG_IDENTIFIER.IDA}
           disabled={isDataCatalogDecided && dataCatalog !== DATA_CATALOG_IDENTIFIER.IDA}
           cy="data-source-ida"
         >
           <Translate content="qvain.sections.dataOrigin.buttons.ida.description" />
-        </Translate>
-        <Translate
-          id="att-catalog-btn"
+        </CatalogButton>
+        <CatalogButton
           onClick={attOnClick}
-          component={CatalogButton}
           image={AttSvg}
-          attributes={{ title: 'qvain.sections.dataOrigin.buttons.att.title' }}
+          title={translate('qvain.sections.dataOrigin.buttons.att.title')}
           selected={dataCatalog === DATA_CATALOG_IDENTIFIER.ATT}
           disabled={isDataCatalogDecided && dataCatalog !== DATA_CATALOG_IDENTIFIER.ATT}
           cy="data-source-att"
         >
           <Translate content="qvain.sections.dataOrigin.buttons.att.description" />
-        </Translate>
-        {hasRightsToDaas && <Translate 
-          id="daas-catalog-btn" 
-          onClick={daasOnClick}
-          component={CatalogButton} 
-          image={DaasSvg} 
-          attributes={{ title: 'qvain.sections.dataOrigin.buttons.daas.title' }} 
-          selected={dataCatalog === DATA_CATALOG_IDENTIFIER.DAAS} 
-          disabled={isDataCatalogDecided && dataCatalog !== DATA_CATALOG_IDENTIFIER.DAAS} 
-          cy="data-source-daas"
-        >
-          <Translate content="qvain.sections.dataOrigin.buttons.daas.description" />
-        </Translate>}
+        </CatalogButton>
+
+        {hasRightsToDaas && (
+          <CatalogButton
+            onClick={daasOnClick}
+            image={DaasSvg}
+            title={translate('qvain.sections.dataOrigin.buttons.daas.title')}
+            selected={dataCatalog === DATA_CATALOG_IDENTIFIER.DAAS}
+            disabled={isDataCatalogDecided && dataCatalog !== DATA_CATALOG_IDENTIFIER.DAAS}
+            cy="data-source-daas"
+          >
+            <Translate content="qvain.sections.dataOrigin.buttons.daas.description" />
+          </CatalogButton>
+        )}
       </ButtonContainer>
       <HelpField>
         <Translate content="qvain.sections.dataOrigin.infoText" />
@@ -157,8 +136,6 @@ const BasicDataCatalog = observer(() => {
     </FieldGroup>
   )
 })
-
-BasicDataCatalog.displayName = 'BasicDataCatalog'
 
 const ButtonContainer = styled.div`
   gap: 1.5rem;

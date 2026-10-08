@@ -20,7 +20,7 @@ import {
 import type Locale from '../locale'
 import Adapter from './qvain.adapter'
 import QvainAdminOrg from './qvain.adminOrg'
-import { cumulativeStateSchema, useDoiSchema } from './qvain.dataCatalog.schemas'
+import { cumulativeStateSchema } from './qvain.dataCatalog.schemas'
 import createQvainFilesStore from './qvain.files'
 import Lock from './qvain.lock'
 import type OrgReferences from './qvain.orgReferences.v3'
@@ -29,9 +29,12 @@ import REMSApplications from './qvain.remsApplications'
 import Resources from './qvain.resources'
 import {
   dataCatalogSchema,
+  originalDatasetSchema,
   remsApplicationCountsSchema,
   type ApplicationCounts,
   type DataCatalog,
+  type GeneratePidOnPublish,
+  type OriginalDataset,
 } from './qvain.schemas'
 import Sections from './qvain.sections'
 import Submit from './qvain.submit'
@@ -85,9 +88,7 @@ class Qvain extends Resources {
 
   cumulativeStateSchema = cumulativeStateSchema
 
-  useDoiSchema = useDoiSchema
-
-  @observable accessor original: any = undefined // used if editing, otherwise undefined
+  @observable accessor original: OriginalDataset | undefined = undefined // used if editing, otherwise undefined
 
   @observable accessor draftOfDataset = undefined // published revision of draft dataset
 
@@ -143,8 +144,8 @@ class Qvain extends Resources {
       }
     })
 
-    this.useDoi = false
-    this.defaultDoi = true
+    this.generatePidOnPublish = undefined
+    this.pidPriority = ['DOI', 'URN']
 
     this.changed = false
     this.deprecated = false
@@ -178,9 +179,9 @@ class Qvain extends Resources {
 
   @observable accessor dataCatalog: string | undefined = undefined
 
-  @observable accessor useDoi = false
+  @observable accessor generatePidOnPublish: GeneratePidOnPublish | undefined
 
-  @observable accessor defaultDoi = true
+  @observable accessor pidPriority: GeneratePidOnPublish[] = []
 
   @observable accessor cumulativeState: CumulativeState = CUMULATIVE_STATE.NO
 
@@ -253,7 +254,6 @@ class Qvain extends Resources {
           })
           _draftOf = draftOfResult.data
         }
-
         // Store catalog object for later use
         const catalog = result.data.data_catalog
         if (catalog) {
@@ -321,26 +321,26 @@ class Qvain extends Resources {
     })
   }
 
-  @action
-  setDataCatalog = (selectedDataCatalog: string) => {
+  @actionBound resetGeneratePidOnPublish() {
+    if (this.dataCatalog) {
+      // Use first PID type that matches an allowed value
+      const config = this.dataCatalogConfigs[this.dataCatalog]
+      const allowedPidTypes = new Set(config.allowed_pid_types)
+      for (const pidType of this.pidPriority) {
+        if (allowedPidTypes.has(pidType)) {
+          this.setGeneratePidOnPublish(pidType)
+          return
+        }
+      }
+    }
+
+    this.setGeneratePidOnPublish(undefined)
+  }
+
+  @actionBound setDataCatalog(selectedDataCatalog?: string) {
     this.dataCatalog = selectedDataCatalog
     this.setChanged(true)
-
-    // ATT and DaaS datasets always use URN identifiers, so DOI is not
-    // applicable:
-    if (
-      selectedDataCatalog === DATA_CATALOG_IDENTIFIER.ATT ||
-      selectedDataCatalog === DATA_CATALOG_IDENTIFIER.DAAS
-    ) {
-      this.setUseDoi(false)
-    }
-
-    // When IDA is selected as the catalog, the DOI value is set to the
-    // user-selected value. If the user hasn't changed the value, it'll be
-    // true by default when no data origin was originally decided:
-    if (selectedDataCatalog === DATA_CATALOG_IDENTIFIER.IDA) {
-      this.setUseDoi(this.defaultDoi)
-    }
+    this.resetGeneratePidOnPublish()
 
     if (!FILES_DATA_CATALOGS.includes(selectedDataCatalog as any)) {
       this.Files.reset()
@@ -353,6 +353,13 @@ class Qvain extends Resources {
 
   @computed get dataCatalogConfig() {
     return this.dataCatalogConfigs[this.dataCatalog as any] || {}
+  }
+
+  @actionBound async loadCatalog(id: string) {
+    const data = (await this.client.get(this.Env.metaxUrls.dataCatalog(id))).data
+    runInAction(() => {
+      this.dataCatalogConfigs[id] = data
+    })
   }
 
   @actionBound async ensureBasicDataCatalogs() {
@@ -369,17 +376,11 @@ class Qvain extends Resources {
       ]
       for (const catalogId of catalogIds) {
         if (!this.dataCatalogConfigs[catalogId]) {
-          promises.push(this.client.get(this.Env.metaxUrls.dataCatalog(catalogId)))
+          promises.push(this.loadCatalog(catalogId))
         }
       }
 
-      const catalogs = await Promise.all(promises)
-      runInAction(() => {
-        for (const catalog of catalogs) {
-          const data = catalog.data
-          this.dataCatalogConfigs[data.id] = data
-        }
-      })
+      await Promise.all(promises)
     } catch (error) {
       console.error(`Error loading data catalogs:`, error)
       runInAction(() => {
@@ -388,14 +389,14 @@ class Qvain extends Resources {
     }
   }
 
-  @action
-  setUseDoi = (selectedUseDoiStatus: boolean) => {
-    this.useDoi = selectedUseDoiStatus
+  @actionBound
+  setGeneratePidOnPublish(pidType: GeneratePidOnPublish | undefined) {
+    this.generatePidOnPublish = pidType
   }
 
   @action
-  setDefaultDoi = (isChecked: boolean) => {
-    this.defaultDoi = isChecked
+  setPidPriority = (priority: GeneratePidOnPublish[]) => {
+    this.pidPriority = priority
   }
 
   @action
@@ -430,8 +431,15 @@ class Qvain extends Resources {
     return this.original?.identifier
   }
 
+  @computed get persistentIdentifier(): string | undefined {
+    if (this.isNewVersion) {
+      return undefined
+    }
+    return this.original?.research_dataset?.preferred_identifier || undefined
+  }
+
   @computed get isNewDataset() {
-    return this.original === undefined
+    return this.original == null
   }
 
   @action setClearMetadataModalFile = (file: any) => {
@@ -449,7 +457,7 @@ class Qvain extends Resources {
 
   // Dataset related
   // perform schema transformation METAX JSON -> etsin backend / internal schema
-  @action loadBasicFields = (dataset: any) => {
+  @action loadBasicFields = (dataset: OriginalDataset) => {
     const [researchDataset, tracker] = track(toJS(dataset.research_dataset))
     // avoid reporting fields as unsupported when they are automatically defined by metax
     touch(
@@ -469,7 +477,7 @@ class Qvain extends Resources {
   }
 
   // load fields that won't be duplicated by template copy
-  @action loadStatusAndFileFields = async (dataset: any) => {
+  @action loadStatusAndFileFields = async (dataset: OriginalDataset) => {
     this.deprecated = dataset.deprecated
 
     // Load data catalog
@@ -496,16 +504,17 @@ class Qvain extends Resources {
       }
     }
 
-    // Load DOI
-    if (researchDataset?.preferred_identifier?.startsWith('doi') || dataset.use_doi_for_published) {
-      this.useDoi = true
-      this.defaultDoi = true
-    } else if (!this.isDataCatalogDecided) {
-      this.useDoi = false
-      this.defaultDoi = true
+    // Load PID generation parameters
+    const originalPid = researchDataset?.preferred_identifier
+    if (originalPid && originalPid.startsWith('urn')) {
+      this.pidPriority = ['URN', 'DOI']
+    }
+    if (originalPid && !this.isNewVersion) {
+      this.generatePidOnPublish = undefined // keep existing generate_pid_on_publish value
+    } else if (dataset.generate_pid_on_publish) {
+      this.generatePidOnPublish = dataset.generate_pid_on_publish
     } else {
-      this.useDoi = false
-      this.defaultDoi = false
+      this.resetGeneratePidOnPublish()
     }
 
     // Load files
@@ -610,14 +619,16 @@ class Qvain extends Resources {
       }
     }
     this.setChanged(false)
-    this.original = { ...v2Dataset }
+    this.original = safeValidateSync(originalDatasetSchema, {
+      ...v2Dataset,
+    })
     this.AdminOrg.selectDefaultAdminOrg()
     this.loadBasicFields(v2Dataset)
     await this.loadStatusAndFileFields(v2Dataset)
     this.Sections.expandPopulatedSections(v2Dataset.research_dataset)
   }
 
-  @action resetWithTemplate = async (dataset: any) => {
+  @actionBound resetWithTemplate(dataset: any) {
     this.resetQvainStore()
     let v2Dataset = dataset
     if (this.Env.Flags.flagEnabled('QVAIN.METAX_V3.FRONTEND')) {
@@ -669,10 +680,16 @@ class Qvain extends Resources {
     this.isPasDraft = val
   }
 
-  @actionBound initPasDraft() {
+  @actionBound async initPasDraft() {
     this.resetQvainStore()
-    this.setDataCatalog(DATA_CATALOG_IDENTIFIER.IDA)
-    this.setIsPasDraft(true)
+    try {
+      this.setDatasetLoading(true)
+      await this.loadCatalog(DATA_CATALOG_IDENTIFIER.IDA)
+      this.setDataCatalog(DATA_CATALOG_IDENTIFIER.IDA)
+      this.setIsPasDraft(true)
+    } finally {
+      this.setDatasetLoading(false)
+    }
   }
 
   @action setOriginal = (newOriginal: any) => {
@@ -805,8 +822,7 @@ class Qvain extends Resources {
         return true
       }
     }
-
-    return !this.original.allowed_actions?.update
+    return !this.original!.allowed_actions?.update
   }
 
   @computed

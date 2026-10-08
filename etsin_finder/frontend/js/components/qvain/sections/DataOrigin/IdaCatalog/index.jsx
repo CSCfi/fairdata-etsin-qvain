@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react'
 import FilePicker from '../general/FilePicker'
 import CumulativeDataset from './CumulativeDataset'
-import DoiSelection from './DoiSelection'
+import DoiSelection from '../general/DoiSelection'
 
 const IdaCatalog = () => (
   <>

@@ -590,6 +590,11 @@ const dataset = {
   service_modified: 'qvain',
   service_created: 'qvain',
   removed: false,
+  allowed_actions: {
+    download: false,
+    rems_status: 'no_application',
+    update: true,
+  },
 }
 
 export default dataset

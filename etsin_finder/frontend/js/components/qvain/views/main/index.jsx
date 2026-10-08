@@ -68,7 +68,7 @@ const Qvain = () => {
       isTemplate = true
       recordEvent(`TEMPLATE / ${templateIdentifier}`)
     } else if (isPasDraft) {
-      initPasDraft()
+      await initPasDraft()
       recordEvent('DATASET / DPS draft')
     } else {
       recordEvent('DATASET')

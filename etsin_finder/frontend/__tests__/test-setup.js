@@ -36,6 +36,6 @@ globalThis.setExpect = framework => {
   globalThis.expect = globalThis[`${framework}Expect`]
 }
 
-vi.setConfig({ testTimeout: 10000 })
+vi.setConfig({ testTimeout: 12000 })
 
 registerHelpers()

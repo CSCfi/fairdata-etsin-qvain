@@ -191,7 +191,7 @@ describe('Etsin dataset page', () => {
       'Spatial Coverage':
         'Unioninkatu (Random Address in Helsinki)Tapiola (Another Random Address in Espoo)',
       'Temporal Coverage': 'September 20, 2023 – November 25, 2023',
-      'Catalog publisher': 'Testing',
+      'Catalog publisher': 'Ministry of Education and Culture, Finland',
       Identifier: expect.stringContaining('doi: 10.23729/ee43f42b-e455-4849-9d70-7e3a52b307f5'),
       Cite: 'Copy Citation/References',
       'Subject heading': 'software developmentweb pages',

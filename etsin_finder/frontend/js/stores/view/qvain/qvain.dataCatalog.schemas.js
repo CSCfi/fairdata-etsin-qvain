@@ -6,9 +6,6 @@ export const cumulativeStateSchema = yup
   .mixed()
   .oneOf([CUMULATIVE_STATE.NO, CUMULATIVE_STATE.YES, CUMULATIVE_STATE.CLOSED])
 
-// USE DOI SCHEMA (IDA)
-export const useDoiSchema = yup.boolean()
-
 // Data catalog
 export const dataCatalogIdSchema = yup
   .string()

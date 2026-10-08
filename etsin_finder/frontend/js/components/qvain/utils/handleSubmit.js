@@ -1,4 +1,8 @@
-import { REMOTE_RESOURCES_DATA_CATALOGS, ACCESS_TYPE_URL, DATA_CATALOG_IDENTIFIER } from '../../../utils/constants'
+import {
+  REMOTE_RESOURCES_DATA_CATALOGS,
+  ACCESS_TYPE_URL,
+  DATA_CATALOG_IDENTIFIER,
+} from '../../../utils/constants'
 const handleSubmitToBackend = Qvain => {
   const title = Qvain.Title.toBackend()
 
@@ -66,7 +70,7 @@ const handleSubmitToBackend = Qvain => {
     },
     data_catalog: Qvain.dataCatalog,
     cumulative_state: Qvain.cumulativeState,
-    use_doi: Qvain.useDoi,
+    generate_pid_on_publish: Qvain.generatePidOnPublish, // V2 use_doi removed, support only V3
     is_output_of: projectsV2,
     spatial,
     temporal,

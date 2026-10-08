@@ -2,24 +2,28 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { opacify } from 'polished'
 import Image from './Image'
+import type { Theme } from '@/styles/theme'
+
+type CatalogButtonProps = {
+  onClick: React.MouseEventHandler<HTMLButtonElement>
+  children: React.ReactNode
+  title?: string
+  image: string
+  selected?: boolean
+  disabled?: boolean
+  cy?: string
+}
 
 export const CatalogButton = ({
   children,
   onClick,
-  title,
-  selected,
+  title = '',
+  selected = false,
   image,
-  className,
-  disabled,
-  cy,
-}) => (
-  <BoxButton
-    onClick={onClick}
-    className={className}
-    selected={selected}
-    disabled={disabled}
-    cy={cy}
-  >
+  disabled = false,
+  cy = '',
+}: CatalogButtonProps) => (
+  <BoxButton onClick={onClick} selected={selected} disabled={disabled} cy={cy}>
     <BoxContent>
       <TitleArea>
         <Image src={image} disabled={disabled} />
@@ -38,26 +42,8 @@ const TitleArea = styled.div`
   margin: 0;
 `
 
-CatalogButton.propTypes = {
-  onClick: PropTypes.func.isRequired,
-  children: PropTypes.node.isRequired,
-  title: PropTypes.string,
-  image: PropTypes.string.isRequired,
-  selected: PropTypes.bool,
-  disabled: PropTypes.bool,
-  className: PropTypes.string,
-  cy: PropTypes.string,
-}
-
-CatalogButton.defaultProps = {
-  title: '',
-  className: '',
-  selected: false,
-  disabled: false,
-  cy: '',
-}
-
-const getOpacy = p => opacify(-0.8, p.disabled ? p.theme.color.darkgray : p.theme.color.primary)
+const getOpacy = (p: { disabled?: boolean; theme: Theme }) =>
+  opacify(-0.8, p.disabled ? p.theme.color.darkgray : p.theme.color.primary)
 
 const Button = styled.button.attrs({
   type: 'button',
@@ -106,13 +92,18 @@ const SelectedButton = styled(Button).attrs({ className: 'selected' })`
 `
 
 const DisabledButton = styled(Button)`
-  color: ${p => p.theme.color.gray}
-  background-color: ${p => p.theme.color.lightGray};
-  border-color: ${p => p.theme.color.lightGray};
   cursor: auto;
 `
 
-export function BoxButton({ children, selected, disabled, onClick, cy }) {
+type BoxButtonProps = {
+  onClick: React.MouseEventHandler<HTMLButtonElement>
+  children: React.ReactNode
+  selected?: boolean
+  disabled?: boolean
+  cy?: string
+}
+
+export function BoxButton({ children, selected, disabled, onClick, cy }: Readonly<BoxButtonProps>) {
   if (disabled)
     return (
       <DisabledButton disabled onClick={onClick} data-cy={cy}>
@@ -197,7 +188,7 @@ export const SideBySide = styled.div`
       margin-right: 0;
     }
 
-    ${BoxButton} {
+    ${BoxButton as any} {
       padding: 1rem 0.5rem;
     }
   }

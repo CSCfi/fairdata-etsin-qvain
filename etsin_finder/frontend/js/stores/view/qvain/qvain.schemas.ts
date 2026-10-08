@@ -8,6 +8,9 @@ export const remsApplicationCountsSchema = strict.object({
 
 export type ApplicationCounts = yup.InferType<typeof remsApplicationCountsSchema>
 
+const StateChoices = ['draft', 'published'] as const
+export type State = (typeof StateChoices)[number]
+
 export const dataCatalogSchema = strict.object({
   id: strict.string(),
   description: localizedStringSchema.optional(),
@@ -52,3 +55,23 @@ export const dataCatalogSchema = strict.object({
 })
 
 export type DataCatalog = yup.InferType<typeof dataCatalogSchema>
+
+// PID generation for drafts
+export const generatePidOnPublishSchema = yup.string().oneOf(['URN', 'DOI']).optional()
+
+export type GeneratePidOnPublish = 'URN' | 'DOI'
+
+export const originalDatasetSchema = strict.object({
+  state: strict.string<State>().oneOf(StateChoices),
+  research_dataset: strict.object<Record<string, any>>(),
+  allowed_actions: strict.object({
+    download: strict.boolean().optional(),
+    update: strict.boolean(),
+  }),
+  generate_pid_on_publish: generatePidOnPublishSchema,
+  preservation_pas_process_running: strict.boolean().optional(),
+  preservation_pas_package_created: strict.boolean().optional(),
+})
+
+// Allow any values for properties not defined in the schema
+export type OriginalDataset = yup.InferType<typeof originalDatasetSchema> & Record<string, any>

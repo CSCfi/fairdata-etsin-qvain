@@ -4,20 +4,47 @@ import Translate from '@/utils/Translate'
 
 import { FieldGroup, Title } from '@/components/qvain/general/V2'
 import { Checkbox } from '@/components/qvain/general/modal/form'
-import { DATA_CATALOG_IDENTIFIER } from '@/utils/constants'
 import { useStores } from '@/utils/stores'
 
 function DoiSelection() {
   const {
-    Qvain: { dataCatalog, original, useDoi, setUseDoi, setDefaultDoi, readonly, isNewVersion },
+    Qvain: {
+      dataCatalogConfig,
+      original,
+      generatePidOnPublish,
+      setGeneratePidOnPublish,
+      setPidPriority,
+      persistentIdentifier,
+      readonly,
+    },
   } = useStores()
-  const isNewDraft = original && original.state === 'draft' && !original.draft_of
-  const canSelectDoi =
-    (!original || isNewDraft || isNewVersion) && dataCatalog === DATA_CATALOG_IDENTIFIER.IDA
 
-  const handleDoiCheckboxChange = event => {
-    setUseDoi(event.target.checked)
-    setDefaultDoi(event.target.checked)
+  if (!dataCatalogConfig) {
+    return null
+  }
+
+  // Show DOI checkbox when dataset has no PID and either
+  // - catalog allows both URN and DOI
+  // - draft has been saved with PID type no longer allowed by the catalog
+  const pidTypes = new Set(
+    dataCatalogConfig.allowed_pid_types.filter(t => t === 'URN' || t == 'DOI')
+  )
+  if (original?.generate_pid_on_publish) {
+    pidTypes.add(original.generate_pid_on_publish)
+  }
+
+  const canSelectDoi = !persistentIdentifier && pidTypes.size >= 2 && pidTypes.has('DOI')
+
+  const handleDoiCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const checked = event.currentTarget.checked
+
+    if (checked) {
+      setGeneratePidOnPublish('DOI')
+      setPidPriority(['DOI', 'URN'])
+    } else {
+      setGeneratePidOnPublish('URN')
+      setPidPriority(['URN', 'DOI'])
+    }
   }
 
   if (!canSelectDoi) {
@@ -33,8 +60,8 @@ function DoiSelection() {
         <DoiCheckbox
           id="doiSelector"
           onChange={handleDoiCheckboxChange}
-          disabled={readonly || (original !== undefined && !isNewDraft && !isNewVersion)}
-          checked={useDoi}
+          disabled={readonly}
+          checked={generatePidOnPublish === 'DOI'}
         />
         <DoiLabel htmlFor="doiSelector">
           <Translate content="qvain.files.dataCatalog.doiSelection" />
