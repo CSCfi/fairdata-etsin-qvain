@@ -196,6 +196,7 @@ describe('getDatasetActions', () => {
     actions.should.eql([
       'qvain.datasets.actions.edit',
       'qvain.datasets.actions.goToEtsin',
+      'qvain.datasets.actions.share',
       'qvain.datasets.actions.useAsTemplate',
       'qvain.datasets.actions.createNewVersion',
       'qvain.datasets.actions.delete',
@@ -207,6 +208,7 @@ describe('getDatasetActions', () => {
     actions.should.eql([
       'qvain.datasets.actions.edit',
       'qvain.datasets.actions.goToEtsinDraft',
+      'qvain.datasets.actions.share',
       'qvain.datasets.actions.useAsTemplate',
       'qvain.datasets.actions.delete',
     ])
@@ -219,6 +221,7 @@ describe('getDatasetActions', () => {
     actions.should.eql([
       'qvain.datasets.actions.editDraft',
       'qvain.datasets.actions.goToEtsinDraft',
+      'qvain.datasets.actions.share',
       'qvain.datasets.actions.useAsTemplate',
       'qvain.datasets.actions.revert',
       'qvain.datasets.actions.delete',

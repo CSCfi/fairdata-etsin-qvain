@@ -5,17 +5,22 @@ import { observer } from 'mobx-react'
 import Translate from '@/utils/Translate'
 
 import { useStores } from '../../utils/stores'
-import DatasetGroup from './datasetGroup'
+import DatasetGroup from './DatasetGroup'
 import { InvertedButton } from '../../../general/Button'
 import Loader from '../../../general/Loader'
 import withCustomProps from '@/utils/withCustomProps'
 import { PlaceholderWrapper } from './styled'
+import type { QvainDatasetList } from '@/stores/view/qvain/qvain.datasets'
 
-const Table = ({ datasets }) => {
+type TableProps = {
+  datasets: QvainDatasetList
+}
+
+const Table = ({ datasets }: TableProps) => {
   const {
     QvainDatasets: {
       error,
-      loadDataset,
+      loadDatasets,
       isLoadingDatasets,
       isDatasetsFetched,
       searchTerm,
@@ -25,9 +30,9 @@ const Table = ({ datasets }) => {
 
   useEffect(() => {
     if (!isDatasetsFetched) {
-      loadDataset(active)
+      loadDatasets(active)
     }
-  }, [loadDataset, active, isDatasetsFetched])
+  }, [loadDatasets, active, isDatasetsFetched])
 
   const noDatasets = !isLoadingDatasets && !error && datasets?.filteredGroups?.length === 0
 
@@ -57,7 +62,7 @@ const Table = ({ datasets }) => {
         <Translate
           content="qvain.datasets.reload"
           component={InvertedButton}
-          onClick={() => loadDataset(active)}
+          onClick={() => loadDatasets(active)}
         />
       </PlaceholderWrapper>
     )
@@ -117,7 +122,11 @@ const PadHeadCell = styled.th.attrs({ 'aria-hidden': true })`
   padding: 1rem;
 `
 
-const HeadCell = withCustomProps(styled.th)`
+type HeadCellProps = {
+  onlyWide?: boolean
+}
+
+const HeadCell = withCustomProps(styled.th<HeadCellProps>)`
   vertical-align: middle;
   padding: 0.5rem 0.5rem;
   @media (min-width: ${props => props.theme.breakpoints.sm}) {

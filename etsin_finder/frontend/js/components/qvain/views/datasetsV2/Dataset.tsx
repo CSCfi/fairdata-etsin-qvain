@@ -10,18 +10,22 @@ import { observer } from 'mobx-react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 
-import { Dropdown, DropdownItem } from '@/components/general/dropdown'
+import { Dropdown, DropdownItem } from '@/components/general/Dropdown'
 import { useStores } from '@/stores/stores'
 import { DATA_CATALOG_IDENTIFIER } from '@/utils/constants'
 import withCustomProps from '@/utils/withCustomProps'
-import { getDatasetActionsV2 } from './datasetActions'
+import getDatasetActions, { type DatasetAction } from './datasetActions'
 import formatAge from './formatAge'
 import { IconButton } from './styled'
-import { DatasetStateTag } from './tags'
+import DatasetStateTag from './DatasetStateTag'
 
 import DaasSvg from '@/assets/images/Daas-icon.svg'
+import type { DatasetVersion } from '@/stores/view/qvain/qvain.schemas'
 
-const getActionMenuItem = action => {
+const getActionMenuItem = (action: DatasetAction) => {
+  const {
+    Locale: { translate },
+  } = useStores()
   const { text, handler, danger, moreIfNarrow } = action
   return (
     <DropdownItem
@@ -31,25 +35,31 @@ const getActionMenuItem = action => {
       color="error"
       onlyNarrow={!!moreIfNarrow}
     >
-      <Translate content={text} />
+      {translate(text)}
     </DropdownItem>
   )
 }
 
-const getActionButton = action => (
-  <ActionWrapper key={action.text} onlyNarrow={action.moreIfNarrow}>
-    <Translate
-      onClick={action.handler}
-      content={action.shortText}
-      component={IconButton}
-      icon={action.icon}
-      onlyIcon={action.onlyIcon}
-      attributes={{ 'aria-label': action.text }}
-    />
-  </ActionWrapper>
-)
+const getActionButton = (action: DatasetAction) => {
+  const {
+    Locale: { translate },
+  } = useStores()
+  return (
+    <ActionWrapper key={action.text} onlyNarrow={action.moreIfNarrow}>
+      <IconButton
+        onClick={action.handler}
+        component={IconButton}
+        icon={action.icon}
+        onlyIcon={action.onlyIcon}
+        ariaLabel={translate(action.text)}
+      >
+        {translate(action.shortText || action.text)}
+      </IconButton>
+    </ActionWrapper>
+  )
+}
 
-const getTitle = (getValueTranslation, dataset) => {
+const getTitle = (getValueTranslation: (value: any) => string, dataset: DatasetVersion) => {
   let researchDataset = dataset.research_dataset
   if (dataset.next_draft?.research_dataset?.title) {
     researchDataset = dataset.next_draft.research_dataset
@@ -57,7 +67,7 @@ const getTitle = (getValueTranslation, dataset) => {
   return getValueTranslation(researchDataset.title)
 }
 
-const datasetOwner = (dataset, username, adminOrgs) => {
+const datasetOwner = (dataset: DatasetVersion, username: string | null, adminOrgs: string[]) => {
   const sources = dataset.sources || [] // sources only used in V2
   if (sources.includes('creator') || dataset.metadata_provider_user === username) {
     return <Translate content="qvain.datasets.owner.me" />
@@ -82,7 +92,23 @@ const datasetOwner = (dataset, username, adminOrgs) => {
   )
 }
 
-const Dataset = ({ dataset, group, isExpanded, expandGroup, isLatest, versionNumber }) => {
+type DatasetProps = {
+  dataset: DatasetVersion
+  group: DatasetVersion[]
+  isExpanded?: boolean
+  expandGroup?: () => void
+  isLatest?: boolean
+  versionNumber?: number
+}
+
+const Dataset = ({
+  dataset,
+  group,
+  isExpanded = false,
+  expandGroup,
+  isLatest = false,
+  versionNumber,
+}: DatasetProps) => {
   const Stores = useStores()
   const {
     QvainDatasets: { loadTime },
@@ -91,7 +117,7 @@ const Dataset = ({ dataset, group, isExpanded, expandGroup, isLatest, versionNum
   } = Stores
   const { getValueTranslation } = Locale
 
-  const actions = getDatasetActionsV2(Stores, dataset, group)
+  const actions = getDatasetActions(Stores, dataset, group)
   const dataCatalogIdentifier =
     dataset.data_catalog?.identifier || dataset.data_catalog?.id || dataset.data_catalog
   const isDaas = dataCatalogIdentifier === DATA_CATALOG_IDENTIFIER.DAAS
@@ -138,23 +164,11 @@ const Dataset = ({ dataset, group, isExpanded, expandGroup, isLatest, versionNum
   )
 }
 
-Dataset.propTypes = {
-  dataset: PropTypes.object.isRequired,
-  group: PropTypes.array.isRequired,
-  isLatest: PropTypes.bool,
-  versionNumber: PropTypes.number,
-  expandGroup: PropTypes.func,
-  isExpanded: PropTypes.bool,
+type ExpandIconProps = {
+  isExpanded: boolean
 }
 
-Dataset.defaultProps = {
-  isLatest: false,
-  versionNumber: undefined,
-  expandGroup: undefined,
-  isExpanded: false,
-}
-
-const ExpandIcon = ({ isExpanded, ...props }) => (
+const ExpandIcon = ({ isExpanded, ...props }: ExpandIconProps) => (
   <ExpandIconWrapper {...props}>
     <Translate
       component={FontAwesomeIcon}
@@ -166,22 +180,26 @@ const ExpandIcon = ({ isExpanded, ...props }) => (
   </ExpandIconWrapper>
 )
 
-ExpandIcon.propTypes = {
-  isExpanded: PropTypes.bool.isRequired,
-}
-
 const ExpandIconWrapper = styled.span`
   margin-right: 0.5rem;
   width: 1rem;
 `
 
-const StyledDataset = withCustomProps(styled.tr)`
+type StyledDatasetProps = {
+  isLatest?: boolean
+}
+
+const StyledDataset = withCustomProps(styled.tr<StyledDatasetProps>)`
   height: 4rem;
   font-size: 16px;
   ${p => p.isLatest && `td:not(${PadCell}) { border-top: 1px solid #cecece; }`}
 `
 
-const Cell = withCustomProps(styled.td)`
+type OnlyNarrowProp = {
+  onlyNarrow?: boolean
+}
+
+const Cell = withCustomProps(styled.td<OnlyNarrowProp>)`
   vertical-align: middle;
   padding: 0.25rem 0.5rem;
   text-align: center;
@@ -211,7 +229,7 @@ const Actions = styled.div`
   }
 `
 
-const ActionWrapper = withCustomProps(styled.div)`
+const ActionWrapper = withCustomProps(styled.div<OnlyNarrowProp>)`
   ${p =>
     p.onlyNarrow &&
     `
@@ -230,7 +248,7 @@ const Title = styled.div`
   padding-left: 0.5rem;
 `
 
-const VersionNumber = ({ number }) => (
+const VersionNumber = ({ number }: { number: number }) => (
   <StyledVersionNumber>{`Version ${number}`}</StyledVersionNumber>
 )
 

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { opacify, desaturate } from 'polished'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -14,6 +13,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import Translate from '@/utils/Translate'
 import withCustomProps from '@/utils/withCustomProps'
+
+type ButtonProps = React.ComponentProps<typeof Translate> & React.ComponentProps<'button'>
 
 const FileIconStyles = styled(FontAwesomeIcon)`
   width: 5%;
@@ -62,7 +63,7 @@ const EditButtonStyles = styled.button`
   }
 `
 
-export const EditButton = props => (
+export const EditButton = (props: ButtonProps) => (
   <Translate
     component={EditButtonStyles}
     attributes={{ 'aria-label': 'qvain.general.buttons.edit' }}
@@ -89,7 +90,7 @@ const DeleteButtonStyles = styled.button`
   }
 `
 
-export const DeleteButton = props => (
+export const DeleteButton = (props: ButtonProps) => (
   <Translate
     component={DeleteButtonStyles}
     attributes={{ 'aria-label': 'qvain.general.buttons.edit' }}
@@ -99,7 +100,7 @@ export const DeleteButton = props => (
   </Translate>
 )
 
-export const SortDirectionButton = props => (
+export const SortDirectionButton = (props: ButtonProps) => (
   <Translate
     component={SortButtonStyles}
     type="button"
@@ -111,10 +112,6 @@ export const SortDirectionButton = props => (
     <FontAwesomeIcon size="lg" icon={props.descending ? faSortAmountDown : faSortAmountDownAlt} />
   </Translate>
 )
-
-SortDirectionButton.propTypes = {
-  descending: PropTypes.bool.isRequired,
-}
 
 const SortButtonStyles = withCustomProps(styled.button)`
   background-color: #fff;

@@ -1,7 +1,21 @@
-import { faEdit, faEye, faUserPlus } from '@fortawesome/free-solid-svg-icons'
+import { faEdit, faEye, faUserPlus, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import { DATA_CATALOG_IDENTIFIER } from '../../../../utils/constants'
+import type { Stores } from '@/stores'
+import type { DatasetVersion } from '@/stores/view/qvain/qvain.schemas'
+import type { StringTranslationKey } from '@/stores/view/locale'
 
-export const getEnterEditAction = (Stores, dataset) => {
+export type DatasetAction = {
+  text: StringTranslationKey
+  shortText?: StringTranslationKey
+  danger?: boolean
+  icon?: IconDefinition
+  onlyIcon?: boolean
+  more?: boolean
+  moreIfNarrow?: boolean
+  handler: () => void
+}
+
+export const getEnterEditAction = (Stores: Stores, dataset: DatasetVersion): DatasetAction => {
   const {
     Env: { getQvainUrl, history },
     Matomo,
@@ -28,13 +42,13 @@ export const getEnterEditAction = (Stores, dataset) => {
   }
 }
 
-export const getGoToEtsinAction = (Stores, dataset) => {
+export const getGoToEtsinAction = (Stores: Stores, dataset: DatasetVersion): DatasetAction => {
   const {
     Matomo,
     Env: { getEtsinUrl },
   } = Stores
   let identifier = dataset.identifier
-  let goToEtsinKey = 'goToEtsin'
+  let goToEtsinKey : 'goToEtsin' | 'goToEtsinDraft' = 'goToEtsin'
   let query = ''
   if (dataset.next_draft) {
     identifier = dataset.next_draft.identifier
@@ -59,7 +73,7 @@ export const getGoToEtsinAction = (Stores, dataset) => {
   }
 }
 
-export const getShareAction = (Stores, dataset) => {
+export const getShareAction = (Stores: Stores, dataset: DatasetVersion): DatasetAction => {
   const { Matomo } = Stores
   const identifier = dataset.identifier
   const {
@@ -80,7 +94,10 @@ export const getShareAction = (Stores, dataset) => {
   }
 }
 
-export const getCreateNewVersionAction = (Stores, dataset) => {
+export const getCreateNewVersionAction = (
+  Stores: Stores,
+  dataset: DatasetVersion
+): DatasetAction => {
   const {
     Env: { getQvainUrl, history },
     Matomo: { recordEvent },
@@ -89,7 +106,6 @@ export const getCreateNewVersionAction = (Stores, dataset) => {
 
   return {
     text: 'qvain.datasets.actions.createNewVersion',
-    shortText: `qvain.datasets.shortActions.createNewVersion`,
     danger: false,
     more: true,
     handler: async () => {
@@ -99,7 +115,7 @@ export const getCreateNewVersionAction = (Stores, dataset) => {
   }
 }
 
-export const getUseAsTemplateAction = (Stores, dataset) => {
+export const getUseAsTemplateAction = (Stores: Stores, dataset: DatasetVersion): DatasetAction => {
   const {
     Env: { getQvainUrl, history },
     Matomo: { recordEvent },
@@ -107,7 +123,6 @@ export const getUseAsTemplateAction = (Stores, dataset) => {
 
   return {
     text: 'qvain.datasets.actions.useAsTemplate',
-    shortText: `qvain.datasets.shortActions.useAsTemplate`,
     danger: false,
     more: true,
     handler: async () => {
@@ -119,7 +134,11 @@ export const getUseAsTemplateAction = (Stores, dataset) => {
   }
 }
 
-export const getRemoveAction = (Stores, dataset, onlyChanges) => {
+export const getRemoveAction = (
+  Stores: Stores,
+  dataset: DatasetVersion,
+  onlyChanges: boolean
+): DatasetAction => {
   const { Matomo } = Stores
   const { identifier } = dataset
   const { removeModal, removeDataset, removeDatasetChanges } = Stores.QvainDatasets
@@ -146,7 +165,7 @@ export const getRemoveAction = (Stores, dataset, onlyChanges) => {
   }
 }
 
-const canCreateNewVersion = (dataset, group) => {
+const canCreateNewVersion = (dataset: DatasetVersion, group: DatasetVersion[]) => {
   const isLatestNonRemoved = dataset === group[0]
 
   return (
@@ -157,30 +176,17 @@ const canCreateNewVersion = (dataset, group) => {
   )
 }
 
-const canDelete = dataset => {
+const canDelete = (dataset: DatasetVersion) => {
   return !dataset.preservation_pas_process_running
 }
 
-const hasUnpublishedChanges = dataset => !!dataset.next_draft
+const hasUnpublishedChanges = (dataset: DatasetVersion) => !!dataset.next_draft
 
-export const getDatasetActions = (Stores, dataset, group) => {
-  const actions = [
-    getEnterEditAction(Stores, dataset),
-    getGoToEtsinAction(Stores, dataset),
-    getUseAsTemplateAction(Stores, dataset),
-  ]
-  if (canCreateNewVersion(dataset, group)) {
-    actions.push(getCreateNewVersionAction(Stores, dataset))
-  }
-  if (hasUnpublishedChanges(dataset)) {
-    actions.push(getRemoveAction(Stores, dataset, true))
-  }
-  actions.push(getRemoveAction(Stores, dataset, false))
-
-  return actions
-}
-
-export const getDatasetActionsV2 = (Stores, dataset, group) => {
+export const getDatasetActions = (
+  Stores: Stores,
+  dataset: DatasetVersion,
+  group: DatasetVersion[]
+) => {
   const actions = [
     getEnterEditAction(Stores, dataset),
     getGoToEtsinAction(Stores, dataset),
@@ -200,7 +206,7 @@ export const getDatasetActionsV2 = (Stores, dataset, group) => {
   return actions
 }
 
-export const groupActions = (actions, maxButtons) => {
+export const groupActions = (actions: DatasetAction[], maxButtons: number) => {
   if (actions.length <= maxButtons) {
     // no dropdown needed
     return { buttonActions: [...actions], dropdownActions: [] }

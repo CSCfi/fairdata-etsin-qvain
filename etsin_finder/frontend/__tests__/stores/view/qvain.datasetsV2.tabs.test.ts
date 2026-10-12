@@ -1,10 +1,13 @@
 import type Tabs from '@/stores/view/tabs'
-import QvainDatasetsStore from '../../../js/stores/view/qvain/qvain.datasets'
+import type { StringTranslationKey } from '@/stores/view/locale'
+import { buildStores } from '@/stores'
 
 describe('Datasets Tabs', () => {
-  let tabs: Tabs
+  let tabs: Tabs<StringTranslationKey>
+
   beforeEach(() => {
-    tabs = new QvainDatasetsStore().tabs
+    const stores = buildStores()
+    tabs = stores.QvainDatasets.tabs
     tabs.addOption('own', 'qvain.datasets.tabs.own')
     tabs.addOption('admin', 'qvain.datasets.tabs.admin')
   })

@@ -1,13 +1,17 @@
 import { useState } from 'react'
-import PropTypes from 'prop-types'
 import { observer } from 'mobx-react'
 import styled from 'styled-components'
 import Translate from '@/utils/Translate'
 
-import Dataset from './dataset'
+import Dataset from './Dataset'
 import withCustomProps from '@/utils/withCustomProps'
+import type { DatasetVersion } from '@/stores/view/qvain/qvain.schemas'
 
-const DatasetGroup = ({ group }) => {
+type DatasetGroupProps = {
+  group: DatasetVersion[]
+}
+
+const DatasetGroup = ({ group }: DatasetGroupProps) => {
   const [expanded, setExpanded] = useState(false)
 
   const expandGroup = group.length > 1 ? () => setExpanded(!expanded) : undefined
@@ -18,7 +22,6 @@ const DatasetGroup = ({ group }) => {
       <Dataset
         dataset={group[0]}
         group={group}
-        canExpand={canExpand}
         isExpanded={canExpand && expanded}
         expandGroup={expandGroup}
         isLatest
@@ -41,18 +44,18 @@ const DatasetGroup = ({ group }) => {
   )
 }
 
-DatasetGroup.propTypes = {
-  group: PropTypes.array.isRequired,
+type GroupProps = {
+  expanded?: boolean
 }
 
-const Group = withCustomProps(styled.tbody)`
+const Group = withCustomProps(styled.tbody<GroupProps>)`
   ${p => p.expanded && `background: ${p.theme.color.primaryLight};`}
 `
 
 const PreviousVersions = () => (
   <tr>
     <Translate component={PreviousVersionsText} content="qvain.datasets.previousVersions.label" />
-    <td colSpan="7" />
+    <td colSpan={7} />
   </tr>
 )
 

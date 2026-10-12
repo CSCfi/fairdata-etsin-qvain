@@ -69,9 +69,33 @@ export const originalDatasetSchema = strict.object({
     update: strict.boolean(),
   }),
   generate_pid_on_publish: generatePidOnPublishSchema,
-  preservation_pas_process_running: strict.boolean().optional(),
+  preservation_pas_process_running: strict.boolean().default(false),
   preservation_pas_package_created: strict.boolean().optional(),
 })
 
 // Allow any values for properties not defined in the schema
 export type OriginalDataset = yup.InferType<typeof originalDatasetSchema> & Record<string, any>
+
+export const datasetVersionSchema = strict.object({
+  id: strict.string(),
+  title: localizedStringSchema,
+  metadata_provider_user: strict.string(),
+  metadata_owner_admin_org: strict
+    .string()
+    // convert empty string to undefined so it passes validation
+    .transform(v => (v === '' ? undefined : v))
+    .optional(),
+  sources: strict.array().of(strict.string()),
+  user_roles: strict.array().of(strict.string()).optional(),
+  date_removed: strict.date().optional(),
+  preservation_pas_process_running: strict.boolean().default(false),
+})
+
+export const datasetVersionsSchema = strict.array().of(datasetVersionSchema)
+
+// Allow any values for properties not defined in the schema
+export type DatasetVersion = yup.InferType<typeof datasetVersionSchema> & Record<string, any>
+
+export type DatasetListDataset = DatasetVersion & {
+  dataset_version_set: DatasetVersion[]
+}

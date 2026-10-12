@@ -22,7 +22,7 @@ const datasets = {
     draft: 'Luonnos',
     published: 'Julkaistu',
     changed: 'Julkaisemattomia muutoksia',
-    readyForPas: 'Valmis PAS-vientiin',
+    readyForPas: 'PAS-luonnos valmis',
     pasDraft: 'PAS-luonnos',
   },
   preservation: {

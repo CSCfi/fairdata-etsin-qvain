@@ -4,7 +4,7 @@ import { vi } from 'vitest'
 
 import { useStores } from '@/stores/stores'
 import etsinTheme from '@/styles/theme'
-import Dataset from '@/components/qvain/views/datasetsV2/dataset'
+import Dataset from '@/components/qvain/views/datasetsV2/Dataset'
 import { DATA_CATALOG_IDENTIFIER } from '@/utils/constants'
 
 vi.mock('@/stores/stores', async () => {

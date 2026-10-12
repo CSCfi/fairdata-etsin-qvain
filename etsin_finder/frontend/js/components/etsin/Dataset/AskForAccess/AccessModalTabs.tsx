@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import type Locale from '@/stores/view/locale'
 import type { Application } from '@/stores/view/etsin/etsin.rems'
 
-const getLabel = (translate: Locale['translate'], application: Application) => {
+const getLabel = (translate: Locale['translate'], application?: Application) => {
   if (!application) {
     return translate('dataset.access_modal.createApplication')
   }

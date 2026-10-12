@@ -24,9 +24,9 @@ const qvainEnglish = {
   edit: 'Update Dataset',
   pasDrafts: {
     approveForPas: 'Ready for DPS',
-    draftRequiresSaving: 'Draft needs to be saved first',
-    alreadyReadyForPas: 'Dataset has already been marked ready for DPS',
-    validationErrors: 'Dataset is not valid for DPS',
+    draftRequiresSaving: 'Draft needs to be saved first.',
+    alreadyReadyForPas: 'Dataset has already been marked ready for DPS.',
+    validationErrors: 'Dataset is not valid for DPS.',
   },
   required: 'Required.',
   requiredTitleOrDescription: 'Required in either Finnish or English.',

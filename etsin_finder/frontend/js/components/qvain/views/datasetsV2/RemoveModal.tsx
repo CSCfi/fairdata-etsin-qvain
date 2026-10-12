@@ -26,7 +26,7 @@ export const RemoveModal = () => {
     Locale: { translate },
   } = useStores()
 
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<any>(null)
   const [loading, setLoading] = useState(false)
 
   if (!removeModal.data) {
@@ -42,7 +42,7 @@ export const RemoveModal = () => {
 
   const clearAndClose = () => {
     setError(null)
-    setLoading(null)
+    setLoading(false)
     close()
   }
 

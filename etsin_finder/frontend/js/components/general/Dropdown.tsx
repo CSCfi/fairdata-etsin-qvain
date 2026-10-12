@@ -1,25 +1,25 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import styled from 'styled-components'
-import PropTypes from 'prop-types'
-import { faCaretDown } from '@fortawesome/free-solid-svg-icons'
+import { faCaretDown, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { tint } from 'polished'
 import Translate from '@/utils/Translate'
 
 import Button from './Button'
 import withCustomProps from '@/utils/withCustomProps'
+import { useStores } from '@/stores/stores'
+import type { StringTranslationKey } from '@/stores/view/locale'
 
-/**
- * @typedef {{
- *  children: React.ReactNode
- *  with?: object
- *  buttonComponent?: React.ElementType
- *  buttonProps?: object
- *  icon?: object
- *  align: 'left' | 'center' | 'right'
- * }} DropdownProps
- * @param {DropdownProps} props
- */
+type DropdownProps = {
+  children: React.ReactNode
+  with?: object
+  buttonComponent?: React.ElementType
+  buttonContent: StringTranslationKey | object | null
+  buttonProps?: object
+  icon?: IconDefinition | null
+  align: 'left' | 'center' | 'right'
+}
+
 export const Dropdown = ({
   children,
   icon = faCaretDown,
@@ -28,18 +28,22 @@ export const Dropdown = ({
   buttonComponent = CustomButton,
   buttonProps = {},
   align = 'center',
-}) => {
-  const [open, setOpen] = useState()
-  const content = useRef()
-  const container = useRef()
+}: DropdownProps) => {
+  const [open, setOpen] = useState(false)
+  const contentRef = useRef<HTMLUListElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const listenersAdded = useRef(false)
 
+  const {
+    Locale: { translate },
+  } = useStores()
+
   const updatePosition = useCallback(() => {
-    if (!content.current || !container.current) {
+    if (!contentRef.current || !containerRef.current) {
       return
     }
-    const list = content.current
-    const containerRect = container.current.getBoundingClientRect()
+    const list = contentRef.current
+    const containerRect = containerRef.current.getBoundingClientRect()
 
     let listHeight = list.offsetHeight
     const listWidth = list.offsetWidth
@@ -100,14 +104,14 @@ export const Dropdown = ({
   useEffect(() => {
     if (open) {
       addListeners()
-      content.current.focus()
+      contentRef.current!.focus()
       updatePosition()
     } else {
       removeListeners()
     }
   }, [addListeners, open, removeListeners, updatePosition])
 
-  const onBlur = e => {
+  const onBlur = (e: React.FocusEvent) => {
     const currentTarget = e.currentTarget
     setTimeout(() => {
       if (!currentTarget.contains(document.activeElement)) {
@@ -124,7 +128,7 @@ export const Dropdown = ({
     setOpen(false)
   }
 
-  const onClick = e => {
+  const onClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (open) {
       handleClose()
@@ -136,7 +140,7 @@ export const Dropdown = ({
   {
     const ButtonComponent = buttonComponent
     return (
-      <DropdownContainer ref={container} onBlur={onBlur} aria-haspopup="true">
+      <DropdownContainer ref={containerRef} onBlur={onBlur} aria-haspopup="true">
         <ButtonWrapper>
           <Translate
             role="button"
@@ -151,30 +155,16 @@ export const Dropdown = ({
             {...buttonProps}
           >
             {buttonContent &&
-              (typeof buttonContent === 'string' ? (
-                <Translate content={buttonContent} with={_with} />
-              ) : (
-                buttonContent
-              ))}
+              (typeof buttonContent === 'string' ? translate(buttonContent, _with) : buttonContent)}
             {icon && <Icon icon={icon} />}
           </Translate>
         </ButtonWrapper>
-        <Content role="menu" ref={content} open={open} onClick={handleClose} tabIndex="-1">
+        <Content role="menu" ref={contentRef} open={open} onClick={handleClose} tabIndex={-1}>
           {children}
         </Content>
       </DropdownContainer>
     )
   }
-}
-
-Dropdown.propTypes = {
-  children: PropTypes.node.isRequired,
-  buttonContent: PropTypes.node,
-  with: PropTypes.object,
-  buttonComponent: PropTypes.elementType,
-  buttonProps: PropTypes.object,
-  icon: PropTypes.object,
-  align: PropTypes.oneOf(['left', 'center', 'right']),
 }
 
 const ButtonWrapper = styled.div`
@@ -197,7 +187,11 @@ const Icon = styled(FontAwesomeIcon)`
   margin-right: 0.5rem;
 `
 
-const Content = styled.ul`
+type ContentProps = {
+  open?: boolean
+}
+
+const Content = styled.ul<ContentProps>`
   position: fixed;
   overflow: hidden;
   display: ${p => (p.open ? '' : 'none')};
@@ -214,7 +208,7 @@ const Content = styled.ul`
   }
   min-width: 6em;
   width: max-content;
-  box-shadow: 0px 1px 3px 0px ${p => p.theme.color.insetdark};
+  box-shadow: 0px 1px 3px 0px;
 `
 
 Dropdown.defaultProps = {
@@ -226,22 +220,28 @@ Dropdown.defaultProps = {
   align: 'center',
 }
 
-export const DropdownItem = ({ onlyNarrow = false, children, ...props }) => (
+type DropdownItemButtonProps = {
+  border?: string
+  danger?: boolean
+}
+
+type DropdownItemProps = {
+  onlyNarrow?: boolean
+  children: React.ReactNode
+} & DropdownItemButtonProps &
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+
+export const DropdownItem = ({ onlyNarrow = false, children, ...props }: DropdownItemProps) => (
   <DropdownItemLi onlyNarrow={onlyNarrow}>
     <DropdownItemButton {...props}>{children}</DropdownItemButton>
   </DropdownItemLi>
 )
 
-DropdownItem.propTypes = {
-  onlyNarrow: PropTypes.bool,
-  children: PropTypes.node.isRequired,
+type DropdownItemLiProps = {
+  onlyNarrow?: boolean
 }
 
-DropdownItem.defaultProps = {
-  onlyNarrow: false,
-}
-
-const DropdownItemLi = withCustomProps(styled.li)`
+const DropdownItemLi = withCustomProps(styled.li<DropdownItemLiProps>)`
   ${p =>
     p.onlyNarrow &&
     `
@@ -252,7 +252,9 @@ const DropdownItemLi = withCustomProps(styled.li)`
     `}
 `
 
-export const DropdownItemButton = withCustomProps(styled.button).attrs({ type: 'button' })`
+export const DropdownItemButton = withCustomProps(styled.button).attrs<DropdownItemButtonProps>({
+  type: 'button',
+})`
   width: 100%;
   border: none;
   ${p => (p.border === 'top' || p.border === 'both') && `border-top: 1px solid rgba(0, 0, 0, 0.4);`}

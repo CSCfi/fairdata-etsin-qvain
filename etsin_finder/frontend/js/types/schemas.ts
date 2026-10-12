@@ -12,7 +12,7 @@ function strictify<T extends yup.Schema>(schema: T): ReturnType<T['required']> {
 // specifying further type restrictions, e.g. strict.number<0 | 1 | 2>().oneOf([0, 1, 2])
 export const strict = {
   object: <TShape extends yup.ObjectShape>(spec?: TShape) => strictify(yup.object(spec)),
-  string: <T extends string>() => strictify(yup.string<T>()),
+  string: <T extends string>() => strictify(yup.string<T>()), // requires non-empty string
   date: <T extends Date>() => strictify(yup.date<T>()),
   number: <T extends number>() => strictify(yup.number<T>()),
   boolean: <T extends boolean>() => strictify(yup.bool<T>()),

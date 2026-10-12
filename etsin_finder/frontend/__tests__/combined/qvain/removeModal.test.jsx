@@ -4,7 +4,7 @@ import axios from 'axios'
 import ReactModal from 'react-modal'
 
 import { contextRenderer } from '@/../__tests__/test-helpers'
-import { RemoveModal as RemoveModalBase } from '../../../js/components/qvain/views/datasetsV2/removeModal'
+import { RemoveModal as RemoveModalBase } from '../../../js/components/qvain/views/datasetsV2/RemoveModal'
 import { buildStores } from '../../../js/stores'
 
 vi.mock('axios')

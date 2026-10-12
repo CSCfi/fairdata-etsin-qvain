@@ -10,10 +10,18 @@ import { Checkbox } from '@/components/qvain/general/modal/form'
 import { useStores } from '../../utils/stores'
 import { SortDirectionButton } from '../../general/buttons/iconButtons'
 import { Placeholder, SearchInput } from './styled'
+import type { SortOption } from '@/stores/view/qvain/qvain.datasetsV2.sort'
+import type { QvainDatasetList } from '@/stores/view/qvain/qvain.datasets'
 
-const getOptionLabel = option => <Translate content={`qvain.datasets.sort.${option.value}`} />
+const getOptionLabel = (option: SortOption) => (
+  <Translate content={`qvain.datasets.sort.${option.value}`} />
+)
 
-const Search = ({ datasets }) => {
+type SearchProps = {
+  datasets: QvainDatasetList
+}
+
+const Search = ({ datasets }: SearchProps) => {
   const {
     Locale: { translate },
     QvainDatasets: { sort },
@@ -35,7 +43,9 @@ const Search = ({ datasets }) => {
         <CheckboxLabel>
           <Checkbox
             checked={onlyManualApproval}
-            onChange={e => setOnlyManualApproval(e.target.checked)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setOnlyManualApproval(e.currentTarget.checked)
+            }
           />
           {translate('qvain.datasets.search.onlyManualApproval')}
         </CheckboxLabel>
@@ -68,20 +78,16 @@ const Search = ({ datasets }) => {
           component={Select}
           value={sort.currentOption}
           options={sort.options}
-          getOptionLabel={option => getOptionLabel(option)}
-          getOptionValue={option => option.value}
+          getOptionLabel={(option: SortOption) => getOptionLabel(option)}
+          getOptionValue={(option: SortOption) => option.value}
           place
-          styles={{ control: provided => ({ ...provided, minWidth: '8rem' }) }}
+          styles={{ control: (provided: any) => ({ ...provided, minWidth: '8rem' }) }}
           onChange={sort.setOption}
           menuPlacement="auto"
           menuPosition="fixed"
           menuShouldScrollIntoView={false}
         />
-        <SortDirectionButton
-          className="sort-direction"
-          descending={sort.reverse}
-          onClick={sort.toggleReverse}
-        />
+        <SortDirectionButton descending={sort.reverse} onClick={sort.toggleReverse} />
       </SortWrapper>
     </Container>
   )

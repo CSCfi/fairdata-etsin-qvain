@@ -7,7 +7,7 @@ import Translate from '@/utils/Translate'
 
 import Loader from '../../../../general/Loader'
 import { useStores } from '../../../utils/stores'
-import { Dropdown, DropdownItem } from '../../../../general/dropdown'
+import { Dropdown, DropdownItem } from '../../../../general/Dropdown'
 import { HelpIcon } from '../../../../general/form'
 import Tooltip from '../../../general/V2/Tooltip'
 import getPersonLabel from './getPersonLabel'

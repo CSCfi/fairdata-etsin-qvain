@@ -3,7 +3,7 @@ import { faPen, faEye } from '@fortawesome/free-solid-svg-icons'
 import { observer } from 'mobx-react'
 import Translate from '@/utils/Translate'
 
-import { Dropdown, DropdownItem } from '@/components/general/dropdown'
+import { Dropdown, DropdownItem } from '@/components/general/Dropdown'
 import { hasMetadata, hasPASMetadata } from '@/stores/view/common.files.items'
 import { isFile, ClickableIcon } from '@/components/general/files/items'
 import { useStores } from '@/stores/stores'

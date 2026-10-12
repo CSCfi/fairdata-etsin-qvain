@@ -9,9 +9,26 @@ import Tabs from '../tabs'
 import Adapter from './qvain.adapter'
 import Sort from './qvain.datasetsV2.sort'
 import ShareV3 from './qvain.datasetsV3.share'
+import type Env from '@/stores/domain/env'
+import type Auth from '@/stores/domain/auth'
+import type Locale from '../locale'
+import type { DatasetListDataset, DatasetVersion } from './qvain.schemas'
+import type { StringTranslationKey } from '../locale'
 
 class QvainDatasets {
-  constructor(Env, Auth, Locale) {
+  Env: Env
+  Auth: Auth
+  Locale: Locale
+  tabs: Tabs<StringTranslationKey>
+  ownDatasets: QvainDatasetList
+  adminDatasets: QvainDatasetList
+  shareV3: ShareV3
+  promiseManager: PromiseManager
+  removeModal: Modal
+  shareModal: Modal
+  client: AbortClient
+
+  constructor(Env: Env, Auth: Auth, Locale: Locale) {
     this.Env = Env
     this.Auth = Auth
     this.Locale = Locale
@@ -79,7 +96,7 @@ class QvainDatasets {
   }
 
   @action
-  setPublishedDataset = publishedDataset => {
+  setPublishedDataset = (publishedDataset: any) => {
     this.reset()
     this.publishedDataset = publishedDataset
   }
@@ -88,12 +105,12 @@ class QvainDatasets {
     this.currentDatasets.setSearchTerm(term)
   }
 
-  @actionBound removeDatasetChanges(dataset) {
+  @actionBound removeDatasetChanges(dataset: DatasetVersion) {
     delete dataset.next_draft
   }
 
   @computed get currentDatasets() {
-    return this[this.tabs.active]
+    return (this as any)[this.tabs.active!] as QvainDatasetList
   }
 
   @computed get moreAvailable() {
@@ -136,49 +153,53 @@ class QvainDatasets {
     return this.currentDatasets?.sort
   }
 
-  @actionBound setError(error) {
+  @computed get loadTime() {
+    return this.currentDatasets.loadTime
+  }
+
+  @actionBound setError(error: any) {
     this.currentDatasets?.setError(error)
   }
 
-  @actionBound setShowCount(showCount) {
+  @actionBound setShowCount(showCount: { initial: number; current: number; increment: number }) {
     this.currentDatasets?.setShowCount(showCount)
   }
 
-  @actionBound removeDataset(dataset) {
+  @actionBound removeDataset(dataset: DatasetVersion) {
     this.currentDatasets?.removeDataset(dataset)
   }
 
-  attachDrafts = (datasets, drafts) => {
-    // Assign draft dataset to next_draft field of original dataset, so all fields
-    // of the draft are available from the original dataset instead of just identifiers.
-    const datasetsById = {}
-    datasets.forEach(dataset => {
-      datasetsById[dataset.identifier] = dataset
-    })
-    drafts.forEach(draft => {
-      const dataset = datasetsById[draft.draft_of.identifier]
-      if (dataset && dataset.next_draft && dataset.next_draft.identifier === draft.identifier) {
-        Object.assign(dataset.next_draft, draft)
-      }
-    })
-  }
-
-  loadDataset = async id => {
-    await this[id].loadDatasets()
+  loadDatasets = async (id: string) => {
+    await (this as any)[id].loadDatasets()
   }
 }
 
 export default QvainDatasets
 
-class QvainDatasetList {
-  constructor(args) {
+type QvainDatasetListParams = {
+  Locale: Locale
+  Auth: Auth
+  Env: Env
+  params: Record<string, any>
+  onLoad?: () => void
+  showOnlyManualApprovalToggle?: boolean
+}
+
+export class QvainDatasetList {
+  Env: Env
+  Locale: Locale
+  Auth: Auth
+  params: Record<string, any>
+  onLoad?: () => void
+  showOnlyManualApprovalToggle: boolean
+
+  promiseManager: PromiseManager
+  client: AbortClient
+  sort: Sort
+
+  constructor(args: QvainDatasetListParams) {
     this.Locale = args.Locale
     this.Auth = args.Auth
-
-    /**
-     *  @import Env from '@/stores/domain/env'
-     *  @type {Env}
-     */
     this.Env = args.Env
     this.params = args.params
     this.onLoad = args.onLoad
@@ -188,9 +209,9 @@ class QvainDatasetList {
     this.sort = new Sort(this.Locale)
   }
 
-  @observable accessor datasets = []
+  @observable accessor datasets = observable<DatasetListDataset>([])
 
-  @observable accessor error = null
+  @observable accessor error: any = null
 
   @observable accessor showCount = { initial: 10, current: 10, increment: 10 }
 
@@ -211,9 +232,6 @@ class QvainDatasetList {
   @actionBound reset() {
     if (this.datasets.replace) {
       this.datasets.replace([])
-    } else {
-      // datasets.replace does not work in tests that mock mobx
-      this.datasets = []
     }
     this.error = null
     this.client.abort()
@@ -238,7 +256,9 @@ class QvainDatasetList {
         'datasets'
       )
       const adapter = new Adapter(this.Auth)
-      const latestDatasets = response.data.map(d => adapter.convertV3ToV2(d))
+      const latestDatasets: DatasetListDataset[] = response.data.map((d: any) =>
+        adapter.convertV3ToV2(d)
+      )
 
       // Attach drafts to original datasets
       const allDatasets = latestDatasets
@@ -250,7 +270,7 @@ class QvainDatasetList {
 
       // Set latest versions as "top-level" datasets
       this.setDatasets(latestDatasets)
-    } catch (error) {
+    } catch (error: any) {
       if (!isAbort(error)) {
         console.error(error)
         this.setError(error?.response?.data || error)
@@ -263,15 +283,15 @@ class QvainDatasetList {
     }
   }
 
-  @actionBound setDatasets(datasets) {
-    this.datasets = datasets
+  @actionBound setDatasets(datasets: DatasetListDataset[]) {
+    this.datasets = observable(datasets)
     this.onLoad?.()
   }
 
-  @actionBound attachDrafts(datasets, drafts) {
+  @actionBound attachDrafts(datasets: DatasetVersion[], drafts: DatasetVersion[]) {
     // Assign draft dataset to next_draft field of original dataset, so all fields
     // of the draft are available from the original dataset instead of just identifiers.
-    const datasetsById = {}
+    const datasetsById: Record<string, DatasetVersion> = {}
     datasets.forEach(dataset => {
       datasetsById[dataset.identifier] = dataset
     })
@@ -283,11 +303,11 @@ class QvainDatasetList {
     })
   }
 
-  @actionBound removeDataset(dataset) {
+  @actionBound removeDataset(dataset: DatasetVersion) {
     dataset.date_removed = new Date() // datasets that have date_removed are ignored in the list
   }
 
-  @actionBound setError(error) {
+  @actionBound setError(error: any) {
     this.error = error
   }
 
@@ -299,11 +319,19 @@ class QvainDatasetList {
     return this.showCount.current < filterGroups(this.searchTerm, this.datasetGroups).length
   }
 
-  @actionBound setShowCount({ initial, current, increment }) {
+  @actionBound setShowCount({
+    initial,
+    current,
+    increment,
+  }: {
+    initial: number
+    current: number
+    increment: number
+  }) {
     this.showCount = { initial, current, increment }
   }
 
-  @actionBound setOnlyManualApproval(value) {
+  @actionBound setOnlyManualApproval(value: boolean) {
     if (value != this.onlyManualApproval) {
       this.onlyManualApproval = value
       this.loadDatasets()
@@ -326,7 +354,7 @@ class QvainDatasetList {
     return this.sort.sorted(groups).slice(0, this.showCount.current)
   }
 
-  @computed get datasetGroups() {
+  @computed get datasetGroups(): DatasetVersion[][] {
     // Group datasets by version sets
     const datasetVersions = this.datasets.map(d =>
       d.dataset_version_set.length > 0 ? d.dataset_version_set : [d]

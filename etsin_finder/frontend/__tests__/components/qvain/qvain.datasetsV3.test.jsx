@@ -311,8 +311,8 @@ describe('DatasetsV3', () => {
     expect(rows).toEqual([
       ['PAS process running', 'Published, DPS processing'],
       ['Dataset in PAS catalog', 'Published, DPS'],
-      ['PAS draft', 'DPS draft'],
-      ['Ready PAS draft', 'Ready for DPS'],
+      ['PAS draft', 'Draft for DPS'],
+      ['Ready PAS draft', 'Draft ready for DPS'],
     ])
 
     const getMoreActions = async button => {

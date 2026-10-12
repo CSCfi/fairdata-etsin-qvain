@@ -1,5 +1,7 @@
 import { DATA_CATALOG_IDENTIFIER, ENTITY_TYPE } from '@/utils/constants'
+import safeValidateSync from '@/utils/safeValidateSync'
 import { format, parseISO as parseDateISO } from 'date-fns'
+import { datasetVersionsSchema } from './qvain.schemas'
 
 class Adapter {
   constructor(Auth) {
@@ -280,6 +282,8 @@ class Adapter {
         v.ready_for_pas = dataset.ready_for_pas
       }
     })
+
+    d.dataset_version_set = safeValidateSync(datasetVersionsSchema, d.dataset_version_set)
 
     // include v3 fileset object as it is
     if (dataset.fileset) {

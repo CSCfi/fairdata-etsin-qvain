@@ -1,7 +1,9 @@
 import { useStores } from '@/stores/stores'
 import type { StringTranslationKey } from '@/stores/view/locale'
+import type { DatasetVersion } from '@/stores/view/qvain/qvain.schemas'
 import { DATA_CATALOG_IDENTIFIER } from '@/utils/constants'
-import PropTypes from 'prop-types'
+import { faCog } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import styled from 'styled-components'
 
 const State = styled.div`
@@ -54,7 +56,7 @@ const states: Record<string, StateTag> = {
   },
 }
 
-const getDatasetState = (dataset: any) => {
+const getDatasetState = (dataset: DatasetVersion) => {
   if (dataset.state === 'published') {
     if (dataset.next_draft) {
       return 'changed'
@@ -70,7 +72,7 @@ const getDatasetState = (dataset: any) => {
   return 'draft'
 }
 
-const getPreservationTranslation = (dataset: any) => {
+const getPreservationTranslation = (dataset: DatasetVersion) => {
   if (dataset.preservation_pas_process_running) {
     return 'qvain.datasets.preservation.processing'
   }
@@ -80,7 +82,7 @@ const getPreservationTranslation = (dataset: any) => {
   return null
 }
 
-export const DatasetStateTag = ({ dataset }: { dataset: any }) => {
+const DatasetStateTag = ({ dataset }: { dataset: DatasetVersion }) => {
   const {
     Locale: { translate },
   } = useStores()
@@ -92,10 +94,20 @@ export const DatasetStateTag = ({ dataset }: { dataset: any }) => {
   if (preservation) {
     label += `, ${translate(preservation)}`
   }
-  return <Component>{label}</Component>
-}
-DatasetStateTag.propTypes = {
-  dataset: PropTypes.object.isRequired,
+
+  const icon = Boolean(dataset.preservation_pas_process_running)
+
+  return (
+    <Component>
+      {label}
+      {icon && (
+        <>
+          {' '}
+          <FontAwesomeIcon icon={faCog} />
+        </>
+      )}
+    </Component>
+  )
 }
 
 export default DatasetStateTag

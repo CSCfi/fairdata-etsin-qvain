@@ -139,7 +139,7 @@ class EtsinDatasetRems {
   Env: Env
   promiseManager: PromiseManager
   client: AbortClient
-  tabs: Tabs
+  tabs: Tabs<Application | undefined>
 
   constructor({ EtsinDataset, Env }: { EtsinDataset: EtsinDataset; Env: Env }) {
     this.EtsinDataset = EtsinDataset

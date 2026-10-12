@@ -1,7 +1,9 @@
 import { actionBound, computed, observable } from 'mobx'
 import moment from 'moment'
+import type Locale from '../locale'
+import type { DatasetVersion } from './qvain.schemas'
 
-const stateToNumber = dataset => {
+const stateToNumber = (dataset: DatasetVersion) => {
   if (dataset.next_draft) {
     return 1
   }
@@ -11,8 +13,18 @@ const stateToNumber = dataset => {
   return 0
 }
 
-class QvainDatasetsV2 {
-  constructor(Locale) {
+export type SortType = 'title' | 'status' | 'owner' | 'dateCreated'
+
+export type SortOption = {
+  value: SortType
+}
+
+export type SortFunction = (a: DatasetVersion, b: DatasetVersion) => number
+
+class Sort {
+  Locale: Locale
+
+  constructor(Locale: Locale) {
     this.Locale = Locale
     this.reset()
   }
@@ -22,9 +34,9 @@ class QvainDatasetsV2 {
     this.reverse = false
   }
 
-  @observable accessor type
+  @observable accessor type: SortType = 'dateCreated'
 
-  @observable accessor reverse
+  @observable accessor reverse = false
 
   @actionBound toggleReverse() {
     this.reverse = !this.reverse
@@ -36,20 +48,20 @@ class QvainDatasetsV2 {
     return this.options.find(opt => opt.value === this.type)
   }
 
-  @actionBound setOption(option) {
+  @actionBound setOption(option: SortOption) {
     if (this.type !== option.value) {
       this.type = option.value
       this.reverse = false
     }
   }
 
-  getTitle(dataset) {
+  getTitle(dataset: DatasetVersion) {
     const ds = dataset.next_draft || dataset
     return this.Locale.getValueTranslation(ds?.research_dataset?.title) || ''
   }
 
-  sortFuncs = {
-    dateCreated: (a, b) => moment(b.date_created) - moment(a.date_created), // newest first
+  sortFuncs: Record<string, SortFunction> = {
+    dateCreated: (a, b) => moment(b.date_created).valueOf() - moment(a.date_created).valueOf(), // newest first
     owner: (a, b) => {
       const isOwnA = a.sources?.includes('creator') ? 1 : 0
       const isOwnB = b.sources?.includes('creator') ? 1 : 0
@@ -63,7 +75,7 @@ class QvainDatasetsV2 {
     status: (a, b) => stateToNumber(b) - stateToNumber(a),
   }
 
-  sorted(originalGroups) {
+  sorted(originalGroups: DatasetVersion[][]) {
     const groups = [...originalGroups]
     const func = this.sortFuncs[this.type]
     groups.sort((a, b) => this.sortFuncs.title(a[0], b[0]))
@@ -75,4 +87,4 @@ class QvainDatasetsV2 {
   }
 }
 
-export default QvainDatasetsV2
+export default Sort

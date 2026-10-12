@@ -24,9 +24,9 @@ const qvainFinnish = {
   edit: 'Päivitä aineisto',
   pasDrafts: {
     approveForPas: 'Valmis PAS-vientiin',
-    draftRequiresSaving: 'Aineisto on tallennettava ensin luonnoksena',
-    alreadyReadyForPas: 'Aineisto on jo merkitty valmiiksi PAS-vientiä varten',
-    validationErrors: 'Aineisto ei ole validi PAS-vientiin',
+    draftRequiresSaving: 'Aineisto on tallennettava ensin luonnoksena.',
+    alreadyReadyForPas: 'Aineisto on jo merkitty valmiiksi PAS-vientiä varten.',
+    validationErrors: 'Aineisto ei ole validi PAS-vientiin.',
   },
   required: 'Pakollinen. ',
   requiredTitleOrDescription: 'Pakollinen vähintään joko suomeksi tai englanniksi.',
