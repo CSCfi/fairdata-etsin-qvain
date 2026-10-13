@@ -64,10 +64,12 @@ export type GeneratePidOnPublish = 'URN' | 'DOI'
 export const originalDatasetSchema = strict.object({
   state: strict.string<State>().oneOf(StateChoices),
   research_dataset: strict.object<Record<string, any>>(),
-  allowed_actions: strict.object({
-    download: strict.boolean().optional(),
-    update: strict.boolean(),
-  }),
+  allowed_actions: strict
+    .object({
+      download: strict.boolean().optional(),
+      update: strict.boolean(),
+    })
+    .optional(),
   generate_pid_on_publish: generatePidOnPublishSchema,
   preservation_pas_process_running: strict.boolean().default(false),
   preservation_pas_package_created: strict.boolean().optional(),

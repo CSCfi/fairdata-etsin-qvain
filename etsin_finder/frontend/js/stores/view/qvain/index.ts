@@ -649,6 +649,7 @@ class Qvain extends Resources {
       this.setIsPasDraft(true)
     }
     this.dataCatalog = v2Dataset.data_catalog?.identifier
+    this.resetGeneratePidOnPublish()
   }
 
   @computed get isReadyForPas(): boolean {
