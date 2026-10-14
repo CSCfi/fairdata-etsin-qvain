@@ -379,7 +379,7 @@ const fetchItems = async ({ Files, dir, offset, limit, type, sort, filter = '' }
     return observable(
       Directory(newDir, {
         parent: dir,
-        existing: type === FetchType.EXISTING,
+        existing: !!existingFileCount,
         existingFileCount,
         existingByteSize,
         ...cache[identifierKey],
