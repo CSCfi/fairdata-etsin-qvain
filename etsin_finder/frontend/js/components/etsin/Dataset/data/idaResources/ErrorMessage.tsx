@@ -34,7 +34,7 @@ const ErrorMessage = () => {
     setShowDetails(false)
   }, [error])
 
-  if (!error && isDownloadAllowed && isDatasetDownloadAvailable) {
+  if (!error && isDownloadAllowed && isDatasetDownloadAvailable !== false) {
     return null
   }
 
