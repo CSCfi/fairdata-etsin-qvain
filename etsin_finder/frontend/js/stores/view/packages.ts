@@ -6,6 +6,35 @@ import Notifications from './packages.notifications'
 import AbortClient from '@/utils/AbortClient'
 import type Env from '../domain/env'
 import type FilesBase from './common.files.base'
+import type { TrackedPromise } from '@/utils/TrackedPromise'
+
+export type DownloadInfo = {
+  changelist_url: string
+  curl: string
+  dataset_id: string
+  download_url: string
+  expires: string
+  linux_mount_en: string
+  linux_mount_fi: string
+  linux_mount_sv: string
+  macos_mount_en: string
+  macos_mount_fi: string
+  macos_mount_sv: string
+  metadata_url: string
+  preview_url: string
+  rclone_copy: string
+  rclone_ls: string
+  rclone_mount: string
+  resourcelist_url: string
+  scope: string
+  access_id: string
+  access_token: string
+  sitemap_url: string
+  wget: string
+  windows_mount_en: string
+  windows_mount_fi: string
+  windows_mount_sv: string
+}
 
 class Packages {
   // Download API package handling
@@ -41,6 +70,27 @@ class Packages {
 
   @observable accessor statusPromise: Promise<any> | null = null
 
+  @observable accessor v3Authorizations: Record<string, TrackedPromise<DownloadInfo>> = {}
+
+  authorizationKey(dataset: string, path?: string) {
+    return `${dataset}:${path || '/'}` // Used as key for v3authorization
+  }
+
+  getV3Authorization(dataset: string, path: string | undefined) {
+    const key = this.authorizationKey(dataset, path)
+    return this.v3Authorizations[key]
+  }
+
+  @actionBound
+  setV3Authorization(
+    dataset: string,
+    path: string | undefined,
+    promise: TrackedPromise<DownloadInfo>
+  ) {
+    const key = this.authorizationKey(dataset, path)
+    this.v3Authorizations[key] = promise
+  }
+
   @computed get sizeLimit() {
     return this.Env.packageSizeLimit
   }
@@ -75,6 +125,7 @@ class Packages {
     this.setPollInterval(1e3, 1.2)
     this.clearPollTimeout()
     this.Notifications.reset()
+    this.v3Authorizations = {}
   }
 
   setPollInterval(interval: number, multiplier: number) {

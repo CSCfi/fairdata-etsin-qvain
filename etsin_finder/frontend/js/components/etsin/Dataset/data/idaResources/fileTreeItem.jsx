@@ -29,6 +29,7 @@ const FileTreeItemBase = ({ treeProps, item, level }) => {
   const {
     Etsin: { isDownloadPossible, downloadV3Enabled },
     Env,
+    Locale: { translate },
   } = useStores()
 
   const { Files, directoryView, extraProps } = treeProps
@@ -103,18 +104,18 @@ const FileTreeItemBase = ({ treeProps, item, level }) => {
   )
 
   const downloadButton = (
-    <Translate
-      component={DownloadButton}
+    <DownloadButton
       fontSize="11pt"
       width="7.5em"
-      content={downloadButtonText}
       color={downloadButtonColor}
       icon={downloadIcon}
       spin={downloadIconSpin}
       disabled={downloadDisabled || !isDownloadPossible}
       onClick={downloadFunc}
-      with={{ name }}
-    />
+      name={translate(name)}
+    >
+      {translate(downloadButtonText)}
+    </DownloadButton>
   )
 
   let downloadButtonParts = (

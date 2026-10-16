@@ -1,6 +1,8 @@
 import axios from 'axios'
 import type Packages from '@/stores/view/packages'
 import type Env from '@/stores/domain/env'
+import { type DownloadInfo } from '@/stores/view/packages'
+import { track } from '@/utils/TrackedPromise'
 
 interface Params {
   dataset_id: string
@@ -8,10 +10,23 @@ interface Params {
 }
 
 const authorize = async (params: Params, Packages: Packages, Env: Env) => {
+  // Use existing authorization if it exists
+  const path = '/' + params.scope
+  let authorization = Packages.getV3Authorization(params.dataset_id, path)
+  if (authorization?.state.status === 'fulfilled' || authorization?.state.status === 'pending') {
+    return authorization.promise
+  }
+
+  // Get new authorization
   Packages.clearError()
   const authUrl = Env.metaxUrls.downloadAuthorize()
-  const resp = await axios.post(authUrl, params, { withCredentials: true })
-  return resp.data
+  const getData = async () => {
+    const resp = await axios.post<DownloadInfo>(authUrl, params, { withCredentials: true })
+    return resp.data
+  }
+  const promiseWithState = track(getData())
+  Packages.setV3Authorization(params.dataset_id, path, promiseWithState)
+  return promiseWithState.promise
 }
 
 const download = async (params: Params, Packages: Packages, Env: Env) => {

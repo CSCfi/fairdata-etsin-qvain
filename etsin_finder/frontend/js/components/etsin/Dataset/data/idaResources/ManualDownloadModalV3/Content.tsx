@@ -13,34 +13,7 @@ import { CopyInput } from './Copy'
 import HtmlEntry from './HtmlEntry'
 import { isCancel } from 'axios'
 import type { StringTranslationKey } from '@/stores/view/locale'
-
-type DownloadInfo = {
-  changelist_url: string
-  curl: string
-  dataset_id: string
-  download_url: string
-  expires: string
-  linux_mount_en: string
-  linux_mount_fi: string
-  linux_mount_sv: string
-  macos_mount_en: string
-  macos_mount_fi: string
-  macos_mount_sv: string
-  metadata_url: string
-  preview_url: string
-  rclone_copy: string
-  rclone_ls: string
-  rclone_mount: string
-  resourcelist_url: string
-  scope: string
-  access_id: string
-  access_token: string
-  sitemap_url: string
-  wget: string
-  windows_mount_en: string
-  windows_mount_fi: string
-  windows_mount_sv: string
-}
+import type { DownloadInfo } from '@/stores/view/packages'
 
 type Language = 'en' | 'fi' | 'sv'
 

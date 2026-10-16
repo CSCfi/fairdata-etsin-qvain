@@ -1,4 +1,4 @@
-import { faDownload, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
+import { faDownload, faSpinner, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
 
 import { downloadPath, authorizePath } from './downloadV3'
 import type Env from '@/stores/domain/env'
@@ -54,6 +54,14 @@ const getDownloadAction = (
     path = Files.getItemPath(item)
   }
 
+  let spin = false
+  let icon = faDownload
+  let authorization = Packages.getV3Authorization(datasetIdentifier, path)
+  if (authorization?.state.status === 'pending') {
+    spin = true
+    icon = faSpinner
+  }
+
   const func = () => downloadPath(datasetIdentifier, path, Packages, Env)
   const authorizeFunc = () => authorizePath(datasetIdentifier, path, Packages, Env)
   return {
@@ -64,6 +72,8 @@ const getDownloadAction = (
     color: 'success',
     type: 'download',
     available: true,
+    spin,
+    icon,
   }
 }
 
