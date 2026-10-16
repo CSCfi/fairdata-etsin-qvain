@@ -34,6 +34,8 @@ if (import.meta.hot && import.meta.env.MODE === 'development') {
   import.meta.hot.data.Env = Env // Persist reference to Env across HMR updates
 }
 
+globalThis.build = { commit: import.meta.env.VITE_BUILD_COMMIT, date: import.meta.env.VITE_BUILD_DATE }
+
 registerLocale('fi', fi)
 registerLocale('en', en)
 

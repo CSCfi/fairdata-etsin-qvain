@@ -2,8 +2,18 @@ import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { execSync } from 'node:child_process'
 
 import { decoratorPreset } from './common.config.js'
+
+const defineBuildVars = () => {
+  try {
+    process.env.VITE_BUILD_COMMIT = execSync('git rev-parse HEAD').toString().trim()
+  } catch {
+    process.env.VITE_BUILD_COMMIT = 'unknown'
+  }
+  process.env.VITE_BUILD_DATE = new Date().toISOString()
+}
 
 // Vite config that builds the JS code but not the index.html page.
 // Build produces ./build/.vite/manifest.json that the backend
@@ -16,6 +26,7 @@ import { decoratorPreset } from './common.config.js'
 export default defineConfig(({ command, mode }) => {
   const isDev = mode == 'development'
   const isServing = command == 'serve'
+  defineBuildVars()
 
   return {
     oxc: {
