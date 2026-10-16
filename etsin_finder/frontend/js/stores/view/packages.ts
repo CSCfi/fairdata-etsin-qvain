@@ -4,11 +4,16 @@ import urls from '../../utils/urls'
 import { DOWNLOAD_API_REQUEST_STATUS } from '../../utils/constants'
 import Notifications from './packages.notifications'
 import AbortClient from '@/utils/AbortClient'
+import type Env from '../domain/env'
+import type FilesBase from './common.files.base'
 
 class Packages {
   // Download API package handling
+  Env: Env
+  Notifications: Notifications
+  client: AbortClient
 
-  constructor(Env) {
+  constructor(Env: Env) {
     this.Env = Env
     this.Notifications = new Notifications(this)
     this.client = new AbortClient()
@@ -20,28 +25,27 @@ class Packages {
 
   pollInterval = this.initialPollInterval
 
-  pollTimeout = null
+  pollTimeout: number | null = null
 
   @observable accessor loadingDataset = false
 
-  @observable accessor error = null
+  @observable accessor error: any = null
 
-  @observable accessor datasetIdentifier = null
+  @observable accessor datasetIdentifier: string | null = null
 
-  @observable accessor packages = {}
+  @observable accessor packages: Record<string, any> = {}
 
-  @observable accessor packageModalPath = null
+  @observable accessor packageModalPath: string | null = null
 
-  /** @type {(() => Promise<any>) | null} */
-  @observable accessor manualDownloadUrlGetter = null
+  @observable accessor manualDownloadUrlGetter: (() => Promise<any>) | null = null
 
-  @observable accessor statusPromise = null
+  @observable accessor statusPromise: Promise<any> | null = null
 
   @computed get sizeLimit() {
     return this.Env.packageSizeLimit
   }
 
-  @actionBound openManualDownloadModal(item) {
+  @actionBound openManualDownloadModal(item: any) {
     this.manualDownloadUrlGetter = item
     this.Notifications.setEmailError(null)
   }
@@ -50,7 +54,7 @@ class Packages {
     this.manualDownloadUrlGetter = null
   }
 
-  @actionBound openPackageModal(path) {
+  @actionBound openPackageModal(path: string) {
     this.packageModalPath = path
     this.Notifications.setEmailError(null)
   }
@@ -73,13 +77,13 @@ class Packages {
     this.Notifications.reset()
   }
 
-  setPollInterval(interval, multiplier) {
+  setPollInterval(interval: number, multiplier: number) {
     this.initialPollInterval = interval
     this.pollInterval = interval
     this.pollMultiplier = multiplier
   }
 
-  get(path) {
+  get(path: string) {
     return this.packages[path]
   }
 
@@ -90,7 +94,7 @@ class Packages {
     }
   }
 
-  @action setPollTimeout(func) {
+  @action setPollTimeout(func: () => void) {
     this.clearPollTimeout()
     this.pollTimeout = window.setTimeout(func, this.pollInterval)
   }
@@ -105,7 +109,7 @@ class Packages {
       )
     ) {
       this.setPollTimeout(async () => {
-        await this.fetch(this.datasetIdentifier)
+        await this.fetch(this.datasetIdentifier!)
       })
       runInAction(() => {
         const maxInterval = 10e3
@@ -117,7 +121,7 @@ class Packages {
     }
   }
 
-  @action updatePackage(path, pack) {
+  @action updatePackage(path: string, pack: any) {
     if (!pack?.status) return
     if (pack.scope && pack.scope.length !== 1) {
       return
@@ -125,28 +129,28 @@ class Packages {
     this.packages[path] = pack
   }
 
-  @action updatePartials(partial) {
+  @action updatePartials(partial: any) {
     if (!partial) {
       return
     }
-    partial.forEach(pack => this.updatePackage(pack.scope[0], pack))
+    partial.forEach((pack: any) => this.updatePackage(pack.scope[0], pack))
   }
 
-  @action setRequestingPackageCreation(path, value) {
+  @action setRequestingPackageCreation(path: string, value: boolean) {
     this.packages[path] = { ...this.packages[path], requestingPackageCreation: value }
   }
 
-  createPackage = async params => {
+  createPackage = async (params: any) => {
     const scope = params.scope || ['/']
     try {
-      scope.forEach(path => {
+      scope.forEach((path: string) => {
         this.setRequestingPackageCreation(path, true)
       })
       const url = urls.download.packages()
       const resp = await this.client.post(url, params)
       const { partial, ...full } = resp.data
 
-      this.Notifications.subscribe(params)
+      void this.Notifications.subscribe(params)
 
       this.updatePartials(partial)
       this.updatePackage('/', full)
@@ -155,7 +159,7 @@ class Packages {
       console.error(err)
       this.setError(err)
     } finally {
-      scope.forEach(path => {
+      scope.forEach((path: string) => {
         this.setRequestingPackageCreation(path, false)
       })
     }
@@ -163,9 +167,9 @@ class Packages {
     this.schedulePoll()
   }
 
-  getParamsForPath(path) {
-    const params = {
-      cr_id: this.datasetIdentifier,
+  getParamsForPath(path: string) {
+    const params: { cr_id: string; scope?: string[] } = {
+      cr_id: this.datasetIdentifier!,
     }
     if (path !== '/') {
       params.scope = [path]
@@ -173,16 +177,16 @@ class Packages {
     return params
   }
 
-  createPackageFromPath = async path => {
+  createPackageFromPath = async (path: string) => {
     const params = this.getParamsForPath(path)
     return this.createPackage(params)
   }
 
-  @action setLoadingDataset(val) {
+  @action setLoadingDataset(val: boolean) {
     this.loadingDataset = val
   }
 
-  @action setError = error => {
+  @action setError = (error: any) => {
     this.error = error
   }
 
@@ -212,7 +216,7 @@ class Packages {
     }
   }
 
-  async fetch(datasetIdentifier) {
+  async fetch(datasetIdentifier: string) {
     try {
       // Fetch list of available downloadable packages
 
@@ -230,7 +234,7 @@ class Packages {
       const packagesPromise = this.client.get(url)
 
       // Resolve promises, prioritize errors from statusPromise
-      const promises = await Promise.allSettled([statusPromise, packagesPromise])
+      const promises: any[] = await Promise.allSettled([statusPromise, packagesPromise])
       for (const promise of promises) {
         if (promise.status !== 'fulfilled') {
           const err = promise.reason
@@ -255,11 +259,11 @@ class Packages {
     }
   }
 
-  packageIsTooLarge(Files, item) {
+  packageIsTooLarge(Files: FilesBase, item: any) {
     if (!item) {
       // check size of full download
       if (Files.root) {
-        return Files.root.existingByteSize > this.sizeLimit
+        return (Files.root as any).existingByteSize > this.sizeLimit
       }
     } else if (item.type === 'directory') {
       return item.existingByteSize > this.sizeLimit
