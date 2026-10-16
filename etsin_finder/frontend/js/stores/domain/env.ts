@@ -65,6 +65,15 @@ export class Env {
     // Enable new download service with ?use_download_service_v3=true,
     // revert to default with ?use_download_service_v3=false
     const useNewDL = queryParam(this.history.location, 'use_download_service_v3')?.toLowerCase()
+    if (useNewDL === 'true' || useNewDL === 'false') {
+      // Remove the flag from URL so it does not inferfere with search
+      const params = new URLSearchParams(this.history.location.search)
+      params.delete('use_download_service_v3')
+      this.history.replace({
+        pathname: this.history.location.pathname,
+        search: params.toString(),
+      })
+    }
     if (useNewDL === 'true') {
       globalThis.setFlag('DOWNLOAD_SERVICE_V3', true)
     } else if (useNewDL === 'false') {
