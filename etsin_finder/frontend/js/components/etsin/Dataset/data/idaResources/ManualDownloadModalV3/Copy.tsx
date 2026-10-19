@@ -18,13 +18,15 @@ const Input = styled.input.attrs({
 const CopyBlock = styled.span`
   display: inline-flex;
   background: ${p => p.theme.color.lightgray};
-  margin: 0.125rem;
+  margin: 0.125rem 0;
   border-radius: 4px;
-  padding: 0.125rem;
+  padding: 0.125rem 0.25rem;
   gap: 0.5rem;
   align-items: stretch;
   vertical-align: middle;
   word-break: break-all;
+  font-size: 95%;
+  color: ${p => p.theme.color.darker};
 
   // leave space for . after block
   max-width: calc(100% - 0.5em);

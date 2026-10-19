@@ -28,6 +28,11 @@ const Display = styled.span`
   b {
     font-weight: bold;
   }
+
+  li {
+    margin-left: 1.5rem;
+    list-style-position: outside;
+  }
 `
 
 const Row = styled.div`

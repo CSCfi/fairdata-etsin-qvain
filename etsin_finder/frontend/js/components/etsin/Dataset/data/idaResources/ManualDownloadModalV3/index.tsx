@@ -40,7 +40,7 @@ const Scroll = styled.div`
 
 const modalStyle = {
   content: {
-    width: '700px',
+    width: '900px',
     maxWidth: '90vw',
     display: 'flex',
     flexDirection: 'column',
