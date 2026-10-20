@@ -40,18 +40,21 @@ const CopyBlockWide = styled(CopyBlock)`
 interface CopyFieldProps {
   children: React.ReactNode
   text: string
+  showCopy?: boolean
 }
 
-export const CopySpan = ({ children, text }: CopyFieldProps) => {
+export const CopySpan = ({ children, text, showCopy = true }: CopyFieldProps) => {
   return (
     <CopyBlock>
       <code title={text}>{children}</code>
-      <CopyToClipboard
-        content={text}
-        tooltip="dataset.dl.manualDownload.copyButtonTooltip"
-        tooltipSuccess="dataset.dl.manualDownload.copyButtonTooltipSuccess"
-        tooltipPosition="left"
-      />
+      {showCopy && (
+        <CopyToClipboard
+          content={text}
+          tooltip="dataset.dl.manualDownload.copyButtonTooltip"
+          tooltipSuccess="dataset.dl.manualDownload.copyButtonTooltipSuccess"
+          tooltipPosition="left"
+        />
+      )}
     </CopyBlock>
   )
 }

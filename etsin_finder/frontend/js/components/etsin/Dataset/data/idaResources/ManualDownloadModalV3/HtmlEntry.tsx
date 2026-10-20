@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import { observer } from 'mobx-react'
 import styled from 'styled-components'
-import parse, { domToReact } from 'html-react-parser'
+import parse, { domToReact, Element, type DOMNode } from 'html-react-parser'
 import { CopySpan } from './Copy'
 import { useStores } from '@/stores/stores'
 import type { TranslationKey } from '@/stores/view/locale'
@@ -50,14 +50,35 @@ const getNodeText = (node: any) => {
   return text
 }
 
-const replace = (node: any) => {
-  if (node.attribs) {
-    delete node.attribs.style
+// Whitelist for tags
+const allowedTags = new Set(['div', 'span', 'p', 'pre', 'code', 'br', 'b', 'em', 'ul', 'ol', 'li'])
+
+const replace = (node: DOMNode) => {
+  if (!(node instanceof Element)) {
+    return
   }
-  if (node.name === 'tt' || node.name == 'code') {
+
+  let showCopy = true
+  if (node.attribs) {
+    const classes = (node.attribs.class || '').split(' ')
+    if (classes.includes('nocopy')) {
+      showCopy = false
+    }
+    node.attribs = {}
+  }
+
+  if (!allowedTags.has(node.name)) {
+    node.name = 'div'
+  }
+
+  if (node.name == 'code') {
     const text = getNodeText(node)
-    const children = domToReact(node.children)
-    return <CopySpan text={text}>{children}</CopySpan>
+    const children = domToReact(node.children as DOMNode[])
+    return (
+      <CopySpan text={text} showCopy={showCopy}>
+        {children}
+      </CopySpan>
+    )
   }
 }
 
