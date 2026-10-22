@@ -96,7 +96,6 @@ const finnish = {
     },
     citationNoDateIssued: 'Julkaisupäivämäärää ei määritelty',
     contact: {
-      access: 'Aineiston käyttöoikeuteen liittyvissä kyselyissä ota yhteyttä kuraattoriin.',
       contact: 'Ota yhteyttä',
       email: {
         error: { required: 'Sähköposti vaaditaan!', invalid: 'Virhe sähköpostissa' },

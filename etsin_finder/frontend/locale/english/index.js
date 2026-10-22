@@ -96,7 +96,6 @@ const english = {
     },
     citationNoDateIssued: 'Issued date not defined',
     contact: {
-      access: 'Contact the curator on issues related to dataset access',
       contact: 'Contact',
       email: {
         error: { required: 'Email is required!', invalid: 'Invalid email address' },

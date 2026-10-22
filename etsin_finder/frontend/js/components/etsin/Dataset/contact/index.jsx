@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { observer } from 'mobx-react'
-import styled from 'styled-components'
 import Translate from '@/utils/Translate'
 
 import { InvertedButton } from '@/components/etsin/general/button'
@@ -13,7 +12,7 @@ const Contact = () => {
   const {
     Env: { metaxUrls },
     Etsin: {
-      EtsinDataset: { identifier, emailInfo, isRems },
+      EtsinDataset: { identifier, emailInfo },
     },
     Locale: { translate },
   } = useStores()
@@ -67,12 +66,6 @@ const Contact = () => {
         <h2>
           <Translate content="dataset.contact.contact" />
         </h2>
-        {/* TEMPORARY: rems won't be needed in contact later. */}
-        {isRems && (
-          <Notice>
-            <Translate content="dataset.contact.access" />
-          </Notice>
-        )}
         <ContactForm
           close={closeModal}
           datasetID={identifier}
@@ -87,12 +80,6 @@ const Contact = () => {
     </>
   )
 }
-
-const Notice = styled.p`
-  margin-bottom: 0;
-  color: ${p => p.theme.color.error};
-  font-style: italic;
-`
 
 const customStyles = {
   content: {
