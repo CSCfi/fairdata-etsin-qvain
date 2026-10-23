@@ -120,7 +120,7 @@ describe('Etsin manual download options modal', () => {
 
   it('should list fields', async () => {
     await renderModal()
-    const section = nextSibling(screen.getByRole('heading', { name: 'Other download options' }))
+    const section = nextSibling(screen.getByRole('heading', { name: 'Download options' }))
     const titles = within(section)
       .getAllByRole('term') // dt
       .map(e => e.textContent)

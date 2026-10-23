@@ -181,16 +181,16 @@ const finnish = {
         datasetDownloadNotAvailable: 'Tämän aineiston lataaminen ei ole saatavilla.',
       },
       manualDownload: {
-        title: 'Muut latausvaihtoehdot',
-        ariaLabel: 'Näytä muut latausvaihtoehdot',
+        title: 'Latausvaihtoehdot',
+        ariaLabel: 'Näytä latausvaihtoehdot',
         description: `Etsimen lataukset voi käynnistää myös seuraavin komennoin.
         Huomioi että komennot ovat <em>kertakäyttöisiä</em> koska jokainen lataus tulee todentaa erikseen.
         Komennot ovat voimassa 72 tuntia.`,
-        shareV2: `Aineistolle on luotu latausjako seuraavilla tiedoilla:`,
-        descriptionV2: `Etsimen lataukset voi käynnistää seuraavin komennoin.
+        shareV3: `Aineistoon on myönnetty pääsy seuraavilla tunnuksilla:`,
+        descriptionV3: `Lataukset voi käynnistää seuraavin komennoin.
         Lisätietoja löytyy
         `,
-        guideLinkV2: `Aineiston latausoppaasta`,
+        guideLinkV3: `Aineiston latausoppaasta`,
         error: 'Latauksen valtuuttamisessa tapahtui virhe.',
         copyButton: 'Kopioi',
         copyButtonTooltip: 'Kopioi leikepöydälle',

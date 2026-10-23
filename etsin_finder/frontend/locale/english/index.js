@@ -181,16 +181,16 @@ const english = {
         datasetDownloadNotAvailable: 'The download of this dataset is not available.',
       },
       manualDownload: {
-        title: 'Other download options',
-        ariaLabel: 'Show other download options',
+        title: 'Download options',
+        ariaLabel: 'Show download options',
         description: `Etsin download can be initiated via the following commands.
         Please note that these are <em>only single use</em>, as every download needs to be authorized separately.
         Commands are valid for 72 hours.`,
-        shareV2: `A download share has been generated with the following details:`,
-        descriptionV2: `Etsin download can be initiated via the following commands.
+        shareV3: `Dataset access has been granted with the following credentials:`,
+        descriptionV3: `Download can be initiated via the following commands.
         For further information, see
         `,
-        guideLinkV2: `Dataset Download Guide`,
+        guideLinkV3: `Dataset Download Guide`,
         error: 'There was an error authorizing download.',
         copyButton: 'Copy',
         copyButtonTooltip: 'Copy to clipboard',

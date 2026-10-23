@@ -92,7 +92,7 @@ describe('Etsin manual download options modal', () => {
   it('should have wget, cURL and URL fields', async () => {
     await renderModal()
     const section = screen.getByRole('heading', {
-      name: 'Other download options',
+      name: 'Download options',
     }).nextElementSibling
     const titles = within(section)
       .getAllByRole('heading')

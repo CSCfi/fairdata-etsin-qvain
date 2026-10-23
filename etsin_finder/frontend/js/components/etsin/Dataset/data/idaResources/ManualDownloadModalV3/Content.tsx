@@ -154,7 +154,7 @@ const Content = ({ Packages }: { Packages: Packages }) => {
   return (
     <Wrapper>
       <ErrorBoundary>
-        {translate('dataset.dl.manualDownload.shareV2')}
+        {translate('dataset.dl.manualDownload.shareV3')}
         <dl>
           <dt>{translate('dataset.dl.manualDownload.fields.access_id')}</dt>
           <dd>
@@ -169,9 +169,9 @@ const Content = ({ Packages }: { Packages: Packages }) => {
             <CopyInput text={expires} />
           </dd>
         </dl>
-        {translate('dataset.dl.manualDownload.descriptionV2')}
+        {translate('dataset.dl.manualDownload.descriptionV3')}
         <a href="https://download.fairdata.fi/guide" target="_blank">
-          {translate('dataset.dl.manualDownload.guideLinkV2')}
+          {translate('dataset.dl.manualDownload.guideLinkV3')}
         </a>
         .<dl>{getEntries(downloadInfo)}</dl>
         {getMountInfo(downloadInfo)}
