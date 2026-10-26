@@ -118,6 +118,12 @@ describe('Etsin manual download options modal', () => {
     expect(screen.getByTestId('manual-download-error')).toBeInTheDocument()
   })
 
+  it('should have link to guide', async () => {
+    await renderModal()
+    const guideLink: HTMLAnchorElement = screen.getByText('Dataset Download Guide')
+    expect(guideLink.getAttribute('href')).toBe('https://download-test/guide')
+  })
+
   it('should list fields', async () => {
     await renderModal()
     const section = nextSibling(screen.getByRole('heading', { name: 'Download options' }))

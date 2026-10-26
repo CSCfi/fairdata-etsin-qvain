@@ -29,6 +29,15 @@ const getMountInfoKey = (os: OSOption, lang: string): [MountInfoKey, MountInfoKe
   return [`${os}_mount`, `${os}_mount_${language}`]
 }
 
+const getGuideUrl = (downloadInfo: DownloadInfo): string => {
+  try {
+    const url = new URL(downloadInfo.download_url)
+    return `${url.origin}/guide`
+  } catch {
+    return 'https://download-v3.fairdata.fi/guide'
+  }
+}
+
 const Content = ({ Packages }: { Packages: Packages }) => {
   const {
     Env: { osChoice },
@@ -124,6 +133,8 @@ const Content = ({ Packages }: { Packages: Packages }) => {
 
   const expires = dateFormat(downloadInfo.expires)
 
+  const guideUrl = getGuideUrl(downloadInfo)
+
   return (
     <Wrapper>
       <ErrorBoundary>
@@ -142,8 +153,7 @@ const Content = ({ Packages }: { Packages: Packages }) => {
             <CopyInput text={expires} />
           </dd>
         </dl>
-        {translate('dataset.dl.manualDownload.descriptionV3')}
-        <a href="https://download.fairdata.fi/guide" target="_blank">
+        <a href={guideUrl} target="_blank">
           {translate('dataset.dl.manualDownload.guideLinkV3')}
         </a>
         .<dl>{getEntries(downloadInfo)}</dl>
