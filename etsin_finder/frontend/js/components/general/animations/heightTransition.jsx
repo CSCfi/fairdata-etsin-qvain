@@ -68,7 +68,11 @@ const TransitionDiv = withCustomProps(styled.div).attrs(props => ({
   overflow: hidden;
   transition: max-height ${props => props.duration}ms ease-in-out;
   @media (min-width: ${props => props.theme.breakpoints.lg}) {
-    visibility: ${props => (props.onlyMobile ? 'inherit' : props.visibility)};
+    /* 'visible' instead of 'inherit' as a workaround for a happy-dom v21 
+    bug: happy-dom skips 'inherit' values in CSSComputedStyle.js, so 
+    'visibility: inherit' never overrides the base 'visibility: hidden' rule 
+    in tests. Revert to 'inherit' when happy-dom fixes the bug: */
+    visibility: ${props => (props.onlyMobile ? 'visible' : props.visibility)};
     max-height: ${props => (props.onlyMobile ? 'inherit' : props.height)};
   }
 `
