@@ -153,6 +153,7 @@ const Content = ({ Packages }: { Packages: Packages }) => {
             <CopyInput text={expires} />
           </dd>
         </dl>
+        {translate('dataset.dl.manualDownload.descriptionV3')}
         <a href={guideUrl} target="_blank">
           {translate('dataset.dl.manualDownload.guideLinkV3')}
         </a>
