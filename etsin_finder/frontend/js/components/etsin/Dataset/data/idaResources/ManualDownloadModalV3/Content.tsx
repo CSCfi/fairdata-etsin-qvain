@@ -84,9 +84,6 @@ const Content = ({ Packages }: { Packages: Packages }) => {
   const getEntries = (downloadInfo: DownloadInfo) => {
     const prefix = 'dataset.dl.manualDownload.fields'
     const entries: { key: StringTranslationKey; text: string }[] = [
-      { key: `${prefix}.download_url`, text: downloadInfo.download_url },
-      { key: `${prefix}.curl`, text: downloadInfo.curl },
-      { key: `${prefix}.wget`, text: downloadInfo.wget },
       { key: `${prefix}.rclone_copy`, text: downloadInfo.rclone_copy },
       { key: `${prefix}.rclone_ls`, text: downloadInfo.rclone_ls },
       { key: `${prefix}.rclone_mount`, text: downloadInfo.rclone_mount },

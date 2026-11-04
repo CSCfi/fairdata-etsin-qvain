@@ -134,33 +134,16 @@ describe('Etsin manual download options modal', () => {
       'Access ID',
       'Access token',
       'Expires',
-      'Download URL',
-      'cURL',
-      'Wget',
       'Rclone copy',
       'Rclone ls',
       'Rclone mount',
     ])
   })
 
-  it('should copy url to clipboard', async () => {
+  it('should copy Rclone command to clipboard', async () => {
     await renderModal()
-    await userEvent.click(
-      nextSibling(screen.getByText('Download URL')).querySelector('button') as HTMLElement
-    )
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(authorization.download_url)
-  })
-
-  it('should copy wget to clipboard', async () => {
-    await renderModal()
-    await userEvent.click(nextSibling(screen.getByText('Wget')).querySelector('button')!)
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('wget info')
-  })
-
-  it('should copy curl to clipboard', async () => {
-    await renderModal()
-    await userEvent.click(nextSibling(screen.getByText('cURL')).querySelector('button')!)
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('curl info')
+    await userEvent.click(nextSibling(screen.getByText('Rclone copy')).querySelector('button')!)
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('rclone_copy info')
   })
 
   it('should render windows mount instructions', async () => {
