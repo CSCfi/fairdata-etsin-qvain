@@ -40,3 +40,5 @@ AGENT_TYPE = {
 }
 
 PACKAGE_SIZE_LIMIT = 2.6 * 1024**4  # download package generation size limit
+
+PACKAGE_SIZE_LIMIT_V3 = 10.0 * 1024**3  # download v3 zip generation limit, 10 GiB

@@ -3,9 +3,10 @@ import { faDownload, faSpinner, type IconDefinition } from '@fortawesome/free-so
 import { downloadPath, authorizePath } from './downloadV3'
 import type Env from '@/stores/domain/env'
 import type Packages from '@/stores/view/packages'
-import type FilesBaseV3 from '@/stores/view/common.files.v3'
 import type DatasetQuery from '@/stores/view/datasetquery'
 import type { Restrictions } from '@/stores/view/access'
+import type { DownloadInfo } from '@/stores/view/packages'
+import type EtsinDataset from '@/stores/view/etsin/etsin.dataset'
 
 export interface DownloadAction {
   buttonLabel: string
@@ -38,20 +39,29 @@ const actionDefaults: DownloadAction = {
   tooltip: null,
 }
 
-interface Item {
-  type: 'file' | 'directory' | 'project'
-}
+type Item =
+  | {
+      type: 'file'
+    }
+  | {
+      type: 'directory' | 'project'
+      existingByteSize: number
+    }
 
 const getDownloadAction = (
   datasetIdentifier: string,
   item: Item | null,
   Packages: Packages,
-  Files: FilesBaseV3,
+  EtsinDataset: EtsinDataset,
   Env: Env
 ): DownloadAction => {
+  if (!EtsinDataset.files) {
+    throw Error('Missing EtsinDataset.files')
+  }
+
   let path = '/'
-  if (item) {
-    path = Files.getItemPath(item)
+  if (item?.type === 'file' || item?.type === 'directory') {
+    path = EtsinDataset.files.getItemPath(item)
   }
 
   let spin = false
@@ -62,27 +72,44 @@ const getDownloadAction = (
     icon = faSpinner
   }
 
-  const func = () => downloadPath(datasetIdentifier, path, Packages, Env)
-  const authorizeFunc = () => authorizePath(datasetIdentifier, path, Packages, Env)
+  // Always show download modal for large packages
+  let packageSize = 0
+  const isPackage = item?.type === 'directory' || item?.type === 'project' || !item
+  if (item && isPackage) {
+    packageSize = item.existingByteSize
+  } else if (!item) {
+    // Read size from fileset when the project root is not available, e.g. for restricted dataset
+    packageSize = EtsinDataset.dataset?.fileset?.total_files_size || 0
+  }
+  const showDirectDownload: boolean = !isPackage || packageSize <= Env.packageSizeLimitV3
 
-  // Always show download modal for directories and "Download all"
-  if (item?.type === 'directory' || !item) {
-    return {
-      ...actionDefaults,
-      func: () => Packages.openManualDownloadModal(authorizeFunc),
-      color: 'success',
-      type: 'download',
-      available: true,
-      spin,
-      icon,
-    }
+  const downloadFunc = () => downloadPath(datasetIdentifier, path, Packages, Env)
+  const authorizeFunc = () => authorizePath(datasetIdentifier, path, Packages, Env)
+  const modalFunc = () =>
+    Packages.openManualDownloadModal(async (): Promise<DownloadInfo> => {
+      const authorization = await authorizeFunc()
+      return {
+        ...authorization,
+        show_direct_download: showDirectDownload,
+      }
+    })
+
+  let func
+  let moreFunc = null
+  let moreAriaLabel = null
+  if (showDirectDownload) {
+    func = downloadFunc
+    moreFunc = modalFunc
+    moreAriaLabel = 'dataset.dl.manualDownload.ariaLabel'
+  } else {
+    func = modalFunc
   }
 
   return {
     ...actionDefaults,
     func,
-    moreAriaLabel: 'dataset.dl.manualDownload.ariaLabel',
-    moreFunc: () => Packages.openManualDownloadModal(authorizeFunc),
+    moreFunc,
+    moreAriaLabel,
     color: 'success',
     type: 'download',
     available: true,

@@ -33,6 +33,8 @@ const FileTreeItemBase = ({ treeProps, item, level }) => {
   } = useStores()
 
   const { Files, directoryView, extraProps } = treeProps
+  const { EtsinDataset } = extraProps
+
   const { Packages } = extraProps
   const { setInInfo, datasetIdentifier } = Files
   let content = null
@@ -72,7 +74,7 @@ const FileTreeItemBase = ({ treeProps, item, level }) => {
 
   let action
   if (downloadV3Enabled) {
-    action = getDownloadActionV3(datasetIdentifier, item, Packages, Files, Env)
+    action = getDownloadActionV3(datasetIdentifier, item, Packages, EtsinDataset, Env)
   } else {
     action = getDownloadAction(datasetIdentifier, item, Packages, Files)
   }

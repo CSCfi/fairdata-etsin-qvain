@@ -1,7 +1,7 @@
 import axios from 'axios'
 import type Packages from '@/stores/view/packages'
 import type Env from '@/stores/domain/env'
-import { type DownloadInfo } from '@/stores/view/packages'
+import { type DownloadAuthorization } from '@/stores/view/packages'
 import { track } from '@/utils/TrackedPromise'
 
 interface Params {
@@ -21,7 +21,7 @@ const authorize = async (params: Params, Packages: Packages, Env: Env) => {
   Packages.clearError()
   const authUrl = Env.metaxUrls.downloadAuthorize()
   const getData = async () => {
-    const resp = await axios.post<DownloadInfo>(authUrl, params, { withCredentials: true })
+    const resp = await axios.post<DownloadAuthorization>(authUrl, params, { withCredentials: true })
     return resp.data
   }
   const promiseWithState = track(getData())

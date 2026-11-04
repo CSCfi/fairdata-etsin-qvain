@@ -47,6 +47,8 @@ export class Env {
 
   @observable accessor packageSizeLimit = 0 // max downloadable package size in bytes
 
+  @observable accessor packageSizeLimitV3 = 0 // download v3 zip generation size limit in bytes
+
   @observable accessor app = getCookieValue('etsin_app')
 
   @observable accessor etsinCsrfToken = ''
@@ -64,6 +66,7 @@ export class Env {
     this.setSSOPrefix(values.SSO_PREFIX)
     this.setPackageSizeLimit(values.PACKAGE_SIZE_LIMIT)
     this.setEtsinCsrfToken(values.ETSIN_CSRF_TOKEN)
+    this.setPackageSizeLimitV3(values.PACKAGE_SIZE_LIMIT_V3)
 
     // Enable new download service with ?use_download_service_v3=true,
     // revert to default with ?use_download_service_v3=false
@@ -87,6 +90,10 @@ export class Env {
 
   @action setPackageSizeLimit(limit: number) {
     this.packageSizeLimit = limit
+  }
+
+  @action setPackageSizeLimitV3(limit: number) {
+    this.packageSizeLimitV3 = limit
   }
 
   @action setSSOPrefix(prefix: string) {

@@ -9,11 +9,12 @@ import { useStores } from '@/stores/stores'
 export const FileTree = () => {
   const {
     Etsin: {
-      EtsinDataset: { files: Files, isDownloadPossible },
+      EtsinDataset,
       filesProcessor: { Packages },
     },
   } = useStores()
 
+  const { files: Files, isDownloadPossible } = EtsinDataset
   const { View } = Files
 
   const location = useLocation()
@@ -37,6 +38,7 @@ export const FileTree = () => {
     {
       isDownloadPossible,
       Packages,
+      EtsinDataset,
     }
   )
 

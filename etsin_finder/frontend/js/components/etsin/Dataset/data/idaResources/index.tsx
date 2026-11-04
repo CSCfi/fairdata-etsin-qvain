@@ -12,7 +12,7 @@ import sizeParse from '@/utils/sizeParse'
 import { Header, HeaderButton, HeaderStats, HeaderTitle } from '../common/dataHeader'
 import Info from '../info'
 import getDownloadAction from './downloadActions'
-import getDownloadActionV2, { type DownloadAction } from './downloadActionsV3'
+import getDownloadActionV3, { type DownloadAction } from './downloadActionsV3'
 import ErrorMessage from './ErrorMessage'
 import Tree from './fileTree'
 import ManualDownloadModal from './manualDownloadModal'
@@ -24,15 +24,7 @@ function IdaResources() {
   const {
     Locale: { lang, dateFormat },
     Etsin: {
-      EtsinDataset: {
-        identifier,
-        files,
-        downloadAllInfotext,
-        isFileMetadataAllowed,
-        dataset,
-        embargoDate,
-        isEmbargoExpired,
-      },
+      EtsinDataset,
       filesProcessor: { Packages },
       fetchPackages,
       isDownloadPossible,
@@ -40,6 +32,16 @@ function IdaResources() {
     },
     Env,
   } = useStores()
+
+  const {
+    identifier,
+    files,
+    downloadAllInfotext,
+    isFileMetadataAllowed,
+    dataset,
+    embargoDate,
+    isEmbargoExpired,
+  } = EtsinDataset
 
   if (!dataset || !identifier || !files) {
     return null
@@ -49,7 +51,7 @@ function IdaResources() {
 
   let action: DownloadAction
   if (downloadV3Enabled) {
-    action = getDownloadActionV2(identifier, null, Packages, files, Env)
+    action = getDownloadActionV3(identifier, files.root, Packages, EtsinDataset, Env)
   } else {
     action = getDownloadAction(identifier, null, Packages, files)
   }

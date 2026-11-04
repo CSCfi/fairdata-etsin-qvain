@@ -12,6 +12,7 @@ import { useStores } from '@/stores/stores'
 import MockAdapter from 'axios-mock-adapter'
 import type { OSOption } from '@/utils/getOS'
 import type { UILanguage } from '@/stores/view/locale'
+import type { DownloadInfo } from '@/stores/view/packages'
 
 const stores = buildStores()
 
@@ -74,7 +75,15 @@ document.body.appendChild(helper)
 ReactModal.setAppElement(helper)
 
 describe('Etsin manual download options modal', () => {
-  const successUrlGetter = async () => authorization
+  let showDirectDownload: boolean = true
+  const successUrlGetter = async (): Promise<DownloadInfo> => ({
+    ...authorization,
+    show_direct_download: showDirectDownload,
+  })
+
+  beforeEach(() => {
+    showDirectDownload = true
+  })
 
   const failUrlGetter = async () => {
     throw new Error('oops')
@@ -125,6 +134,26 @@ describe('Etsin manual download options modal', () => {
   })
 
   it('should list fields', async () => {
+    await renderModal()
+    const section = nextSibling(screen.getByRole('heading', { name: 'Download options' }))
+    const titles = within(section)
+      .getAllByRole('term') // dt
+      .map(e => e.textContent)
+    expect(titles).toEqual([
+      'Access ID',
+      'Access token',
+      'Expires',
+      'Download URL',
+      'cURL',
+      'Wget',
+      'Rclone copy',
+      'Rclone ls',
+      'Rclone mount',
+    ])
+  })
+
+  it('should list fields without direct download options', async () => {
+    showDirectDownload = false
     await renderModal()
     const section = nextSibling(screen.getByRole('heading', { name: 'Download options' }))
     const titles = within(section)
