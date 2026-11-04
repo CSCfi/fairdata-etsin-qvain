@@ -64,6 +64,20 @@ const getDownloadAction = (
 
   const func = () => downloadPath(datasetIdentifier, path, Packages, Env)
   const authorizeFunc = () => authorizePath(datasetIdentifier, path, Packages, Env)
+
+  // Always show download modal for directories and "Download all"
+  if (item?.type === 'directory' || !item) {
+    return {
+      ...actionDefaults,
+      func: () => Packages.openManualDownloadModal(authorizeFunc),
+      color: 'success',
+      type: 'download',
+      available: true,
+      spin,
+      icon,
+    }
+  }
+
   return {
     ...actionDefaults,
     func,
