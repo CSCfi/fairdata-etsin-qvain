@@ -289,6 +289,50 @@ class TestDownloadResourcesAuthorize(RequestMocks):
         assert r.status_code == 200
         assert r.json == fakePackageDownloadUrl
 
+    def test_authorize_with_csrf(
+        self, app, unauthd_client, open_catalog_record, authorize_mock
+    ):
+        """Authorize package"""
+        app.config["WTF_CSRF_ENABLED"] = True
+        with app.test_request_context():
+            # No token in request
+            r = unauthd_client.post(
+                "/api/download/authorize", json={"cr_id": "1", "package": "x.zip"}
+            )
+            assert r.status_code == 400
+            assert "CSRF token is missing" in str(r.data)
+
+            # No token exists in session
+            r = unauthd_client.post(
+                "/api/download/authorize",
+                json={"cr_id": "1", "package": "x.zip"},
+                headers={"X-CSRFToken": "---wrongtoken---"},
+            )
+            assert r.status_code == 400
+            assert "CSRF session token is missing" in str(r.data)
+
+            # Get token from app_config,
+            # which also generates the token since it does not yet exist
+            r = unauthd_client.get("/api/app_config")
+            token = r.json["ETSIN_CSRF_TOKEN"]
+
+            # Wrong token
+            r = unauthd_client.post(
+                "/api/download/authorize",
+                json={"cr_id": "1", "package": "x.zip"},
+                headers={"X-CSRFToken": "---wrongtoken---"},
+            )
+            assert r.status_code == 400
+            assert "CSRF token is invalid" in str(r.data)
+
+            # Correct token
+            r = unauthd_client.post(
+                "/api/download/authorize",
+                json={"cr_id": "1", "package": "x.zip"},
+                headers={"X-CSRFToken": token},
+            )
+            assert r.status_code == 200, r.data
+
     def test_authorize_package_invalid_param(self, unauthd_client, open_catalog_record):
         """Fail due to unknown parameter"""
         r = unauthd_client.post(

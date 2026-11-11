@@ -29,6 +29,7 @@ dependencies = [
     "pytz>=2024.2,<2025",
     "pytest-cov",
     "werkzeug (>=3.1.8,<4.0.0)",
+    "flask-wtf (>=1.3.0,<2.0.0)",
 ]
 
 [dependency-groups]

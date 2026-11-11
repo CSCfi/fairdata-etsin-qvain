@@ -39,6 +39,7 @@ class BaseTest:
         :return:
         """
         test_app = create_app(True)
+        test_app.config["WTF_CSRF_ENABLED"] = False
         return test_app
 
     @pytest.fixture

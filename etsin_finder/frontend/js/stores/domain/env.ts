@@ -49,6 +49,8 @@ export class Env {
 
   @observable accessor app = getCookieValue('etsin_app')
 
+  @observable accessor etsinCsrfToken = ''
+
   async fetchAppConfig() {
     const values = await importValuesAsync()
     this.setMetaxV3Host(values.METAX_V3_DOMAIN_NAME, values.METAX_V3_PORT)
@@ -61,6 +63,7 @@ export class Env {
     this.setSSOCookieDomain(values.SSO_COOKIE_DOMAIN)
     this.setSSOPrefix(values.SSO_PREFIX)
     this.setPackageSizeLimit(values.PACKAGE_SIZE_LIMIT)
+    this.setEtsinCsrfToken(values.ETSIN_CSRF_TOKEN)
 
     // Enable new download service with ?use_download_service_v3=true,
     // revert to default with ?use_download_service_v3=false
@@ -109,6 +112,23 @@ export class Env {
 
   @action setQvainHost(host: string) {
     this.qvainHost = host
+  }
+
+  @actionBound setEtsinCsrfToken(token: string) {
+    this.etsinCsrfToken = token
+  }
+
+  @actionBound async refreshEtsinCsrfToken(): Promise<boolean> {
+    try {
+      const values = await importValuesAsync()
+      if (values?.ETSIN_CSRF_TOKEN) {
+        this.setEtsinCsrfToken(values.ETSIN_CSRF_TOKEN)
+        return true
+      }
+    } catch (err) {
+      console.warn('Fetching Etsin CSRFToken failed', err)
+    }
+    return false
   }
 
   @computed

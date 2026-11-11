@@ -100,6 +100,11 @@ class Auth {
     return requestUrl.origin === metaxUrl.origin
   }
 
+  isEtsinRequest(requestConfig: any) {
+    // Return true if Axios request config object is an Etsin request
+    return requestConfig.url.startsWith('/api/')
+  }
+
   @actionBound
   enableRequestInterceptors() {
     // Enable interceptors for handling Metax V3 authentication
@@ -109,10 +114,16 @@ class Auth {
     }
     this.interceptors = {}
 
-    // Axios request interceptor that enables SSO cookies and
-    // CSRF token for requests to Metax V3
+    // Axios request interceptor that enables SSO cookies and CSRF token for requests
     this.interceptors.request = axios.interceptors.request.use(config => {
-      // Use location.href as base to avoid errors for relative URLs here
+      // Etsin API requests
+      if (this.isEtsinRequest(config) && this.Env.etsinCsrfToken) {
+        if (config.method && ['post', 'patch', 'put', 'delete'].includes(config.method)) {
+          config.headers['X-CSRFToken'] = this.Env.etsinCsrfToken
+        }
+      }
+
+      // Metax requests. Use location.href as base to avoid errors for relative URLs here.
       if (this.isAuthenticated && this.isMetaxV3Request(config)) {
         config.withCredentials = true // enables sending SSO cookies to Metax v3
         // Only write methods need a CSRF token
@@ -129,11 +140,32 @@ class Auth {
       response => response,
       async (error: any) => {
         const requestConfig = error.config
+
+        // Ensure there is no infinite loop if refreshing
+        // the token reports success but the token still doesn't work.
+        if (requestConfig._csrfRetry) {
+          throw error
+        }
+
+        // Etsin requests
+        if (this.isEtsinRequest(requestConfig)) {
+          const response = error.response
+          if (response?.status === 400 && response.data?.includes('CSRF token')) {
+            // CSRF error, try updating the token and retry the original request.
+            if (await this.Env.refreshEtsinCsrfToken()) {
+              requestConfig._csrfRetry = true
+              return axios.request(requestConfig)
+            }
+          }
+        }
+
+        // Metax requests
         if (this.user.isAuthenticated && this.isMetaxV3Request(requestConfig)) {
           const response = error.response
           if (response?.status === 403 && response.data?.detail?.startsWith?.('CSRF Failed')) {
             // CSRF error, try updating the token and retry the original request.
             if (await this.updateCsrf()) {
+              requestConfig._csrfRetry = true
               return axios.request(requestConfig)
             }
           }

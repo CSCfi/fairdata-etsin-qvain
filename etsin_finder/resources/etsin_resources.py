@@ -11,7 +11,9 @@ import re
 from flask import session, current_app, request
 from flask.views import MethodView
 from flask_mail import Message
+from flask_wtf.csrf import generate_csrf
 from webargs import fields, validate
+
 
 from etsin_finder.utils.abort import abort
 from etsin_finder.utils.parser import parser
@@ -514,6 +516,7 @@ class AppConfig(MethodView):
             "PACKAGE_SIZE_LIMIT": PACKAGE_SIZE_LIMIT,
             "METAX_V3_DOMAIN_NAME": metax_v3_config.get("HOST"),
             "METAX_V3_PORT": metax_v3_config.get("PORT", 443),
+            "ETSIN_CSRF_TOKEN": generate_csrf(),
         }
 
 

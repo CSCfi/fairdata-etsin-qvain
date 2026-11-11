@@ -1,19 +1,22 @@
 """Main app initialization file"""
 
-import os
 import logging
 import logging.config
+import os
 
 from flask import Flask
 from flask_mail import Mail
+from flask_wtf.csrf import CSRFProtect
 
 from etsin_finder.app_config import load_app_config
 from etsin_finder.cache import CatalogRecordCache, RemsCache
-from etsin_finder.utils.utils import executing_cicd, get_log_config
 from etsin_finder.utils.converters import IdentifierConverter
-from etsin_finder.utils.flags import validate_flags, initialize_supported_flags
-
-from etsin_finder.utils.flags import flag_enabled
+from etsin_finder.utils.flags import (
+    flag_enabled,
+    initialize_supported_flags,
+    validate_flags,
+)
+from etsin_finder.utils.utils import executing_cicd, get_log_config
 
 
 def get_add_resource(app):
@@ -32,7 +35,7 @@ def add_download_resources(app):
         PackageRequestsV2,
         AuthorizeV2,
         SubscriptionsV2,
-        NotificationsV2
+        NotificationsV2,
     )
 
     add_resource = get_add_resource(app)
@@ -53,15 +56,22 @@ def add_download_resources(app):
             PackageRequestsV3,
             AuthorizeV3,
             SubscriptionsV3,
-            NotificationsV3
+            NotificationsV3,
         )
+
         add_resource(PackageRequestsV3, "/api/v3/download/requests")
         add_resource(AuthorizeV3, "/api/v3/download/authorize")
         add_resource(Status, "/api/v3/download/status")
 
         if flag_enabled("DOWNLOAD_API_V2.EMAIL.BACKEND", app):
-            add_resource(SubscriptionsV3, "/api/v3/download/subscriptions",)
-            add_resource(NotificationsV3, "/api/v3/download/notifications",)
+            add_resource(
+                SubscriptionsV3,
+                "/api/v3/download/subscriptions",
+            )
+            add_resource(
+                NotificationsV3,
+                "/api/v3/download/notifications",
+            )
 
 
 def add_restful_resources(app):
@@ -236,6 +246,7 @@ def create_app(testing=None):
         testing = bool(os.environ.get("TESTING", False))
 
     app = Flask(__name__, template_folder="templates")
+    CSRFProtect(app)  # Require CSRF token for POST, PUT, PATCH and DELETE requests
     app.config.update(load_app_config(testing))
     initialize_supported_flags(app)
     if not app.testing and not executing_cicd():
