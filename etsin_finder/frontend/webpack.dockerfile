@@ -1,5 +1,5 @@
 # Load base image (node)
-FROM node:22
+FROM node:24
 
 # Set working directory
 WORKDIR /etsin_finder/frontend/
