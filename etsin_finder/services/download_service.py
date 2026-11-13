@@ -25,6 +25,7 @@ from etsin_finder.utils.utils import FlaskService
 from .base_service import BaseService, ConfigValidationMixin
 from etsin_finder.schemas.services import DownloadServiceConfigurationSchema
 
+
 class DownloadAPIService(FlaskService, ConfigValidationMixin):
     """Download API Service"""
 
@@ -59,11 +60,9 @@ class DownloadAPIService(FlaskService, ConfigValidationMixin):
             self.STATUS_URL = f"{self.API_BASE_URL}/status"
             self.DOWNLOAD_URL = f"{self.API_PUBLIC_BASE_URL}/download"
 
-            if flag_enabled("ETSIN.METAX_V3.BACKEND", app):
-                self.NOTIFICATION_CALLBACK_URL = (f"https://{self_domain}/api/v3/download/notifications")
-            else:
-                self.NOTIFICATION_CALLBACK_URL = (f"https://{self_domain}/api/download/notifications")
-
+            self.NOTIFICATION_CALLBACK_URL = (
+                f"https://{self_domain}/api/v3/download/notifications"
+            )
             self.NOTIFICATION_SECRET = generate_fernet_key(app.config["SECRET_KEY"])
 
             self.verify_ssl = verify_ssl
@@ -71,7 +70,7 @@ class DownloadAPIService(FlaskService, ConfigValidationMixin):
             self.timeout = timeout
             self.proxies = None
             if dl_api_config.get("HTTPS_PROXY"):
-                self.proxies = dict(https=dl_api_config.get("HTTPS_PROXY"))
+                self.proxies = {"https": dl_api_config.get("HTTPS_PROXY")}
         else:
             log.error("Unable to initialize DownloadAPIService due to missing config")
 

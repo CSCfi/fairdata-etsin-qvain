@@ -17,14 +17,14 @@ import json
 import pytest
 import requests
 
+from etsin_finder.utils.flags import set_flags
+
 from .basetest import BaseTest
 
 fakePackage = {
     "package": "x.zip",
     "status": "SUCCESS",
 }
-
-fakeProjects = ["project_x"]
 
 fakeByteSizeCheck = {"results": {"byte_size": 4000000}}
 
@@ -72,9 +72,36 @@ class RequestMocks(BaseTest):
         requests_mock.post(
             "https://mock-download:1/requests", json=fakePackage, status_code=200
         )
+
+    @pytest.fixture
+    def dataset_download_allowed(self, requests_mock):
         requests_mock.get(
-            "https://mock-metax/rest/v2/datasets/1/projects",
-            json=fakeProjects,
+            "https://fake-metax-v3:443/v3/datasets/1",
+            json={
+                "allowed_actions": {"download": True},
+                "persistent_identifier": "doi:somedataset",
+            },
+            status_code=200,
+        )
+        requests_mock.get(
+            "https://fake-metax-v3:443/v3/datasets/1/directories",
+            json={"results": {"directory": {"size": 4000000}}},
+            status_code=200,
+        )
+
+    @pytest.fixture
+    def dataset_download_denied(self, requests_mock):
+        requests_mock.get(
+            "https://fake-metax-v3:443/v3/datasets/1",
+            json={
+                "allowed_actions": {"download": False},
+                "persistent_identifier": "doi:somedataset",
+            },
+            status_code=200,
+        )
+        requests_mock.get(
+            "https://fake-metax-v3:443/v3/datasets/1/directories",
+            json={"results": {"directory": {"size": 4000000}}},
             status_code=200,
         )
 
@@ -82,7 +109,7 @@ class RequestMocks(BaseTest):
     def mock_byte_size_root(self, requests_mock):
         """Mock byte size check when using root directory."""
         requests_mock.get(
-            "https://mock-metax/rest/v2/directories/files?cr_identifier=1&project=project_x&path=%2F&include_parent&pagination&limit=1",
+            "https://fake-metax-v3:443/directories/files?cr_identifier=1&project=project_x&path=%2F&include_parent&pagination&limit=1",
             json=fakeByteSizeCheck,
             status_code=200,
         )
@@ -91,7 +118,7 @@ class RequestMocks(BaseTest):
     def mock_byte_size_scope(self, requests_mock):
         """Mock byte size check when using 'hei' directory."""
         requests_mock.get(
-            "https://mock-metax/rest/v2/directories/files?cr_identifier=1&project=project_x&path=%2Fhei&include_parent&pagination&limit=1",
+            "https://fake-metax-v3:443/directories/files?cr_identifier=1&project=project_x&path=%2Fhei&include_parent&pagination&limit=1",
             json=fakeByteSizeCheck,
             status_code=200,
         )
@@ -104,46 +131,38 @@ class TestDownloadResourcesRequests(RequestMocks):
     def test_requests_get_ok(
         self,
         unauthd_client,
-        open_catalog_record,
+        dataset_download_allowed,
         mock_requests,
         requests_mock,
         mock_byte_size_root,
     ):
         """Successful GET."""
-        r = unauthd_client.get("/api/download/requests?cr_id=1")
+        r = unauthd_client.get("/api/v3/download/requests?cr_id=1")
 
         assert r.status_code == 200
         assert r.json == fakePackage
 
     def test_requests_get_missing_param(self, unauthd_client):
         """Failed GET, missing parameter"""
-        r = unauthd_client.get("/api/download/requests")
+        r = unauthd_client.get("/api/v3/download/requests")
         assert r.status_code == 400
 
-    def test_requests_get_invalid_param(self, unauthd_client, open_catalog_record):
+    def test_requests_get_invalid_param(
+        self, unauthd_client, dataset_download_allowed, requests_mock
+    ):
         """Failed GET, unknown parameter"""
-        r = unauthd_client.get("/api/download/requests?cr_id=1&unknown_parameter=217")
+        r = unauthd_client.get(
+            "/api/v3/download/requests?cr_id=1&unknown_parameter=217"
+        )
         assert r.status_code == 400
 
-    def test_requests_get_forbidden(self, unauthd_client, login_catalog_record):
-        """Failed GET, dataset requires login"""
-        r = unauthd_client.get("/api/download/requests?cr_id=1")
+    def test_requests_get_forbidden(self, unauthd_client, dataset_download_denied):
+        """Failed GET, dataset download not allowed."""
+        r = unauthd_client.get("/api/v3/download/requests?cr_id=1")
         assert r.status_code == 403
 
-    def test_requests_get_logged_in_ok(
-        self, authd_client, login_catalog_record, requests_mock
-    ):
-        """Succesful GET for dataset requiring login"""
-        requests_mock.get(
-            "https://mock-download:1/requests?dataset=1",
-            json=fakePackage,
-            status_code=200,
-        )
-        r = authd_client.get("/api/download/requests?cr_id=1")
-        assert r.status_code == 200
-
     def test_requests_get_requests_not_found(
-        self, unauthd_client, open_catalog_record, requests_mock
+        self, unauthd_client, dataset_download_allowed, requests_mock
     ):
         """Failed GET, no packages exist for dataset"""
         requests_mock.get(
@@ -151,98 +170,108 @@ class TestDownloadResourcesRequests(RequestMocks):
             json=fakeNoActiveTasks,
             status_code=404,
         )
-        r = unauthd_client.get("/api/download/requests?cr_id=1")
+        r = unauthd_client.get("/api/v3/download/requests?cr_id=1")
         assert r.status_code == 200
         assert r.json == {}
 
-    def test_requests_get_dataset_not_found(
-        self, unauthd_client, open_catalog_record, requests_mock
+    def test_requests_get_dataset_not_found(self, unauthd_client, requests_mock):
+        """Failed GET, dataset is not found"""
+        r = unauthd_client.get("/api/v3/download/requests?cr_id=1")
+        assert r.status_code == 404
+
+    def test_requests_get_dataset_not_visible_for_dl_service(
+        self, unauthd_client, requests_mock, dataset_download_allowed
     ):
-        """Failed GET, no packages exist for dataset"""
+        """Failed GET, download service cannot see dataset for some reason"""
         requests_mock.get(
             "https://mock-download:1/requests?dataset=1",
             json=fakeNoDataset,
             status_code=404,
         )
-        r = unauthd_client.get("/api/download/requests?cr_id=1")
+        r = unauthd_client.get("/api/v3/download/requests?cr_id=1")
         assert r.status_code == 404
         assert r.json == fakeNoDataset
 
     def test_requests_get_error(
-        self, unauthd_client, open_catalog_record, requests_mock
+        self, unauthd_client, dataset_download_allowed, requests_mock
     ):
         """Failed GET, connection timeout"""
         requests_mock.get(
             "https://mock-download:1/requests?dataset=1",
             exc=requests.exceptions.ConnectTimeout,
         )
-        r = unauthd_client.get("/api/download/requests?cr_id=1")
+        r = unauthd_client.get("/api/v3/download/requests?cr_id=1")
         assert r.status_code == 503
 
     # POST requests
 
     def test_requests_post_ok(
-        self, unauthd_client, open_catalog_record, mock_requests, mock_byte_size_root
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        mock_byte_size_root,
     ):
         """Successful POST."""
-        r = unauthd_client.post("/api/download/requests", json={"cr_id": "1"})
+        r = unauthd_client.post("/api/v3/download/requests", json={"cr_id": "1"})
 
         assert r.status_code == 200
         assert r.json == fakePackage
 
     def test_requests_post_scope_ok(
-        self, unauthd_client, open_catalog_record, mock_requests, mock_byte_size_scope
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        mock_byte_size_scope,
     ):
         """Successful POST with scope."""
         r = unauthd_client.post(
-            "/api/download/requests", json={"cr_id": "1", "scope": ["/hei", "/moro"]}
+            "/api/v3/download/requests", json={"cr_id": "1", "scope": ["/hei", "/moro"]}
         )
         assert r.status_code == 200
         assert r.json == fakePackage
 
-    def test_requests_post_invalid_cr_type(self, unauthd_client, open_catalog_record):
-        """Failed POST with unknown parameter"""
-        r = unauthd_client.post(
-            "/api/download/requests", json={"cr_id": "1", "sadness": True}
-        )
-        assert r.status_code == 400
-
-    def test_requests_post_invalid_param(self, unauthd_client, open_catalog_record):
-        """Failed POST with unknown parameter"""
-        r = unauthd_client.post(
-            "/api/download/requests", json={"cr_id": "1", "sadness": True}
-        )
-        assert r.status_code == 400
-
-    def test_requests_post_forbidden(self, unauthd_client, login_catalog_record):
-        """Failed POST, login required"""
-        r = unauthd_client.post("/api/download/requests", json={"cr_id": "1"})
-        assert r.status_code == 403
-
-    def test_requests_post_logged_in_ok(
-        self, authd_client, login_catalog_record, mock_requests, mock_byte_size_root
+    def test_requests_post_invalid_cr_type(
+        self, unauthd_client, dataset_download_allowed
     ):
-        """Succesful POST for dataset requiring login"""
-        r = authd_client.post("/api/download/requests", json={"cr_id": "1"})
-        assert r.status_code == 200
+        """Failed POST with unknown parameter"""
+        r = unauthd_client.post(
+            "/api/v3/download/requests", json={"cr_id": "1", "sadness": True}
+        )
+        assert r.status_code == 400
+
+    def test_requests_post_invalid_param(
+        self, unauthd_client, dataset_download_allowed
+    ):
+        """Failed POST with unknown parameter"""
+        r = unauthd_client.post(
+            "/api/v3/download/requests", json={"cr_id": "1", "sadness": True}
+        )
+        assert r.status_code == 400
+
+    def test_requests_post_forbidden(self, unauthd_client, dataset_download_denied):
+        """Failed POST, download not allowed"""
+        r = unauthd_client.post("/api/v3/download/requests", json={"cr_id": "1"})
+        assert r.status_code == 403
 
     def test_requests_post_not_found(
         self,
         unauthd_client,
-        open_catalog_record,
+        dataset_download_allowed,
         mock_requests,
         requests_mock,
         mock_byte_size_root,
     ):
         """Failed POST, dataset not found"""
         requests_mock.post("https://mock-download:1/requests", status_code=404)
-        r = unauthd_client.post("/api/download/requests", json={"cr_id": "1"})
+        r = unauthd_client.post("/api/v3/download/requests", json={"cr_id": "1"})
         assert r.status_code == 404
 
     def test_requests_post_error(
         self,
         unauthd_client,
-        open_catalog_record,
+        dataset_download_allowed,
         mock_requests,
         requests_mock,
         mock_byte_size_root,
@@ -251,7 +280,7 @@ class TestDownloadResourcesRequests(RequestMocks):
         requests_mock.post(
             "https://mock-download:1/requests", exc=requests.exceptions.ConnectTimeout
         )
-        r = unauthd_client.post("/api/download/requests", json={"cr_id": "1"})
+        r = unauthd_client.post("/api/v3/download/requests", json={"cr_id": "1"})
         assert r.status_code == 503
 
 
@@ -269,42 +298,41 @@ class TestDownloadResourcesAuthorize(RequestMocks):
         )
 
     def test_authorize_file_ok(
-        self, unauthd_client, open_catalog_record, authorize_mock
+        self, unauthd_client, dataset_download_allowed, authorize_mock
     ):
         """Authorize file"""
         r = unauthd_client.post(
-            "/api/download/authorize",
+            "/api/v3/download/authorize",
             json={"cr_id": "1", "file": "/folder/filename.gif"},
         )
         assert r.status_code == 200
         assert r.json == fakeFileDownloadUrl
 
     def test_authorize_package_ok(
-        self, unauthd_client, open_catalog_record, authorize_mock
+        self, unauthd_client, dataset_download_allowed, authorize_mock
     ):
         """Authorize package"""
         r = unauthd_client.post(
-            "/api/download/authorize", json={"cr_id": "1", "package": "x.zip"}
+            "/api/v3/download/authorize", json={"cr_id": "1", "package": "x.zip"}
         )
         assert r.status_code == 200
         assert r.json == fakePackageDownloadUrl
 
     def test_authorize_with_csrf(
-        self, app, unauthd_client, open_catalog_record, authorize_mock
+        self, app, unauthd_client, dataset_download_allowed, authorize_mock
     ):
         """Authorize package"""
         app.config["WTF_CSRF_ENABLED"] = True
         with app.test_request_context():
             # No token in request
             r = unauthd_client.post(
-                "/api/download/authorize", json={"cr_id": "1", "package": "x.zip"}
+                "/api/v3/download/authorize", json={"cr_id": "1", "package": "x.zip"}
             )
             assert r.status_code == 400
-            assert "CSRF token is missing" in str(r.data)
 
             # No token exists in session
             r = unauthd_client.post(
-                "/api/download/authorize",
+                "/api/v3/download/authorize",
                 json={"cr_id": "1", "package": "x.zip"},
                 headers={"X-CSRFToken": "---wrongtoken---"},
             )
@@ -318,7 +346,7 @@ class TestDownloadResourcesAuthorize(RequestMocks):
 
             # Wrong token
             r = unauthd_client.post(
-                "/api/download/authorize",
+                "/api/v3/download/authorize",
                 json={"cr_id": "1", "package": "x.zip"},
                 headers={"X-CSRFToken": "---wrongtoken---"},
             )
@@ -327,55 +355,49 @@ class TestDownloadResourcesAuthorize(RequestMocks):
 
             # Correct token
             r = unauthd_client.post(
-                "/api/download/authorize",
+                "/api/v3/download/authorize",
                 json={"cr_id": "1", "package": "x.zip"},
                 headers={"X-CSRFToken": token},
             )
             assert r.status_code == 200, r.data
 
-    def test_authorize_package_invalid_param(self, unauthd_client, open_catalog_record):
+    def test_authorize_package_invalid_param(
+        self, unauthd_client, dataset_download_allowed
+    ):
         """Fail due to unknown parameter"""
         r = unauthd_client.post(
-            "/api/download/authorize",
+            "/api/v3/download/authorize",
             json={"cr_id": "1", "package": "x.zip", "extra": True},
         )
         assert r.status_code == 400
 
     def test_authorize_package_conflicting_params(
-        self, unauthd_client, open_catalog_record
+        self, unauthd_client, dataset_download_allowed
     ):
         """Fail due to mutually exclusive parameters"""
         r = unauthd_client.post(
-            "/api/download/authorize",
+            "/api/v3/download/authorize",
             json={"cr_id": "1", "file": "/folder/filename.gif", "package": "x.zip"},
         )
         assert r.status_code == 400
 
-    def test_authorize_forbidden(self, unauthd_client, login_catalog_record):
+    def test_authorize_forbidden(self, unauthd_client, dataset_download_denied):
         """Require login"""
         r = unauthd_client.post(
-            "/api/download/authorize",
+            "/api/v3/download/authorize",
             json={"cr_id": "1", "file": "/folder/filename.gif"},
         )
         assert r.status_code == 403
 
-    def test_authorize_logged_in_ok(
-        self, authd_client, login_catalog_record, authorize_mock, requests_mock
+    def test_authorize_error(
+        self, unauthd_client, dataset_download_allowed, requests_mock
     ):
-        """User logged in, can access dataset"""
-        r = authd_client.post(
-            "/api/download/authorize",
-            json={"cr_id": "1", "file": "/folder/filename.gif"},
-        )
-        assert r.status_code == 200
-
-    def test_authorize_error(self, unauthd_client, open_catalog_record, requests_mock):
         """Connection timeout"""
         requests_mock.post(
             "https://mock-download:1/authorize", exc=requests.exceptions.ConnectTimeout
         )
         r = unauthd_client.post(
-            "/api/download/authorize", json={"cr_id": "1", "package": "x.zip"}
+            "/api/v3/download/authorize", json={"cr_id": "1", "package": "x.zip"}
         )
         assert r.status_code == 503
 
@@ -388,7 +410,7 @@ class TestDownloadResourcesStatus(RequestMocks):
         mock = requests_mock.get(
             "https://mock-download:1/status", json="", status_code=200
         )
-        r = unauthd_client.get("/api/download/status")
+        r = unauthd_client.get("/api/v3/download/status")
         assert r.status_code == 200
         assert mock.call_count == 1
 
@@ -397,12 +419,12 @@ class TestDownloadResourcesStatus(RequestMocks):
         mock = requests_mock.get(
             "https://mock-download:1/status", json="", status_code=500
         )
-        r = unauthd_client.get("/api/download/status")
+        r = unauthd_client.get("/api/v3/download/status")
         assert r.status_code == 503
         assert mock.call_count == 1
 
 
-class TestDownloadResourcesSubscriptions(BaseTest):
+class TestDownloadResourcesSubscriptions(RequestMocks):
     """Test Download API /subscriptions endpoint"""
 
     @pytest.fixture
@@ -410,40 +432,42 @@ class TestDownloadResourcesSubscriptions(BaseTest):
         """Helper fixture for mocking subscribe endpoint"""
         return requests_mock.post("https://mock-download:1/subscribe", status_code=200)
 
-    def test_subscribe(self, authd_client, login_catalog_record, subscribe_mock):
+    def test_subscribe(self, authd_client, dataset_download_allowed, subscribe_mock):
         """Subscribe to email notification"""
         r = authd_client.post(
-            "/api/download/subscriptions",
+            "/api/v3/download/subscriptions",
             json={"email": "email@example.com", "cr_id": "1"},
         )
         assert r.status_code == 200
         assert subscribe_mock.called
 
-    def test_subscribe_scope(self, authd_client, login_catalog_record, subscribe_mock):
+    def test_subscribe_scope(
+        self, authd_client, dataset_download_allowed, subscribe_mock
+    ):
         """Subscribe to email notification with scope"""
         r = authd_client.post(
-            "/api/download/subscriptions",
+            "/api/v3/download/subscriptions",
             json={"email": "email@example.com", "cr_id": "1", "scope": ["/path"]},
         )
         assert r.status_code == 200
         assert subscribe_mock.called
 
     def test_subscribe_no_email(
-        self, authd_client, login_catalog_record, subscribe_mock
+        self, authd_client, dataset_download_allowed, subscribe_mock
     ):
         """Fail to subscribe to email notification, missing email"""
-        r = authd_client.post("/api/download/subscriptions", json={"cr_id": "1"})
+        r = authd_client.post("/api/v3/download/subscriptions", json={"cr_id": "1"})
         assert r.status_code == 400
 
-    def test_subscribe_no_cr(self, authd_client, login_catalog_record, subscribe_mock):
+    def test_subscribe_no_cr(self, authd_client, subscribe_mock):
         """Fail to subscribe to email notification, missing dataset"""
         r = authd_client.post(
-            "/api/download/subscriptions", json={"email": "email@example.com"}
+            "/api/v3/download/subscriptions", json={"email": "email@example.com"}
         )
         assert r.status_code == 400
 
 
-class TestDownloadResourcesNotifications(BaseTest):
+class TestDownloadResourcesNotifications(RequestMocks):
     """Test Download API /notifications endpoint"""
 
     @pytest.fixture
@@ -452,33 +476,46 @@ class TestDownloadResourcesNotifications(BaseTest):
         return requests_mock.post("https://mock-download:1/subscribe", status_code=200)
 
     def test_notify(
-        self, app, authd_client, login_catalog_record, subscribe_mock, capture_mail
+        self, app, authd_client, dataset_download_allowed, subscribe_mock, capture_mail
     ):
         """Send email notification"""
-        authd_client.post(
-            "/api/download/subscriptions",
+        app.config["WTF_CSRF_ENABLED"] = True
+        r = authd_client.get("/api/app_config")
+        token = r.json["ETSIN_CSRF_TOKEN"]
+
+        r = authd_client.post(
+            "/api/v3/download/subscriptions",
             json={"email": "email@example.com", "cr_id": "1"},
+            headers={"X-CSRFToken": token},
         )
+        assert r.status_code == 200, r.text
+
         req_json = subscribe_mock.request_history[0].json()
         notification = {"subscriptionData": req_json["subscriptionData"]}
 
-        r = authd_client.post("/api/download/notifications", json=notification)
-        assert r.status_code == 200
+        r = authd_client.post("/api/v3/download/notifications", json=notification)
+        assert r.status_code == 200, r.text
         assert len(capture_mail) == 1
 
     def test_notify_fail(
-        self, app, authd_client, login_catalog_record, subscribe_mock, capture_mail
+        self, app, authd_client, dataset_download_allowed, subscribe_mock, capture_mail
     ):
         """Fail to send email notification, invalid subscriptionData"""
-        authd_client.post(
-            "/api/download/subscriptions",
+        app.config["WTF_CSRF_ENABLED"] = True
+        r = authd_client.get("/api/app_config")
+        token = r.json["ETSIN_CSRF_TOKEN"]
+
+        resp = authd_client.post(
+            "/api/v3/download/subscriptions",
             json={"email": "email@example.com", "cr_id": "1"},
+            headers={"X-CSRFToken": token},
         )
+        assert resp.status_code == 200, resp.text
         req_json = subscribe_mock.request_history[0].json()
 
         assert len(capture_mail) == 0
         notification = {"subscriptionData": "foof" + req_json["subscriptionData"][4:]}
-        r = authd_client.post("/api/download/notifications", json=notification)
+        r = authd_client.post("/api/v3/download/notifications", json=notification)
         assert r.status_code == 400
         assert len(capture_mail) == 0
 

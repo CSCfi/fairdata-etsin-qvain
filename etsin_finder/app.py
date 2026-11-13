@@ -28,53 +28,36 @@ def get_add_resource(app):
     return add_resource
 
 
-def add_download_resources(app):
+def add_download_resources(app, csrf: CSRFProtect):
     """Set download API endpoints"""
-    from etsin_finder.resources.download_resources_common import Status
-    from etsin_finder.resources.download_resources_v2 import (
-        PackageRequestsV2,
-        AuthorizeV2,
-        SubscriptionsV2,
-        NotificationsV2,
+    add_resource = get_add_resource(app)
+
+    from etsin_finder.resources.download_resources import (
+        Authorize,
+        Notifications,
+        PackageRequests,
+        Status,
+        Subscriptions,
     )
 
-    add_resource = get_add_resource(app)
-    add_resource(PackageRequestsV2, "/api/download/requests", endpoint="dl_requests")
-    add_resource(AuthorizeV2, "/api/download/authorize", endpoint="dl_download")
-    add_resource(Status, "/api/download/status", endpoint="dl_status")
+    add_resource(PackageRequests, "/api/v3/download/requests")
+    add_resource(Authorize, "/api/v3/download/authorize")
+    add_resource(Status, "/api/v3/download/status")
 
     if flag_enabled("DOWNLOAD_API_V2.EMAIL.BACKEND", app):
         add_resource(
-            SubscriptionsV2, "/api/download/subscriptions", endpoint="dl_subscriptions"
+            Subscriptions,
+            "/api/v3/download/subscriptions",
         )
+        # Notifications are sent by a trusted service and are exempt from CSRF checks
         add_resource(
-            NotificationsV2, "/api/download/notifications", endpoint="dl_notifications"
+            csrf.exempt(Notifications),
+            "/api/v3/download/notifications",
+            endpoint="dl_notifications",
         )
 
-    if flag_enabled("ETSIN.METAX_V3.BACKEND", app):
-        from etsin_finder.resources.download_resources_v3 import (
-            PackageRequestsV3,
-            AuthorizeV3,
-            SubscriptionsV3,
-            NotificationsV3,
-        )
 
-        add_resource(PackageRequestsV3, "/api/v3/download/requests")
-        add_resource(AuthorizeV3, "/api/v3/download/authorize")
-        add_resource(Status, "/api/v3/download/status")
-
-        if flag_enabled("DOWNLOAD_API_V2.EMAIL.BACKEND", app):
-            add_resource(
-                SubscriptionsV3,
-                "/api/v3/download/subscriptions",
-            )
-            add_resource(
-                NotificationsV3,
-                "/api/v3/download/notifications",
-            )
-
-
-def add_restful_resources(app):
+def add_restful_resources(app, csrf: CSRFProtect):
     """Set Flask Restful API endpoints
 
     Args:
@@ -121,7 +104,7 @@ def add_restful_resources(app):
 
     from etsin_finder.resources.ldap_resources import SearchUser
 
-    add_download_resources(app)
+    add_download_resources(app, csrf)
 
     # Common Qvain and Etsin endpoints
     add_resource(DatasetUserMetadata, "/api/common/datasets/<id:cr_id>/user_metadata")
@@ -246,7 +229,9 @@ def create_app(testing=None):
         testing = bool(os.environ.get("TESTING", False))
 
     app = Flask(__name__, template_folder="templates")
-    CSRFProtect(app)  # Require CSRF token for POST, PUT, PATCH and DELETE requests
+    csrf = CSRFProtect(
+        app
+    )  # Require CSRF token for POST, PUT, PATCH and DELETE requests
     app.config.update(load_app_config(testing))
     initialize_supported_flags(app)
     if not app.testing and not executing_cicd():
@@ -265,7 +250,7 @@ def create_app(testing=None):
     app.rems_cache = RemsCache(app)
     app.url_map.converters["id"] = IdentifierConverter
 
-    add_restful_resources(app)
+    add_restful_resources(app, csrf)
     add_views(app)
 
     return app

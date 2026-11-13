@@ -1,25 +1,19 @@
 """Common download functionalities. Metax access defined by child classes."""
+
 from flask import current_app, request
 from flask.views import MethodView
 from flask_mail import Message
+from flask_wtf import csrf
 from webargs import fields, validate
 
-from etsin_finder.services.download_service import DownloadAPIService
-from etsin_finder.utils.log_utils import log_request
-from etsin_finder.utils.abort import abort
-from etsin_finder.utils.parser import parser
 from etsin_finder.log import log
-from etsin_finder.utils.localization import get_language, default_language, translate
+from etsin_finder.services.download_service import DownloadAPIService
+from etsin_finder.services.metax_v3_service import MetaxV3APIService
+from etsin_finder.utils.abort import abort
 from etsin_finder.utils.constants import PACKAGE_SIZE_LIMIT
-
-def check_download_permission(self, cr_id):
-    """Placeholder for debugging"""
-    abort(500, description="Download permission check not implemented.")
-
-
-def get_pid_for_email_common(self, cr_id):
-    """Placeholder for debugging"""
-    abort(500, description="Dataset pid check not implemented.")
+from etsin_finder.utils.localization import default_language, get_language, translate
+from etsin_finder.utils.log_utils import log_request
+from etsin_finder.utils.parser import parser
 
 
 def send_email(language, cr_id, scope, email, pref_id):
@@ -33,7 +27,7 @@ def send_email(language, cr_id, scope, email, pref_id):
             domain = current_app.config.get("SERVER_ETSIN_DOMAIN_NAME")
             data_url = f"https://{domain}/dataset/{cr_id}/data?show={scope[0]}"
             recipients = [email]
-            context = dict(folder=scope[0], pref_id=pref_id, data_url=data_url)
+            context = {"folder": scope[0], "pref_id": pref_id, "data_url": data_url}
             subject = translate(
                 language, "etsin.download.notification.subject", context
             )
@@ -56,7 +50,7 @@ def send_email(language, cr_id, scope, email, pref_id):
             if len(outbox) != 1:
                 raise Exception
         except Exception as e:
-            log.error(f"Failed to send notification email: {repr(e)}")
+            log.error(f"Failed to send notification email: {e!r}")
             return abort(500, message=repr(e))
 
 
@@ -70,14 +64,38 @@ def package_already_created(error):
     return status_conflict and status_success
 
 
-class PackageRequests(MethodView):
+class DownloadView(MethodView):
+    """Base class for download views."""
+
+    def check_permission(self, cr_id):
+        """Abort if request user is not allowed to download files from a V3 dataset."""
+        metax_service = MetaxV3APIService()
+        dataset = metax_service.get_dataset(cr_id)
+        if not dataset:
+            abort(404)
+        if not dataset["allowed_actions"]["download"]:
+            abort(403, message="Not authorized")
+        return True
+
+
+class PackageRequests(DownloadView):
     """Parent view for generating requests for getting and creating packages. Child classes direct queries to correct Metax."""
 
-    check_permission = check_download_permission
-
     def get_package_byte_size(self, cr_id, path):
-        """Placeholder method, overridden by child class."""
-        abort(500, description="Package size check not implemented.")
+        """Check package byte size before generating the package."""
+        metax_service = MetaxV3APIService()
+        directory_details, status = metax_service.get_directory(cr_id, path)
+        if status != 200:
+            abort(
+                status,
+                message="Error occured when Etsin tried to fetch package details from Metax.",
+            )
+        byte_size = (
+            directory_details.get("results", {})
+            .get("directory", None)
+            .get("size", None)
+        )
+        return byte_size
 
     @log_request
     def get(self):
@@ -118,6 +136,7 @@ class PackageRequests(MethodView):
             },
             request,
         )
+
         cr_id = args.get("cr_id")
         path = args.get("scope")
 
@@ -132,10 +151,8 @@ class PackageRequests(MethodView):
         return download_service.post_request(cr_id, path)
 
 
-class Authorize(MethodView):
+class Authorize(DownloadView):
     """Parent view for generating a download url. Child classes direct queries to correct Metax."""
-
-    check_permission = check_download_permission
 
     @log_request
     def post(self):
@@ -185,11 +202,26 @@ class Authorize(MethodView):
         return {"url": download_service.get_download_url(token)}
 
 
-class Subscriptions(MethodView):
-    """Parent view for subscribing to package ready -notifications. Child classes direct queries to correct Metax."""
+class EmailView(DownloadView):
+    """Base class for email views."""
 
-    check_permission = check_download_permission
-    get_pid_for_email = get_pid_for_email_common
+    def get_pid_for_email(self, cr_id):
+        """Get dataset PID for email"""
+        try:
+            metax_service = MetaxV3APIService()
+            dataset = metax_service.get_dataset(cr_id)
+            if not dataset:
+                log.warning(f"Notifications: Catalog record {cr_id} not found.")
+                abort(404, message="Catalog record not found")
+            pref_id = dataset["persistent_identifier"]
+        except Exception as e:
+            log.error(e)
+            abort(500, message=repr(e))
+        return pref_id
+
+
+class Subscriptions(EmailView):
+    """Parent view for subscribing to package ready -notifications. Child classes direct queries to correct Metax."""
 
     @log_request
     def post(self):
@@ -246,10 +278,8 @@ class Subscriptions(MethodView):
         return resp, status
 
 
-class Notifications(MethodView):
+class Notifications(EmailView):
     """Parent view for sending a package notification. Child classes direct queries to correct Metax."""
-
-    get_pid_for_email = get_pid_for_email_common
 
     @log_request
     def post(self):

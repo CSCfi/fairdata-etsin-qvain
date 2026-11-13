@@ -18,7 +18,6 @@ default_supported_flags = {
     "MATOMO_TRACKING",
     "CROSSREF_API",
     "QVAIN.METAX_V3.FRONTEND",
-    "ETSIN.METAX_V3.BACKEND",
     "QVAIN.MAINTENANCE",
     "QVAIN.PAS_DRAFTS",
     "ETSIN.REMS",  # Metax V3 REMS
