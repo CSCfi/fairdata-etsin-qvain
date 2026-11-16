@@ -3,10 +3,15 @@ import urls from '@/utils/urls'
 
 const authorize = async (params, Packages) => {
   Packages.clearError()
+
   // Authorize download for single file or package and return url
-  const authUrl = urls.download.authorize()
   try {
-    const resp = await axios.post(authUrl, params)
+    let challenge
+    if (Packages.Env.Flags.flagEnabled('DOWNLOAD_CHALLENGES')) {
+      challenge = await Packages.solveChallenge()
+    }
+    const authUrl = urls.download.authorize()
+    const resp = await axios.post(authUrl, { ...params, challenge })
     const { url } = resp.data
     return { url, params }
   } catch (error) {

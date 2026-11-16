@@ -84,6 +84,7 @@ export default {
     downloadAuthorize: () => '/v3/download/authorize',
     downloadStatus: () => '/v3/download/status',
     downloadDatasetAvailable: (dataset: string) => `/v3/download/available/${dataset}`,
+    downloadChallengeCreate: () => '/v3/download/challenges/create',
     remsApplications: () => `/v3/rems/applications?roles=handler`,
     remsApplicationsTodo: () => `/v3/rems/applications/todo`,
     remsApplicationsHandled: () => `/v3/rems/applications/handled`,

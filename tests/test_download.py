@@ -17,7 +17,7 @@ import json
 import pytest
 import requests
 
-from etsin_finder.utils.flags import set_flags
+from etsin_finder.utils.flags import get_flags, set_flags
 
 from .basetest import BaseTest
 
@@ -210,13 +210,79 @@ class TestDownloadResourcesRequests(RequestMocks):
         unauthd_client,
         dataset_download_allowed,
         mock_requests,
-        mock_byte_size_root,
     ):
         """Successful POST."""
         r = unauthd_client.post("/api/v3/download/requests", json={"cr_id": "1"})
 
         assert r.status_code == 200
         assert r.json == fakePackage
+
+    def test_requests_post_challenge(
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        app,
+        requests_mock,
+    ):
+        """Test successful challenge for package generation."""
+        flags = get_flags(app)
+        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+        requests_mock.post(
+            "https://fake-metax-v3:443/v3/download/challenges/verify",
+            text="ok",
+            status_code=200,
+        )
+
+        r = unauthd_client.post(
+            "/api/v3/download/requests",
+            json={"cr_id": "1", "challenge": {"something": "here"}},
+        )
+        assert r.status_code == 200
+        assert r.json == fakePackage
+
+    def test_requests_post_challenge_missing_payload(
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        app,
+        requests_mock,
+    ):
+        """Test missing challenge for package generation."""
+        flags = get_flags(app)
+        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+
+        r = unauthd_client.post(
+            "/api/v3/download/requests",
+            json={"cr_id": "1"},
+        )
+        assert r.status_code == 403
+        assert r.json["message"] == "Missing challenge payload"
+
+    def test_requests_post_challenge_invalid_payload(
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        app,
+        requests_mock,
+    ):
+        """Test invalid challenge for package generation."""
+        flags = get_flags(app)
+        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+
+        requests_mock.post(
+            "https://fake-metax-v3:443/v3/download/challenges/verify",
+            text="not ok",
+            status_code=400,
+        )
+        r = unauthd_client.post(
+            "/api/v3/download/requests",
+            json={"cr_id": "1", "challenge": {"something": "here"}},
+        )
+        assert r.status_code == 403
+        assert r.json["message"] == "Challenge verification failed"
 
     def test_requests_post_scope_ok(
         self,
@@ -317,6 +383,75 @@ class TestDownloadResourcesAuthorize(RequestMocks):
         )
         assert r.status_code == 200
         assert r.json == fakePackageDownloadUrl
+
+    def test_authorize_challenge(
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        app,
+        requests_mock,
+        authorize_mock,
+    ):
+        """Test successful challenge for authorizing package."""
+        flags = get_flags(app)
+        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+        requests_mock.post(
+            "https://fake-metax-v3:443/v3/download/challenges/verify",
+            text="ok",
+            status_code=200,
+        )
+
+        r = unauthd_client.post(
+            "/api/v3/download/authorize",
+            json={"cr_id": "1", "package": "x.zip", "challenge": {"some": "stuff"}},
+        )
+        assert r.status_code == 200
+        assert r.json == fakePackageDownloadUrl
+
+    def test_authorize_challenge_missing_payload(
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        app,
+        requests_mock,
+        authorize_mock,
+    ):
+        """Test missing challenge for authorizing package."""
+        flags = get_flags(app)
+        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+
+        r = unauthd_client.post(
+            "/api/v3/download/authorize", json={"cr_id": "1", "package": "x.zip"}
+        )
+        assert r.status_code == 403
+        assert r.json["message"] == "Missing challenge payload"
+
+    def test_authorize_challenge_invalid_payload(
+        self,
+        unauthd_client,
+        dataset_download_allowed,
+        mock_requests,
+        app,
+        requests_mock,
+        authorize_mock,
+    ):
+        """Test invalid challenge for authorizing package."""
+        flags = get_flags(app)
+        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+
+        requests_mock.post(
+            "https://fake-metax-v3:443/v3/download/challenges/verify",
+            text="not ok",
+            status_code=400,
+        )
+        r = unauthd_client.post(
+            "/api/v3/download/requests",
+            json={"cr_id": "1", "challenge": {"something": "here"}},
+        )
+        assert r.status_code == 403
+        assert r.json["message"] == "Challenge verification failed"
 
     def test_authorize_with_csrf(
         self, app, unauthd_client, dataset_download_allowed, authorize_mock

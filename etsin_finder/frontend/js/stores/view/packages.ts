@@ -1,12 +1,14 @@
-import { observable, action, actionBound, runInAction, computed } from 'mobx'
+import { action, actionBound, computed, observable, runInAction } from 'mobx'
 import urls from '../../utils/urls'
 
-import { DOWNLOAD_API_REQUEST_STATUS } from '../../utils/constants'
-import Notifications from './packages.notifications'
 import AbortClient from '@/utils/AbortClient'
+import type { TrackedPromise } from '@/utils/TrackedPromise'
+import { solveChallenge } from 'altcha-lib'
+import { deriveKey } from 'altcha-lib/algorithms/web/pbkdf2'
+import { DOWNLOAD_API_REQUEST_STATUS } from '../../utils/constants'
 import type Env from '../domain/env'
 import type FilesBase from './common.files.base'
-import type { TrackedPromise } from '@/utils/TrackedPromise'
+import Notifications from './packages.notifications'
 
 export type DownloadAuthorization = {
   changelist_url: string
@@ -195,16 +197,33 @@ class Packages {
     this.packages[path] = { ...this.packages[path], requestingPackageCreation: value }
   }
 
+  async solveChallenge() {
+    const challengeUrl = this.Env.metaxUrls.downloadChallengeCreate()
+    const challenge = (await this.client.post(challengeUrl)).data
+    const solution = await solveChallenge({
+      challenge,
+      deriveKey,
+      controller: this.client.createController('challenge').abortController,
+    })
+    return {
+      challenge,
+      solution,
+    }
+  }
+
   createPackage = async (params: any) => {
     const scope = params.scope || ['/']
     try {
       scope.forEach((path: string) => {
         this.setRequestingPackageCreation(path, true)
       })
+      let challenge
+      if (this.Env.Flags.flagEnabled('DOWNLOAD_CHALLENGES')) {
+        challenge = await this.solveChallenge()
+      }
       const url = urls.download.packages()
-      const resp = await this.client.post(url, params)
+      const resp = await this.client.post(url, { ...params, challenge })
       const { partial, ...full } = resp.data
-
       void this.Notifications.subscribe(params)
 
       this.updatePartials(partial)

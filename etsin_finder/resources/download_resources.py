@@ -1,5 +1,6 @@
 """Common download functionalities. Metax access defined by child classes."""
 
+from etsin_finder.utils.flags import flag_enabled
 from flask import current_app, request
 from flask.views import MethodView
 from flask_mail import Message
@@ -77,6 +78,15 @@ class DownloadView(MethodView):
             abort(403, message="Not authorized")
         return True
 
+    def check_challenge(self, payload: dict | None):
+        """Abort if challenge payload is not valid."""
+        # For now, make anonymous request so CSRF is not needed
+        if not payload:
+            abort(403, message="Missing challenge payload")
+        metax_service = MetaxV3APIService(anonymous=True)
+        if not metax_service.verify_challenge(payload):
+            abort(403, message="Challenge verification failed")
+
 
 class PackageRequests(DownloadView):
     """Parent view for generating requests for getting and creating packages. Child classes direct queries to correct Metax."""
@@ -124,6 +134,7 @@ class PackageRequests(DownloadView):
         Args:
             cr_id (str): Dataset identifier.
             scope (list of str): Paths to be included (if not defined, include all files).
+            challenge (dict): Solved proof-of-work challenge
 
         Returns:
             Response from download service.
@@ -133,13 +144,18 @@ class PackageRequests(DownloadView):
             {
                 "cr_id": fields.Str(required=True, validate=validate.Length(min=1)),
                 "scope": fields.List(fields.Str()),
+                "challenge": fields.Dict(required=False),
             },
             request,
         )
 
         cr_id = args.get("cr_id")
         path = args.get("scope")
+        challenge = args.get("challenge", None)
 
+        # For frontend testing, check provided challenges even when challenges are not required
+        if flag_enabled("DOWNLOAD_CHALLENGES") or challenge:
+            self.check_challenge(challenge)
         self.check_permission(cr_id)
 
         byte_size = self.get_package_byte_size(cr_id, path)
@@ -163,6 +179,7 @@ class Authorize(DownloadView):
             cr_id (str): Dataset identifier
             file (str): File path
             package (str): Package name
+            challenge (dict): Solved proof-of-work challenge
 
         Returns:
             Object with the dowload URL, or error from download service.
@@ -173,9 +190,11 @@ class Authorize(DownloadView):
                 "cr_id": fields.Str(required=True, validate=validate.Length(min=1)),
                 "file": fields.Str(),
                 "package": fields.Str(),
+                "challenge": fields.Dict(required=False),
             },
             request,
         )
+
         file = args.get("file")
         package = args.get("package")
 
@@ -188,6 +207,11 @@ class Authorize(DownloadView):
             abort(400, message="Specify either 'file' or 'package', not both")
 
         cr_id = args.get("cr_id")
+        challenge = args.get("challenge", None)
+
+        # For frontend testing, check provided challenges even when challenges are not required
+        if flag_enabled("DOWNLOAD_CHALLENGES") or challenge:
+            self.check_challenge(challenge)
         self.check_permission(cr_id)
 
         download_service = DownloadAPIService(current_app)

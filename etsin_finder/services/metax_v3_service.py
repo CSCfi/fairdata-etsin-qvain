@@ -22,10 +22,10 @@ class MetaxV3APIService(FlaskService):
     requests as coming from the user.
     """
 
-    def __init__(self):
+    def __init__(self, anonymous=False):
         """Init service."""
         super().__init__(current_app)
-
+        self.anonymous = anonymous
         app_config = current_app.config
         metax_v3_config = app_config.get("METAX_V3_API")
         cookie_prefix = app_config.get("SSO", {}).get("PREFIX")
@@ -41,7 +41,16 @@ class MetaxV3APIService(FlaskService):
     @property
     def session(self):
         """Create single session for the duration of the current Flask request."""
-        if session := getattr(g, "metax_v3_session", None):
+        key = "metax_v3_session"
+        if self.anonymous:
+            key = "metax_v3_session_anon"
+
+        if session := getattr(g, key, None):
+            return session
+
+        if self.anonymous:
+            session = requests.Session()
+            g.metax_v3_session_anon = session
             return session
 
         # Forward header and cookie values required for authenticating the user.
@@ -114,3 +123,19 @@ class MetaxV3APIService(FlaskService):
             )
             return None, status
         return resp, status
+
+    def verify_challenge(self, payload: dict):
+        """Verify challenge solution."""
+        url = self.metax_url("/v3/download/challenges/verify")
+        resp, _, success = make_request(
+            self.session.post,
+            url,
+            json=payload,
+            headers={"Accept": "application/json"},
+            verify=self.verify_ssl,
+            timeout=30,
+        )
+        if not success:
+            log.warning("Failed to verify challenge")
+            return None
+        return resp

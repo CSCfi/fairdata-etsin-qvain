@@ -2,29 +2,43 @@ import axios from 'axios'
 import Packages from '@/stores/view/packages'
 import { DOWNLOAD_API_REQUEST_STATUS } from '@/utils/constants'
 import MockAdapter from 'axios-mock-adapter'
+
+import { createChallenge, verifySolution } from 'altcha-lib'
+import { deriveKey } from 'altcha-lib/algorithms/web/pbkdf2'
+
+import type Env from '@/stores/domain/env'
+import { authorizePackage } from '@/components/etsin/Dataset/data/idaResources/download'
+
 const mockAdapter = new MockAdapter(axios)
 
 vi.useFakeTimers()
 
 let checkStatus = false
+let enableChallenges = false
 
 describe('Packages', () => {
-  let packages
+  let packages: Packages
   const mockEnv = {
     Flags: {
-      flagEnabled: path => {
+      flagEnabled: (path: string) => {
         if (path == 'DOWNLOAD_API_V2.STATUS_CHECK') {
           return checkStatus
+        }
+        if (path == 'DOWNLOAD_CHALLENGES') {
+          return enableChallenges
         }
         return false
       },
     },
     packageSizeLimit: 1024,
+    metaxUrls: {
+      downloadChallengeCreate: () => 'https://metax/v3/download/challenges/create',
+    },
   }
 
   beforeEach(() => {
     checkStatus = false
-    packages = new Packages(mockEnv)
+    packages = new Packages(mockEnv as Env)
   })
 
   afterEach(() => {
@@ -33,19 +47,19 @@ describe('Packages', () => {
   })
 
   test('initialPollInterval should be 1e3', () => {
-    packages.initialPollInterval.should.eql(1e3)
+    expect(packages.initialPollInterval).toBe(1e3)
   })
 
   test('pollInterval should be set to same as intialPollInterval', () => {
-    packages.pollInterval.should.eql(packages.initialPollInterval)
+    expect(packages.pollInterval).toBe(packages.initialPollInterval)
   })
 
   test('pollMultiplier should be 1.2', () => {
-    packages.pollMultiplier.should.eql(1.2)
+    expect(packages.pollMultiplier).toBe(1.2)
   })
 
   test('loadingDataset should be set to false', () => {
-    packages.loadingDataset.should.be.false
+    expect(packages.loadingDataset).toBe(false)
   })
 
   test('error should be set to null', () => {
@@ -99,15 +113,15 @@ describe('Packages', () => {
     })
 
     test('should set pollInterval to 1', () => {
-      packages.pollInterval.should.eql(1e3)
+      expect(packages.pollInterval).toBe(1e3)
     })
 
     test('should set initialPollInterval to 1', () => {
-      packages.initialPollInterval.should.eql(1e3)
+      expect(packages.pollInterval).toBe(1e3)
     })
 
     test('should set pollMultiplier to 1.2', () => {
-      packages.pollMultiplier.should.eql(1.2)
+      expect(packages.pollMultiplier).toBe(1.2)
     })
 
     test('should set pollTimeout to null', () => {
@@ -118,20 +132,24 @@ describe('Packages', () => {
   describe('when calling setPollInterval', () => {
     const interval = 3
     beforeEach(() => {
-      packages.setPollInterval(interval)
+      packages.setPollInterval(interval, 1.25)
     })
 
     test('should set pollInterval', () => {
-      packages.pollInterval.should.eql(interval)
+      expect(packages.pollInterval).toBe(interval)
     })
 
     test('should set initialPollInterval', () => {
-      packages.initialPollInterval.should.eql(interval)
+      expect(packages.initialPollInterval).toBe(interval)
+    })
+
+    test('should set pollMultiplier', () => {
+      expect(packages.pollMultiplier).toBe(1.25)
     })
   })
 
   describe('when calling get', () => {
-    let result
+    let result: any
     const key = 'test'
     const value = 'test'
     beforeEach(() => {
@@ -140,12 +158,12 @@ describe('Packages', () => {
     })
 
     test('should return correct value according to given key', () => {
-      result.should.eql(value)
+      expect(result).toBe(value)
     })
   })
 
   describe('when calling clearPollTimeout', () => {
-    const pollTimeout = 'timeout'
+    const pollTimeout = 12345
     const clearTimeout = vi.spyOn(global, 'clearTimeout')
 
     beforeEach(() => {
@@ -170,7 +188,7 @@ describe('Packages', () => {
     const timeoutFunction = () => {}
     const pollInterval = 1
     const setTimeout = vi.spyOn(global, 'setTimeout')
-    const pollTimeout = 'timeout'
+    const pollTimeout = 12345
 
     beforeEach(() => {
       packages.pollTimeout = pollTimeout
@@ -266,7 +284,7 @@ describe('Packages', () => {
       packages.createPackageFromPath(path)
     })
 
-    test('should eventially call axios.post with expectedParams', () => {
+    test('should eventually call axios.post with expectedParams', () => {
       expect(mockAdapter.history.post[0].data).toBe(JSON.stringify(expectedParams))
     })
   })
@@ -281,7 +299,7 @@ describe('Packages', () => {
       packages.createPackageFromPath(path)
     })
 
-    test('should eventially call axios.post with expectedParams', () => {
+    test('should eventually call axios.post with expectedParams', () => {
       expect(mockAdapter.history.post[0].data).toBe(JSON.stringify(expectedParams))
     })
   })
@@ -293,7 +311,7 @@ describe('Packages', () => {
     })
 
     test('should set loadingDataset', () => {
-      packages.loadingDataset.should.be.true
+      expect(packages.loadingDataset).toBe(true)
     })
   })
 
@@ -329,7 +347,7 @@ describe('Packages', () => {
     })
 
     test('should set datasetIdentifier', () => {
-      packages.datasetIdentifier.should.be.string(datasetIdentifier)
+      expect(packages.datasetIdentifier).toBe(datasetIdentifier)
     })
 
     test('should populate packages array with full and partial packages', () => {
@@ -373,7 +391,7 @@ describe('Packages', () => {
       await packages.fetch(datasetIdentifier)
       expect(mockAdapter.history.get[0].url).toBe('/api/v3/download/status')
       expect(mockAdapter.history.get[1].url).toBe('/api/v3/download/requests?cr_id=identifier')
-      expect(console.error.mock.calls.length).toBe(1)
+      expect((console.error as any).mock.calls.length).toBe(1)
       packages.packages.should.eql({})
     })
   })
@@ -384,7 +402,7 @@ describe('Packages', () => {
         type: 'directory',
         existingByteSize: packages.sizeLimit,
       }
-      packages.packageIsTooLarge({}, okDirectory).should.be.false
+      expect(packages.packageIsTooLarge({} as any, okDirectory)).toBe(false)
     })
 
     test('should disallow too large directory', () => {
@@ -392,7 +410,7 @@ describe('Packages', () => {
         type: 'directory',
         existingByteSize: packages.sizeLimit + 1,
       }
-      packages.packageIsTooLarge({}, tooLargeDirectory).should.be.true
+      expect(packages.packageIsTooLarge({} as any, tooLargeDirectory)).toBe(true)
     })
 
     test('should allow entire dataset', () => {
@@ -401,7 +419,7 @@ describe('Packages', () => {
           existingByteSize: packages.sizeLimit,
         },
       }
-      packages.packageIsTooLarge(okDatasetFiles).should.be.false
+      expect(packages.packageIsTooLarge(okDatasetFiles as any, undefined)).toBe(false)
     })
 
     test('should disallow too large dataset', () => {
@@ -410,7 +428,7 @@ describe('Packages', () => {
           existingByteSize: packages.sizeLimit + 1,
         },
       }
-      packages.packageIsTooLarge(tooLargeDatasetFiles).should.be.true
+      expect(packages.packageIsTooLarge(tooLargeDatasetFiles as any, undefined)).toBe(true)
     })
 
     test('should allow large file', () => {
@@ -418,7 +436,58 @@ describe('Packages', () => {
         type: 'file',
         existingByteSize: packages.sizeLimit + 1,
       }
-      packages.packageIsTooLarge({}, largeFile).should.be.false
+      expect(packages.packageIsTooLarge({} as any, largeFile)).toBe(false)
+    })
+  })
+
+  describe('challenges', () => {
+    beforeEach(async () => {
+      // Mock challenge creation endpoint
+      const challenge = await createChallenge({
+        algorithm: 'PBKDF2/SHA-256',
+        deriveKey,
+        cost: 50,
+        hmacSignatureSecret: 'verygoodsecret',
+        expiresAt: new Date(Date.now() + 60 * 1000), // 1 minute
+      })
+      mockAdapter.onPost('https://metax/v3/download/challenges/create').reply(200, challenge)
+    })
+
+    test('should solve challenge', async () => {
+      // Solve challenge
+      const payload = await packages.solveChallenge()
+
+      // Verify that challenge was solved successfully
+      const result = await verifySolution({
+        challenge: payload.challenge,
+        solution: payload.solution!,
+        deriveKey,
+        hmacSignatureSecret: 'verygoodsecret',
+      })
+      expect(result.expired).toBe(false)
+      expect(result.verified).toBe(true)
+    })
+
+    test('includes challenge solution in request payload', async () => {
+      enableChallenges = true
+      mockAdapter.onPost('/api/v3/download/requests').reply(200, {})
+      await packages.createPackage({ someparams: 'here' })
+
+      expect(mockAdapter.history.post[1].url).toBe('/api/v3/download/requests')
+      const data = JSON.parse(mockAdapter.history.post[1].data)
+      expect(data.challenge.challenge).toBeTruthy()
+      expect(data.challenge.solution).toBeTruthy()
+    })
+
+    test('includes challenge solution in authorization payload', async () => {
+      enableChallenges = true
+      mockAdapter.onPost('/api/v3/download/authorize').reply(200, { url: 'https://example.com/dl' })
+      await authorizePackage('datasetId', 'packageName', packages)
+
+      expect(mockAdapter.history.post[1].url).toBe('/api/v3/download/authorize')
+      const data = JSON.parse(mockAdapter.history.post[1].data)
+      expect(data.challenge.challenge).toBeTruthy()
+      expect(data.challenge.solution).toBeTruthy()
     })
   })
 })
