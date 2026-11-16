@@ -162,20 +162,25 @@ class EtsinSearch {
     }
   }
 
-  /* The aggregation parameter is not set directly as the value of
-  aggregations[key], but a new corresponding object is created from it so
-  that subobject changes are registered: */
+  // The aggregation parameter is not set directly as the value of
+  // aggregations[key], but a new corresponding object is created from it
+  // so that subobject changes are registered.
+  // For the hits key: if a given aggregation does not include it - as is the
+  // case with additional_metadata - or if hits is otherwise nullish, an empty
+  // array is spread into a new array, resulting in an empty array as the
+  // value of hits. Otherwise, the hits array of the aggregation is spread
+  // into a new array, which then becomes the value of the new aggregation's
+  // hits property (=> nullish coalescing).
   @actionBound setAggregation(key, aggregation) {
     this.aggregations[key] = {
       query_parameter: aggregation.query_parameter,
-      hits: [...aggregation.hits],
+      hits: [...(aggregation.hits ?? [])],
     }
   }
 
-  /* Update the value of the aggregation determined by the facetName
-  parameter to results that correspond partly or fully to the value of the
-  term parameter.
-  */
+  // Update the value of the aggregation determined by the facetName
+  // parameter to results that correspond partly or fully to the value of the
+  // term parameter.
   @actionBound
   async fetchAggregation(facetName, term = '') {
     try {
