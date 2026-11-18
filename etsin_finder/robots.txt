@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /api/download/
+Disallow: /api/v3/download/
