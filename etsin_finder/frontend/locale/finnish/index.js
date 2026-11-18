@@ -146,6 +146,7 @@ const finnish = {
       datacite: 'Datacite tietomallissa (XML)',
       fairdata_datacite: 'Ei validoituna Datacite tietomallissa (XML)',
       json: 'Metax tietomallissa (JSON)',
+      ro_crate: 'RO-Crate (JSON-LD)',
     },
     draftInfo: {
       draft: 'Tämä aineisto on luonnos ja näkyy ainoastaan aineiston luojalle.',

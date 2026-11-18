@@ -19,6 +19,7 @@ import type {
   Spatial,
 } from './etsin.schemas'
 import type { EtsinFiles } from './etsin.files'
+import type { StringTranslationKey } from '../locale'
 
 type EtsinPreservation = {
   preservedCopy?: PreservationDataset
@@ -35,6 +36,12 @@ type Relation = {
 
 type TypedRelation = Relation & {
   type?: ReferenceData
+}
+
+export type MetadataFormatOption = {
+  value: string
+  label: StringTranslationKey
+  url: string
 }
 
 class EtsinDataset {
@@ -241,21 +248,65 @@ class EtsinDataset {
     return preservationObject
   }
 
-  @computed get metadataFormats() {
+  getFormatOption(
+    format: 'json' | 'datacite' | 'fairdata_datacite' | 'ro_crate'
+  ): MetadataFormatOption {
+    const identifier = this.identifier!
+    const metaxUrls = this.Env.metaxUrls
+    if (format === 'json') {
+      return {
+        value: 'json',
+        url: metaxUrls.datasetFormat(identifier, 'json'),
+        label: `dataset.datasetAsFile.json`,
+      }
+    } else if (format === 'datacite') {
+      return {
+        value: 'datacite',
+        url: metaxUrls.datasetFormat(identifier, 'datacite'),
+        label: `dataset.datasetAsFile.datacite`,
+      }
+    } else if (format === 'fairdata_datacite') {
+      return {
+        value: 'fairdata_datacite',
+        url: metaxUrls.datasetFormat(identifier, 'datacite'),
+        label: `dataset.datasetAsFile.fairdata_datacite`,
+      }
+    } else if (format === 'ro_crate') {
+      // Determine download host by replacing subdomain with download-v3.
+      // Temporary solution, later this should be configured explicitly.
+      const host = window.location.host
+      const [_subdomain, ...rest] = host.split('.')
+      const dlUrl = `https://download-v3.${rest.join('.')}/api/metadata/${identifier}`
+      return {
+        value: 'ro_crate',
+        url: dlUrl,
+        label: `dataset.datasetAsFile.ro_crate`,
+      }
+    }
+    throw Error(`Unknown format ${format}`)
+  }
+
+  @computed get metadataFormats(): MetadataFormatOption[] {
+    let downloadV3Options: MetadataFormatOption[] = []
+    if (this.Env.Flags.flagEnabled('DOWNLOAD_SERVICE_V3')) {
+      downloadV3Options = [this.getFormatOption('ro_crate')]
+    }
+
+    const json = this.getFormatOption('json')
     if (
       this.preservation.preservationIdentifier?.includes('doi') ||
       this.persistentIdentifier?.includes('doi')
     ) {
-      return [{ value: 'json' }, { value: 'datacite' }]
+      return [json, ...downloadV3Options, this.getFormatOption('datacite')]
     }
     if (
       this.persistentIdentifier?.startsWith('urn:nbn:fi:att:') ||
       this.persistentIdentifier?.startsWith('urn:nbn:fi:csc') ||
       this.persistentIdentifier?.startsWith('urn:nbn:fi:fd-')
     ) {
-      return [{ value: 'json' }, { value: 'fairdata_datacite' }]
+      return [json, ...downloadV3Options, this.getFormatOption('fairdata_datacite')]
     }
-    return [{ value: 'json' }]
+    return [json, ...downloadV3Options]
   }
 
   @computed get hasFiles() {

@@ -1,18 +1,20 @@
 import { observer } from 'mobx-react'
 import Select from 'react-select'
 import styled from 'styled-components'
-import Translate from '@/utils/Translate'
+
+import type { SingleValue } from 'react-select'
 
 import { useStores } from '@/stores/stores'
 
+import type { MetadataFormatOption } from '@/stores/view/etsin/etsin.dataset'
 import EtsinTooltip from '../EtsinTooltip'
 import formatChangerStyles from './formatChangerStyles'
 
 const FormatChanger = () => {
   const {
-    Env: { metaxUrls },
+    Locale: { translate },
     Etsin: {
-      EtsinDataset: { identifier, metadataFormats },
+      EtsinDataset: { metadataFormats },
     },
   } = useStores()
 
@@ -23,17 +25,14 @@ const FormatChanger = () => {
       }
     : null
 
-  const selectLabel = { label: <Translate content="dataset.datasetAsFile.open" /> }
+  const selectLabel = { label: 'dataset.datasetAsFile.open' } as MetadataFormatOption
 
-  const options = metadataFormats.map(single => ({
-    label: <Translate content={`dataset.datasetAsFile.${single.value}`} />,
-    value: single.value,
-  }))
-
-  const chooseFormat = format => {
+  const chooseFormat = (format: SingleValue<MetadataFormatOption>) => {
+    if (!format) {
+      return null
+    }
     if (metadataFormats.some(field => field.value === format.value)) {
-      const url = metaxUrls.datasetFormat(identifier, format.value)
-      window.open(url, '_blank').focus()
+      window.open(format.url, '_blank')!.focus()
     } else {
       console.warn(`Invalid value selected for dataset format: ${format.value}`)
     }
@@ -46,8 +45,10 @@ const FormatChanger = () => {
         classNamePrefix="format"
         styles={formatChangerStyles()}
         value={selectLabel}
+        placeholder={translate('dataset.datasetAsFile.open')}
         onChange={chooseFormat}
-        options={options}
+        options={metadataFormats}
+        getOptionLabel={option => translate(option.label)}
         isClearable={false}
         isSearchable={false}
       />

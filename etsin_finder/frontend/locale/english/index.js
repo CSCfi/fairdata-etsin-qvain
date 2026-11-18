@@ -146,6 +146,7 @@ const english = {
       datacite: 'In Datacite datamodel (XML)',
       fairdata_datacite: 'In Datacite datamodel without validation (XML)',
       json: 'In Metax datamodel (JSON)',
+      ro_crate: 'RO-Crate (JSON-LD)',
     },
     draftInfo: {
       draft: 'This dataset is a draft. Only the creator of the dataset can view it.',

@@ -12,7 +12,7 @@ import CustomMarkdown from './customMarkdown'
 import DatasetDateInfo from './DatasetDateInfo'
 import GoToOriginal from './goToOriginal'
 import TogglableAgentList from './togglableAgentList'
-import FormatChanger from './formatChanger'
+import FormatChanger from './FormatChanger'
 
 const Description = ({ id }) => {
   const {
