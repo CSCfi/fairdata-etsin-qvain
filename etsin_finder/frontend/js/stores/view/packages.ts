@@ -9,6 +9,7 @@ import { DOWNLOAD_API_REQUEST_STATUS } from '../../utils/constants'
 import type Env from '../domain/env'
 import type FilesBase from './common.files.base'
 import Notifications from './packages.notifications'
+import { isAxiosError } from 'axios'
 
 export type DownloadAuthorization = {
   changelist_url: string
@@ -197,9 +198,38 @@ class Packages {
     this.packages[path] = { ...this.packages[path], requestingPackageCreation: value }
   }
 
-  async solveChallenge() {
+  async requestChallenge() {
     const challengeUrl = this.Env.metaxUrls.downloadChallengeCreate()
-    const challenge = (await this.client.post(challengeUrl)).data
+    let attempt = 0
+    while (true) {
+      attempt += 1
+      try {
+        const resp = await this.client.post(challengeUrl)
+        return resp.data
+      } catch (err) {
+        if (!isAxiosError(err)) {
+          throw err
+        }
+
+        const retryAfter = err.response?.headers?.['retry-after']
+        if (!retryAfter || attempt >= 2) {
+          throw err
+        }
+        let delayMs
+        // Retry-After can be either seconds or an HTTP date
+        const seconds = Number(retryAfter)
+        if (!Number.isNaN(seconds)) {
+          delayMs = seconds * 1000
+        } else {
+          delayMs = Math.max(0, new Date(retryAfter).getTime() - Date.now())
+        }
+        await Promise.delay(delayMs)
+      }
+    }
+  }
+
+  async solveChallenge() {
+    const challenge = await this.requestChallenge()
     const solution = await solveChallenge({
       challenge,
       deriveKey,

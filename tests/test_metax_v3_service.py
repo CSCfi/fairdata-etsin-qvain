@@ -11,11 +11,13 @@ class TestMetaxV3Service(BaseTest):
     def get_request_headers(self):
         sso_cookie = make_sso_user_cookie({"id": "teppo"})
         csrf_cookie = dump_cookie("metax_csrftoken", "csrfsecret", path=None)
-        cookies = "; ".join([sso_cookie, csrf_cookie])
+        pow_cookie = dump_cookie("metax_pow", "powstuff", path=None)
+        cookie_list = [sso_cookie, csrf_cookie, pow_cookie]
+        cookies = "; ".join(cookie_list)
         referer = f"https://etsin-test/dataset/{dataset_id}"
         return {
             "COOKIE": cookies,
-            "X-CSRFToken": "csrfsecret",
+            "X-Metax-CSRFToken": "csrfsecret",
             "Referer": referer,
         }
 
@@ -35,7 +37,7 @@ class TestMetaxV3Service(BaseTest):
         assert mock.call_count == 1
         request = mock.request_history[0]
         assert request.headers["Referer"] == headers["Referer"]
-        assert request.headers["X-CSRFToken"] == headers["X-CSRFToken"]
+        assert request.headers["X-CSRFToken"] == headers["X-Metax-CSRFToken"]
 
         # Check cookie was passed correctly
         metax_cookie = dict(parse_cookie(request.headers["Cookie"]))

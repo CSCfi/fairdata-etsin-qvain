@@ -83,7 +83,7 @@ class DownloadView(MethodView):
         # For now, make anonymous request so CSRF is not needed
         if not payload:
             abort(403, message="Missing challenge payload")
-        metax_service = MetaxV3APIService(anonymous=True)
+        metax_service = MetaxV3APIService()
         if not metax_service.verify_challenge(payload):
             abort(403, message="Challenge verification failed")
 

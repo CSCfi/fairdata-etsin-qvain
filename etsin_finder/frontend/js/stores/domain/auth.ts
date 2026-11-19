@@ -120,12 +120,13 @@ class Auth {
       if (this.isEtsinRequest(config) && this.Env.etsinCsrfToken) {
         if (config.method && ['post', 'patch', 'put', 'delete'].includes(config.method)) {
           config.headers['X-CSRFToken'] = this.Env.etsinCsrfToken
+          config.headers['X-Metax-CSRFToken'] = this.user.csrfToken
         }
       }
 
       // Metax requests. Use location.href as base to avoid errors for relative URLs here.
-      if (this.isAuthenticated && this.isMetaxV3Request(config)) {
-        config.withCredentials = true // enables sending SSO cookies to Metax v3
+      if (this.isMetaxV3Request(config)) {
+        config.withCredentials = true // enables sending cookies to Metax v3
         // Only write methods need a CSRF token
         if (config.method && ['post', 'patch', 'put', 'delete'].includes(config.method)) {
           config.headers['X-CSRFToken'] = this.user.csrfToken

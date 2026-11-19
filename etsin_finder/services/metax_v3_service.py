@@ -65,12 +65,16 @@ class MetaxV3APIService(FlaskService):
         if csrf_cookie := request.cookies.get(csrf_cookie_name):
             cookies[csrf_cookie_name] = csrf_cookie
 
+        # Metax POW cookie
+        if pow_cookie := request.cookies.get("metax_pow"):
+            cookies["metax_pow"] = pow_cookie
+
         # Metax CSRF validation allows HTTPS requests when
         # referer is in Metax CSRF_TRUSTED_ORIGINS
         headers = {"Referer": request.headers.get("Referer")}
 
-        # Frontend needs to add X-CSRFToken header to non-GET requests
-        if csrf_token := request.headers.get("X-CSRFToken"):
+        # Frontend needs to add X-Metax-CSRFToken header to non-GET requests
+        if csrf_token := request.headers.get("X-Metax-CSRFToken"):
             headers["X-CSRFToken"] = csrf_token
 
         session = requests.Session()
@@ -96,9 +100,7 @@ class MetaxV3APIService(FlaskService):
             timeout=30,
         )
         if not success:
-            log.warning(
-                "Failed to get catalog record {0} from Metax API".format(identifier)
-            )
+            log.warning(f"Failed to get catalog record {identifier} from Metax API")
             return None
         return resp
 
@@ -117,9 +119,7 @@ class MetaxV3APIService(FlaskService):
         )
         if not success:
             log.warning(
-                "Failed to get directory {0} of catalog record {1} from Metax API".format(
-                    path, identifier
-                )
+                f"Failed to get directory {path} of catalog record {identifier} from Metax API"
             )
             return None, status
         return resp, status
