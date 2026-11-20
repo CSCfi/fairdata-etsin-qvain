@@ -7,6 +7,7 @@ import os
 from flask import Flask
 from flask_mail import Mail
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from etsin_finder.app_config import load_app_config
 from etsin_finder.cache import CatalogRecordCache, RemsCache
@@ -229,6 +230,10 @@ def create_app(testing=None):
         testing = bool(os.environ.get("TESTING", False))
 
     app = Flask(__name__, template_folder="templates")
+
+    # Assume app is behind reverse proxy that sets X-Forwarded-Host
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_host=1)
+
     csrf = CSRFProtect(
         app
     )  # Require CSRF token for POST, PUT, PATCH and DELETE requests
