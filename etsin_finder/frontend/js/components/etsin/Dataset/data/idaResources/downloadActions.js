@@ -2,6 +2,7 @@ import { faDownload, faSpinner, faCog } from '@fortawesome/free-solid-svg-icons'
 
 import { DOWNLOAD_API_REQUEST_STATUS } from '@/utils/constants'
 import { downloadFile, downloadPackage, authorizeFile, authorizePackage } from './download'
+import { ignoreAbort } from '@/utils/AbortClient'
 
 // Download button information for file/package
 const actionDefaults = {
@@ -21,13 +22,26 @@ const actionDefaults = {
 
 const actionDownload = (datasetIdentifier, item, path, pack, Packages) => {
   let func, authorizeFunc
+  let existingAuthorization
+  let overrides = {}
   if (item && item.type === 'file') {
-    func = () => downloadFile(datasetIdentifier, path, Packages)
-    authorizeFunc = () => authorizeFile(datasetIdentifier, path, Packages)
+    func = () => ignoreAbort(() => downloadFile(datasetIdentifier, path, Packages))
+    authorizeFunc = () => ignoreAbort(() => authorizeFile(datasetIdentifier, path, Packages))
+    existingAuthorization = Packages.getAuthorization(datasetIdentifier, path)
   } else {
-    func = () => downloadPackage(datasetIdentifier, pack.package, Packages)
-    authorizeFunc = () => authorizePackage(datasetIdentifier, pack.package, Packages)
+    func = () => ignoreAbort(() => downloadPackage(datasetIdentifier, pack.package, Packages))
+    authorizeFunc = () =>
+      ignoreAbort(() => authorizePackage(datasetIdentifier, pack.package, Packages))
+    existingAuthorization = Packages.getAuthorization(datasetIdentifier, pack.package)
   }
+
+  if (existingAuthorization?.state?.status === 'pending') {
+    // Show spinner and disable button function while download is already being authorized
+    func = () => {}
+    overrides.icon = faSpinner
+    overrides.spin = true
+  }
+
   return {
     ...actionDefaults,
     func,
@@ -36,6 +50,7 @@ const actionDownload = (datasetIdentifier, item, path, pack, Packages) => {
     color: 'success',
     type: 'download',
     available: true,
+    ...overrides,
   }
 }
 

@@ -180,6 +180,7 @@ const finnish = {
         unknownError:
           'Latauspalvelun käytössä tapahtui virhe. Jos virhetilanne jatkuu, löydät tarkemmat tiedot <a href="https://www.fairdata.fi/huoltokatko/">huoltokatko</a>-sivultamme.',
         datasetDownloadNotAvailable: 'Tämän aineiston lataaminen ei ole saatavilla.',
+        tooManyRequests: 'Liian monta pyyntöä. Yritä hetken kuluttua uudelleen.',
       },
       manualDownload: {
         title: 'Latausvaihtoehdot',

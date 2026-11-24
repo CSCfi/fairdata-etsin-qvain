@@ -1,5 +1,7 @@
 import axios from 'axios'
 import urls from '@/utils/urls'
+import { track } from '@/utils/TrackedPromise'
+import { isAbort } from '@/utils/AbortClient'
 
 const authorize = async (params, Packages) => {
   Packages.clearError()
@@ -7,14 +9,28 @@ const authorize = async (params, Packages) => {
   // Authorize download for single file or package and return url
   try {
     let challenge
-    if (Packages.Env.Flags.flagEnabled('DOWNLOAD_CHALLENGES')) {
-      challenge = await Packages.solveChallenge()
+    let identifier = params.package
+    if (params.file) {
+      identifier = params.file
     }
-    const authUrl = urls.download.authorize()
-    const resp = await axios.post(authUrl, { ...params, challenge })
-    const { url } = resp.data
+
+    const getData = async () => {
+      if (Packages.Env.Flags.flagEnabled('DOWNLOAD_CHALLENGES')) {
+        challenge = await Packages.solveChallenge()
+      }
+      const authUrl = urls.download.authorize()
+
+      return axios.post(authUrl, { ...params, challenge })
+    }
+
+    const promiseWithState = track(getData())
+    Packages.setAuthorization(params.cr_id, identifier, promiseWithState)
+    const { url } = await promiseWithState.promise
     return { url, params }
   } catch (error) {
+    if (isAbort(error)) {
+      throw error
+    }
     console.error(error)
     Packages.setError(error)
     return { error, params }
@@ -39,9 +55,12 @@ const download = async (params, Packages) => {
       iframe.style.display = 'none'
     }
     iframe.setAttribute('src', url)
-  } catch (e) {
-    console.error(e)
-    Packages.setError(e)
+  } catch (error) {
+    if (isAbort(error)) {
+      throw error
+    }
+    console.error(error)
+    Packages.setError(error)
   }
 }
 

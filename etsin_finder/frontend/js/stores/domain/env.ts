@@ -11,10 +11,17 @@ import urls from '@/utils/urls'
 import { addHostToUrls } from '@/utils/addHostToUrls'
 import getOS, { type OSOption } from '@/utils/getOS'
 import queryParam from '@/utils/queryParam'
+import type { StringTranslationKey } from '../view/locale'
+import type { ToastOptions } from 'react-toastify'
 
 async function importValuesAsync() {
   const response = await axios.get('/api/app_config')
   return response.data
+}
+
+export type ToastInfo = {
+  translation: StringTranslationKey
+  options?: ToastOptions
 }
 
 export class Env {
@@ -204,6 +211,19 @@ export class Env {
       return `https://${this.qvainHost}${path}`
     }
     return `/qvain${path}`
+  }
+
+  // Toast list with support for translations
+  @observable accessor toasts = observable<ToastInfo>([])
+
+  @actionBound
+  addToast(translation: StringTranslationKey, options?: ToastOptions) {
+    this.toasts.push({ translation, options })
+  }
+
+  @actionBound
+  clearToastList() {
+    this.toasts.clear()
   }
 }
 

@@ -1,7 +1,7 @@
 import { action, actionBound, computed, observable, runInAction } from 'mobx'
 import urls from '../../utils/urls'
 
-import AbortClient from '@/utils/AbortClient'
+import AbortClient, { AbortError, isAbort } from '@/utils/AbortClient'
 import type { TrackedPromise } from '@/utils/TrackedPromise'
 import { solveChallenge } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/web/pbkdf2'
@@ -10,6 +10,7 @@ import type Env from '../domain/env'
 import type FilesBase from './common.files.base'
 import Notifications from './packages.notifications'
 import { isAxiosError } from 'axios'
+import Sequential from '@/utils/Sequential'
 
 export type DownloadAuthorization = {
   changelist_url: string
@@ -46,13 +47,12 @@ export type DownloadInfo = DownloadAuthorization & {
 class Packages {
   // Download API package handling
   Env: Env
-  Notifications: Notifications
-  client: AbortClient
+  Notifications = new Notifications(this)
+  client = new AbortClient()
+  sequential = new Sequential()
 
   constructor(Env: Env) {
     this.Env = Env
-    this.Notifications = new Notifications(this)
-    this.client = new AbortClient()
   }
 
   initialPollInterval = 1e3
@@ -79,12 +79,29 @@ class Packages {
 
   @observable accessor v3Authorizations: Record<string, TrackedPromise<DownloadAuthorization>> = {}
 
-  authorizationKey(dataset: string, path?: string) {
+  @observable accessor authorizations: Record<string, TrackedPromise<any>> = {}
+
+  authorizationKey(dataset: string, identifier: string) {
+    return `${dataset}:${identifier}`
+  }
+
+  getAuthorization(dataset: string, identifier: string) {
+    const key = this.authorizationKey(dataset, identifier)
+    return this.authorizations[key]
+  }
+
+  @actionBound
+  setAuthorization(dataset: string, identifier: string, promise: TrackedPromise<any>) {
+    const key = this.authorizationKey(dataset, identifier)
+    this.authorizations[key] = promise
+  }
+
+  authorizationKeyV3(dataset: string, path?: string) {
     return `${dataset}:${path || '/'}` // Used as key for v3authorization
   }
 
   getV3Authorization(dataset: string, path: string | undefined) {
-    const key = this.authorizationKey(dataset, path)
+    const key = this.authorizationKeyV3(dataset, path)
     return this.v3Authorizations[key]
   }
 
@@ -94,7 +111,7 @@ class Packages {
     path: string | undefined,
     promise: TrackedPromise<DownloadAuthorization>
   ) {
-    const key = this.authorizationKey(dataset, path)
+    const key = this.authorizationKeyV3(dataset, path)
     this.v3Authorizations[key] = promise
   }
 
@@ -199,33 +216,25 @@ class Packages {
   }
 
   async requestChallenge() {
-    const challengeUrl = this.Env.metaxUrls.downloadChallengeCreate()
-    let attempt = 0
-    while (true) {
-      attempt += 1
+    return this.sequential.run(async () => {
       try {
+        const challengeUrl = this.Env.metaxUrls.downloadChallengeCreate()
+
         const resp = await this.client.post(challengeUrl)
         return resp.data
       } catch (err) {
-        if (!isAxiosError(err)) {
-          throw err
+        this.Env.addToast('dataset.dl.errors.tooManyRequests', {
+          type: 'warning',
+          toastId: 'requestChallenge',
+        })
+        if (isAxiosError(err)) {
+          if (err.status === 429) {
+            throw new AbortError('Too many requests')
+          }
         }
-
-        const retryAfter = err.response?.headers?.['retry-after']
-        if (!retryAfter || attempt >= 2) {
-          throw err
-        }
-        let delayMs
-        // Retry-After can be either seconds or an HTTP date
-        const seconds = Number(retryAfter)
-        if (!Number.isNaN(seconds)) {
-          delayMs = seconds * 1000
-        } else {
-          delayMs = Math.max(0, new Date(retryAfter).getTime() - Date.now())
-        }
-        await Promise.delay(delayMs)
+        throw err
       }
-    }
+    })
   }
 
   async solveChallenge() {
@@ -260,6 +269,9 @@ class Packages {
       this.updatePackage('/', full)
       this.clearError()
     } catch (err) {
+      if (isAbort(err)) {
+        throw err
+      }
       console.error(err)
       this.setError(err)
     } finally {

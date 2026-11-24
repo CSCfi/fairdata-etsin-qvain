@@ -180,6 +180,7 @@ const english = {
         unknownError:
           'There was an error using the download service. If the problem persists check our <a href="https://www.fairdata.fi/en/maintenance/">maintenance page</a> for more information.',
         datasetDownloadNotAvailable: 'The download of this dataset is not available.',
+        tooManyRequests: 'Too many requests. Please try again later.',
       },
       manualDownload: {
         title: 'Download options',

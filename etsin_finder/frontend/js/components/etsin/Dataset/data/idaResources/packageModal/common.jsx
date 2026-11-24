@@ -4,13 +4,14 @@ import { observer } from 'mobx-react'
 import Translate from '@/utils/Translate'
 
 import Button, { InvertedButton } from '@/components/etsin/general/button'
+import { ignoreAbort } from '@/utils/AbortClient'
 
 const createPackage = Packages => {
   Packages.Notifications.validateEmail()
   if (Packages.Notifications.emailError) {
     return
   }
-  Packages.createPackageFromPath(Packages.packageModalPath)
+  ignoreAbort(() => Packages.createPackageFromPath(Packages.packageModalPath))
   Packages.closePackageModal()
 }
 

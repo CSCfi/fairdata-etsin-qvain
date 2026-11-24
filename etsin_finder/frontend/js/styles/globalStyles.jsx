@@ -343,7 +343,7 @@ const GlobalStyle = createGlobalStyle`
     overflow: hidden;
 
     /* blur modal background */
-    #root {
+    #root .app {
       filter: blur(1px);
     }
   }

@@ -20,6 +20,7 @@ import GlobalStyle from './styles/globalStyles'
 // component via Helmet and in dataset-related tests) can likely be removed
 // when upgrading to a newer React major version.
 import { HelmetProvider } from 'react-helmet-async'
+import Toast from './Layout/Toast'
 
 let Env = new EnvClass()
 
@@ -34,7 +35,10 @@ if (import.meta.hot && import.meta.env.MODE === 'development') {
   import.meta.hot.data.Env = Env // Persist reference to Env across HMR updates
 }
 
-globalThis.build = { commit: import.meta.env.VITE_BUILD_COMMIT, date: import.meta.env.VITE_BUILD_DATE }
+globalThis.build = {
+  commit: import.meta.env.VITE_BUILD_COMMIT,
+  date: import.meta.env.VITE_BUILD_DATE,
+}
 
 registerLocale('fi', fi)
 registerLocale('en', en)
@@ -99,16 +103,15 @@ const App = () => {
   // for the HeadLinks component using react-helmet-async.
   return (
     <HelmetProvider>
-      <div className="app">
-        <StoresProvider store={stores}>
-          <ThemeProvider theme={getThemeByApp(Env.app)}>
-            <>
-              <GlobalStyle />
-              <Layout />
-            </>
-          </ThemeProvider>
-        </StoresProvider>
-      </div>
+      <StoresProvider store={stores}>
+        <ThemeProvider theme={getThemeByApp(Env.app)}>
+          <div className="app">
+            <GlobalStyle />
+            <Layout />
+          </div>
+          <Toast />
+        </ThemeProvider>
+      </StoresProvider>
     </HelmetProvider>
   )
 }

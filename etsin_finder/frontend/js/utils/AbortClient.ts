@@ -2,7 +2,11 @@ import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
 import { observable, actionBound, when } from 'mobx'
 
-export const isAbort = (error: any) => axios.isCancel(error)
+export class AbortError extends Error {
+  readonly isAbort = true
+}
+
+export const isAbort = (error: any) => axios.isCancel(error) || error.isAbort
 
 // Call async function, ignore abortion exceptions
 export const ignoreAbort = async <T>(fn: () => Promise<T>): Promise<T | undefined> => {

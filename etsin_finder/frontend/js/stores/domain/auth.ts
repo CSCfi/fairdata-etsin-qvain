@@ -135,13 +135,35 @@ class Auth {
       return config
     })
 
-    // Axios response interceptor that handles CSRF errors and retries
-    // the original request with updated token
     this.interceptors.response = axios.interceptors.response.use(
       response => response,
       async (error: any) => {
         const requestConfig = error.config
 
+        // Retry automatically when response contains Retry-After header
+        const retryAfter = error.response?.headers?.['retry-after']
+        if (retryAfter) {
+          let attempt = (requestConfig._retryAttempt || 0) + 1
+          if (attempt >= 3) {
+            throw error
+          }
+
+          const seconds = Number(retryAfter)
+          let delayMs
+          // Retry-After can be either seconds or an HTTP date
+          if (!Number.isNaN(seconds)) {
+            delayMs = seconds * 1000
+          } else {
+            delayMs = Math.max(0, new Date(retryAfter).getTime() - Date.now())
+          }
+          delayMs *= 1.5 ** (attempt - 1)
+          await Promise.delay(delayMs)
+
+          requestConfig._retryAttempt = attempt
+          return axios.request(requestConfig)
+        }
+
+        // Handles CSRF errors and retry the original request with updated token.
         // Ensure there is no infinite loop if refreshing
         // the token reports success but the token still doesn't work.
         if (requestConfig._csrfRetry) {
