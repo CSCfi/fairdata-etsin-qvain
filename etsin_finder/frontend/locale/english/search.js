@@ -44,8 +44,8 @@ export default {
     changepage: 'Page %(value)s',
   },
   noResults: {
-    searchterm: 'Your search - <strong>%(search)s</strong> - did not match any documents.',
-    nosearchterm: 'Your search did not match any documents.',
+    searchterm: 'Your search - <strong>%(search)s</strong> - did not match any datasets.',
+    nosearchterm: 'Your search did not match any datasets.',
   },
   aggregations: {
     access_type: {

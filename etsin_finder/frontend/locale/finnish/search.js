@@ -44,8 +44,8 @@ export default {
     changepage: 'Sivu %(value)s',
   },
   noResults: {
-    searchterm: 'Haullesi - <strong>%(search)s</strong> - ei löytynyt yhtään osumaa.',
-    nosearchterm: 'Haullesi ei löytynyt yhtään osumaa.',
+    searchterm: 'Haullasi - <strong>%(search)s</strong> - ei löytynyt aineistoja.',
+    nosearchterm: 'Haullasi ei löytynyt aineistoja.',
   },
   aggregations: {
     access_type: {
