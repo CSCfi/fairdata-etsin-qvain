@@ -577,7 +577,8 @@ class Qvain extends Resources {
     // Check if terms have changed
     const normalize = (val: any) => (val ? removeEmpty(toJS(val)) : null)
     const rights = normalize(publishedDataset.research_dataset.access_rights)
-    if (!isEqual(normalize(this.DataAccess.terms.value), rights.data_access_terms)) {
+
+    if (!isEqual(normalize(this.DataAccess.terms.value) || {}, rights.data_access_terms || {})) {
       return true
     }
 
