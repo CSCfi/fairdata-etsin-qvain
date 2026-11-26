@@ -132,6 +132,7 @@ function DatasetView() {
     if (Accessibility.previousLocation && key !== 'default') {
       return Accessibility.previousLocation
     } else {
+      // etsinSearchPath is '/datasets' for default Etsin and '/' for Lumi-AIF:
       return getEtsinUrl(etsinSearchPath)
     }
   }

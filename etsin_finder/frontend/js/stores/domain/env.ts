@@ -187,7 +187,7 @@ export class Env {
   }
 
   getEtsinUrl = (path: string) => {
-    if (this.isEtsin) {
+    if (this.isEtsin || this.isLumiAifEtsinPortal) {
       return path
     }
     if (this.etsinHost && this.separateQvain) {

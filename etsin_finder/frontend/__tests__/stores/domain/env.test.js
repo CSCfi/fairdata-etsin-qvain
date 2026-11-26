@@ -257,6 +257,18 @@ describe('Env', () => {
         })
       })
     })
+    describe("given app set to 'lumi-aif.etsin', when calling getEtsinUrl with the portal search path", () => {
+      test('it should return relative path', () => {
+        // Sets the Env.app observable to 'lumi-aif.etsin':
+        getCookieValue.mockReturnValue('lumi-aif.etsin')
+        Env = new EnvClass()
+        Env.setEtsinHost('etsin.fd-dev.csc.fi')
+        Env.setQvainHost('qvain.fd-dev.csc.fi')
+
+        const lumiAifSearchPathName = '/'
+        expect(Env.getEtsinUrl(lumiAifSearchPathName)).toBe('/')
+      })
+    })
   })
 
   describe('when calling fetchAppConfig', () => {
