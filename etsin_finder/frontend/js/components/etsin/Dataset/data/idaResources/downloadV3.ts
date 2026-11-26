@@ -3,6 +3,7 @@ import type Packages from '@/stores/view/packages'
 import type Env from '@/stores/domain/env'
 import { type DownloadAuthorization } from '@/stores/view/packages'
 import { track } from '@/utils/TrackedPromise'
+import type { Solution } from 'altcha-lib'
 
 interface Params {
   dataset_id: string
@@ -21,7 +22,21 @@ const authorize = async (params: Params, Packages: Packages, Env: Env) => {
   Packages.clearError()
   const authUrl = Env.metaxUrls.downloadAuthorize()
   const getData = async () => {
-    const resp = await axios.post<DownloadAuthorization>(authUrl, params, { withCredentials: true })
+    let challenge:
+      | {
+          challenge: any
+          solution: Solution | null
+        }
+      | undefined
+    if (Packages.Env.Flags.flagEnabled('DOWNLOAD_CHALLENGES')) {
+      challenge = await Packages.solveChallenge()
+    }
+
+    const resp = await axios.post<DownloadAuthorization>(
+      authUrl,
+      { ...params, challenge },
+      { withCredentials: true }
+    )
     return resp.data
   }
   const promiseWithState = track(getData())
