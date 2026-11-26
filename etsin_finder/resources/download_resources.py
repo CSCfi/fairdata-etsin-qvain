@@ -4,7 +4,6 @@ from etsin_finder.utils.flags import flag_enabled
 from flask import current_app, request
 from flask.views import MethodView
 from flask_mail import Message
-from flask_wtf import csrf
 from webargs import fields, validate
 
 from etsin_finder.log import log

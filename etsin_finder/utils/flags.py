@@ -5,15 +5,14 @@ import re
 from etsin_finder.utils.utils import ensure_app
 
 default_supported_flags = {
+    "DOWNLOAD_ENABLED",
     "DOWNLOAD_SERVICE_V3",
     "DOWNLOAD_API_V2.EMAIL.FRONTEND",
     "DOWNLOAD_API_V2.EMAIL.BACKEND",
     "DOWNLOAD_API_V2.OPTIONS",
     "DOWNLOAD_API_V2.STATUS_CHECK",
     "DOWNLOAD_CHALLENGES",
-    "UI.BOTTOM_SUBMIT_BUTTONS",
     "UI.SHOW_UNSUPPORTED",
-    "UI.NEW_DATASETS_VIEW",
     "PERMISSIONS.EDITOR_RIGHTS",
     "PERMISSIONS.WRITE_LOCK",
     "MATOMO_TRACKING",
@@ -48,6 +47,11 @@ def _get_partial_paths(paths, include_full=False):
 def set_flags(value, app):
     """Set flags for app (useful for testing)"""
     app.config["FLAGS"] = value
+
+
+def update_flags(value, app):
+    """Update flags for app (useful for testing)"""
+    app.config["FLAGS"].update(value)
 
 
 def set_supported_flags(app, flags):

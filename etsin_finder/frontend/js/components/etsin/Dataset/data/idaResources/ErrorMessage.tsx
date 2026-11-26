@@ -16,6 +16,9 @@ const ACCESS_DENIED_MESSAGES: Partial<Record<AccessTypeCode, StringTranslationKe
 
 const ErrorMessage = () => {
   const {
+    Env: {
+      Flags: { flagEnabled },
+    },
     Etsin: {
       filesProcessor: { Packages },
       EtsinDataset: { accessRights, isDownloadAllowed, isDatasetDownloadAvailable },
@@ -34,7 +37,12 @@ const ErrorMessage = () => {
     setShowDetails(false)
   }, [error])
 
-  if (!error && isDownloadAllowed && isDatasetDownloadAvailable !== false) {
+  if (
+    !error &&
+    isDownloadAllowed &&
+    isDatasetDownloadAvailable !== false &&
+    flagEnabled('DOWNLOAD_ENABLED')
+  ) {
     return null
   }
 
@@ -69,9 +77,10 @@ const ErrorMessage = () => {
     } else {
       return null // Unknown reason, e.g. catalog does not allow downloads
     }
-  }
-
-  if (downloadV3Enabled && !isDatasetDownloadAvailable) {
+  } else if (!flagEnabled('DOWNLOAD_ENABLED')) {
+    summaryTranslation = 'dataset.dl.errors.serviceUnavailable'
+    allowDetails = false
+  } else if (downloadV3Enabled && !isDatasetDownloadAvailable) {
     summaryTranslation = 'dataset.dl.errors.datasetDownloadNotAvailable'
     allowDetails = false
     errorColor = 'primary'

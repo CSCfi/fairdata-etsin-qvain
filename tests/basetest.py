@@ -1,13 +1,13 @@
 """Base functionalities for tests."""
 
-import jwt
-from werkzeug import http
-import pytest
 import logging
 
-from etsin_finder.utils.flags import initialize_supported_flags
-from etsin_finder.app import create_app
+import jwt
+import pytest
 from flask_mail import email_dispatched
+from werkzeug import http
+
+from etsin_finder.app import create_app
 
 from .utils import get_test_catalog_record
 

@@ -92,6 +92,7 @@ def _get_test_app_config():
             "PASSWORD": "test-qvain",
         },
         "FLAGS": {
+            "DOWNLOAD_ENABLED": True,
             "DOWNLOAD_API_V2": True,
         },
         "MEMCACHED": {

@@ -12,12 +12,12 @@ Uses the requests_mock fixture provided by the requests-mock
 library for mocking the Download API endpoints.
 """
 
-from etsin_finder.services.download_service import DownloadAPIService
-import json
 import pytest
 import requests
 
-from etsin_finder.utils.flags import get_flags, set_flags
+from etsin_finder.services.download_service import DownloadAPIService
+from etsin_finder.utils.flags import update_flags
+
 
 from .basetest import BaseTest
 
@@ -226,8 +226,7 @@ class TestDownloadResourcesRequests(RequestMocks):
         requests_mock,
     ):
         """Test successful challenge for package generation."""
-        flags = get_flags(app)
-        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+        update_flags({"DOWNLOAD_CHALLENGES": True}, app=app)
         requests_mock.post(
             "https://fake-metax-v3:443/v3/download/challenges/verify",
             text="ok",
@@ -250,9 +249,7 @@ class TestDownloadResourcesRequests(RequestMocks):
         requests_mock,
     ):
         """Test missing challenge for package generation."""
-        flags = get_flags(app)
-        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
-
+        update_flags({"DOWNLOAD_CHALLENGES": True}, app=app)
         r = unauthd_client.post(
             "/api/v3/download/requests",
             json={"cr_id": "1"},
@@ -269,9 +266,7 @@ class TestDownloadResourcesRequests(RequestMocks):
         requests_mock,
     ):
         """Test invalid challenge for package generation."""
-        flags = get_flags(app)
-        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
-
+        update_flags({"DOWNLOAD_CHALLENGES": True}, app=app)
         requests_mock.post(
             "https://fake-metax-v3:443/v3/download/challenges/verify",
             text="not ok",
@@ -394,8 +389,8 @@ class TestDownloadResourcesAuthorize(RequestMocks):
         authorize_mock,
     ):
         """Test successful challenge for authorizing package."""
-        flags = get_flags(app)
-        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+        update_flags({"DOWNLOAD_CHALLENGES": True}, app=app)
+
         requests_mock.post(
             "https://fake-metax-v3:443/v3/download/challenges/verify",
             text="ok",
@@ -419,8 +414,7 @@ class TestDownloadResourcesAuthorize(RequestMocks):
         authorize_mock,
     ):
         """Test missing challenge for authorizing package."""
-        flags = get_flags(app)
-        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+        update_flags({"DOWNLOAD_CHALLENGES": True}, app=app)
 
         r = unauthd_client.post(
             "/api/v3/download/authorize", json={"cr_id": "1", "package": "x.zip"}
@@ -438,8 +432,8 @@ class TestDownloadResourcesAuthorize(RequestMocks):
         authorize_mock,
     ):
         """Test invalid challenge for authorizing package."""
-        flags = get_flags(app)
-        set_flags({**flags, "DOWNLOAD_CHALLENGES": True}, app=app)
+
+        update_flags({"DOWNLOAD_CHALLENGES": True}, app=app)
 
         requests_mock.post(
             "https://fake-metax-v3:443/v3/download/challenges/verify",

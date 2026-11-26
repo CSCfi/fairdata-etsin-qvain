@@ -86,7 +86,8 @@ class Etsin {
       !this.isLoading.packages &&
       this.EtsinDataset.isDownloadAllowed &&
       this.EtsinDataset.isDatasetDownloadAvailable &&
-      !this.filesProcessor.Packages.error
+      !this.filesProcessor.Packages.error &&
+      this.Env.Flags.flagEnabled('DOWNLOAD_ENABLED')
     )
   }
 

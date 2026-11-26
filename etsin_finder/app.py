@@ -105,7 +105,8 @@ def add_restful_resources(app, csrf: CSRFProtect):
 
     from etsin_finder.resources.ldap_resources import SearchUser
 
-    add_download_resources(app, csrf)
+    if flag_enabled("DOWNLOAD_ENABLED", app=app):
+        add_download_resources(app, csrf)
 
     # Common Qvain and Etsin endpoints
     add_resource(DatasetUserMetadata, "/api/common/datasets/<id:cr_id>/user_metadata")
