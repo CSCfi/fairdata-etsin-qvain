@@ -28,10 +28,13 @@ Logo.propTypes = {
 export default Logo
 
 const LogoCont = styled(NavLink)`
-  display: block;
+  display: flex;
   width: 12em;
+  height: 100%;
 `
 
 const Img = styled.img`
-  width: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: scale-down;
 `

@@ -10,7 +10,7 @@ const LumiAifLogoLink = styled(MaybeExternalLink).attrs({
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #fff;
+  background: transparent;
   border: 0;
   box-shadow: none;
   border-radius: 0;
@@ -18,16 +18,21 @@ const LumiAifLogoLink = styled(MaybeExternalLink).attrs({
   &:hover,
   &:focus,
   &:active {
-    background: #fff;
+    background: transparent;
     border: 0;
     box-shadow: none;
   }
+
+  height: 100%;
+  width: 100%;
+  max-height: 42px;
 `
 
 const LumiAifLogo = styled.img`
-  height: 2.8rem;
-  width: auto;
-  display: block;
+  max-height: 2.8rem;
+  object-fit: scale-down;
+  max-height: 100%;
+  min-width: 160px;
 `
 
 const LumiAifServiceText = styled.span`
@@ -36,6 +41,10 @@ const LumiAifServiceText = styled.span`
   color: #231f20;
   white-space: nowrap;
   transform: translateY(3px);
+  width: max-content;
+  @media (max-width: ${props => props.theme.breakpoints.sm}) {
+    display: none;
+  }
 `
 
 /** LUMI-AIF co-branding next to the Fairdata Etsin logo in the header. */

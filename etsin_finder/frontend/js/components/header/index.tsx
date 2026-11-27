@@ -1,4 +1,4 @@
-import React from "react"
+import React from 'react'
 import styled from 'styled-components'
 import { observer } from 'mobx-react'
 import Translate from '@/utils/Translate'
@@ -24,11 +24,16 @@ const QvainLink = styled(MaybeExternalLink)`
 const BrandLogos = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  @media (max-width: ${props => props.theme.breakpoints.md}) {
+    display: grid;
+    grid-template-rows: repeat(auto-fit, minmax(0, 1fr));
+  }
+  height: 100%;
 `
 
-const EtsinLogoContainer = styled.div<{$lower : boolean}>`
-  ${(p) => (p.$lower ? 'margin-top: 0.25rem;' : '')}
+const EtsinLogoContainer = styled.div<{ $lower: boolean }>`
+  height: 100%;
+  ${p => (p.$lower ? 'margin-left: 7px;' : '')}
 `
 
 const EtsinHeader = () => {
@@ -38,9 +43,12 @@ const EtsinHeader = () => {
     Locale: { translate, lang, currentLang },
   } = useStores()
   const routes = getEtsinNavRoutesForPortal(Env.etsinPortal)
-  const helpUrl = lang === 'fi' ? FAIRDATA_WEBSITE_URL[routes[0].help].FI : FAIRDATA_WEBSITE_URL[routes[0].help].EN
+  const helpUrl =
+    lang === 'fi'
+      ? FAIRDATA_WEBSITE_URL[routes[0].help].FI
+      : FAIRDATA_WEBSITE_URL[routes[0].help].EN
 
-  const mobileSettingsExtra : React.ReactElement = (
+  const mobileSettingsExtra: React.ReactElement = (
     <QvainLink to={Env.getQvainUrl('')}>
       <Translate content="nav.addDataset" />
     </QvainLink>
