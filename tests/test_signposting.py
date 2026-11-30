@@ -1,7 +1,9 @@
 """Tests for signposting functionality, including Link headers and the _pid_to_url helper."""
 
+import pytest
 import requests
 
+from etsin_finder.utils.flags import set_flags
 from etsin_finder.utils.signposting import _orcid_to_url, _pid_to_url
 
 from .basetest import BaseTest
@@ -151,12 +153,82 @@ class TestIdToOrcidUrl:
 
 DATASET_ID = "10000000-2000-3000-4000-500000000001"
 METAX_DATASET_URL = f"https://fake-metax-v3:443/v3/datasets/{DATASET_ID}"
+DOWNLOAD_V3_DATASET_URL = f"https://download-v3.fd-dev.csc.fi/api/metadata/{DATASET_ID}"
 
 
 class TestLinkHeader(BaseTest):
     """Tests for the Link header on dataset pages."""
 
-    def test_generates_link_header_for_doi_dataset(self, requests_mock, unauthd_client):
+    def setup_signposting(self, app, dl_v3_enabled):
+        app.config["SERVER_ETSIN_DOMAIN_NAME"] = "etsin.fd-dev.csc.fi"
+        set_flags({"DOWNLOAD_SERVICE_V3": dl_v3_enabled}, app)
+
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://doi.org/10.234567/test-123", "rel": "cite-as"},
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": "https://doi.org/10.234567/test-123",
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                    {
+                        "url": "https://doi.org/10.234567/test-123",
+                        "rel": "describedby",
+                        "type": "application/vnd.datacite.datacite+json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://doi.org/10.234567/test-123", "rel": "cite-as"},
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                    {
+                        "url": "https://doi.org/10.234567/test-123",
+                        "rel": "describedby",
+                        "type": "application/vnd.datacite.datacite+json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+        ],
+    )
+    def test_generates_link_header_for_doi_dataset(
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
+    ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -191,33 +263,59 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://doi.org/10.234567/test-123", "rel": "cite-as"},
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-            {
-                "url": "https://doi.org/10.234567/test-123",
-                "rel": "describedby",
-                "type": "application/ld+json",
-            },
-            {
-                "url": "https://doi.org/10.234567/test-123",
-                "rel": "describedby",
-                "type": "application/vnd.datacite.datacite+json",
-            },
-            {
-                "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
-                "rel": "license",
-            },
-        ]
+        assert links == expected_links
 
-    def test_generates_link_header_for_urn_dataset(self, requests_mock, unauthd_client):
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://urn.fi/urn:nbn:fi:att:test-123", "rel": "cite-as"},
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://urn.fi/urn:nbn:fi:att:test-123", "rel": "cite-as"},
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+        ],
+    )
+    def test_generates_link_header_for_urn_dataset(
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
+    ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -252,21 +350,7 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://urn.fi/urn:nbn:fi:att:test-123", "rel": "cite-as"},
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-            {
-                "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
-                "rel": "license",
-            },
-        ]
+        assert links == expected_links
 
         assert {
             "url": "https://urn.fi/urn:nbn:fi:att:test-123>",
@@ -274,9 +358,47 @@ class TestLinkHeader(BaseTest):
             "type": "application/ld+json",
         } not in links
 
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                ],
+            ),
+        ],
+    )
     def test_includes_only_first_person_creator_with_orcid(
-        self, requests_mock, unauthd_client
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
     ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -322,18 +444,55 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {"url": "https://orcid.org/0009-0000-0000-0000", "rel": "author"},
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-        ]
+        assert links == expected_links
 
-    def test_skips_person_creator_without_orcid(self, requests_mock, unauthd_client):
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": "https://orcid.org/0000-0001-5000-0007",
+                        "rel": "author",
+                    },
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": "https://orcid.org/0000-0001-5000-0007",
+                        "rel": "author",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                ],
+            ),
+        ],
+    )
+    def test_skips_person_creator_without_orcid(
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
+    ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -376,21 +535,47 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {
-                "url": "https://orcid.org/0000-0001-5000-0007",
-                "rel": "author",
-            },
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-        ]
+        assert links == expected_links
 
-    def test_skips_organization_creator(self, requests_mock, unauthd_client):
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                ],
+            ),
+        ],
+    )
+    def test_skips_organization_creator(
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
+    ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -423,17 +608,63 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-        ]
+        assert links == expected_links
 
-    def test_adds_multiple_license_links(self, requests_mock, unauthd_client):
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
+                        "rel": "license",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-2.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
+                        "rel": "license",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-2.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+        ],
+    )
+    def test_adds_multiple_license_links(
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
+    ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -460,25 +691,55 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-            {
-                "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-4.0",
-                "rel": "license",
-            },
-            {
-                "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-2.0",
-                "rel": "license",
-            },
-        ]
+        assert links == expected_links
 
-    def test_ignores_license_without_url(self, requests_mock, unauthd_client):
+    @pytest.mark.parametrize(
+        "download_v3_enabled,expected_links",
+        [
+            (
+                False,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": METAX_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-2.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+            (
+                True,
+                [
+                    {"url": "https://schema.org/Dataset", "rel": "type"},
+                    {"url": "https://schema.org/AboutPage", "rel": "type"},
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/json",
+                    },
+                    {
+                        "url": DOWNLOAD_V3_DATASET_URL,
+                        "rel": "describedby",
+                        "type": "application/ld+json",
+                    },
+                    {
+                        "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-2.0",
+                        "rel": "license",
+                    },
+                ],
+            ),
+        ],
+    )
+    def test_ignores_license_without_url(
+        self, app, download_v3_enabled, requests_mock, unauthd_client, expected_links
+    ):
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -503,24 +764,15 @@ class TestLinkHeader(BaseTest):
         assert link_header is not None
 
         links = requests.utils.parse_header_links(link_header)
-        assert links == [
-            {"url": "https://schema.org/Dataset", "rel": "type"},
-            {"url": "https://schema.org/AboutPage", "rel": "type"},
-            {
-                "url": METAX_DATASET_URL,
-                "rel": "describedby",
-                "type": "application/json",
-            },
-            {
-                "url": "http://uri.suomi.fi/codelist/fairdata/license/code/CC-BY-2.0",
-                "rel": "license",
-            },
-        ]
+        assert links == expected_links
 
+    @pytest.mark.parametrize("download_v3_enabled", [(False), (True)])
     def test_does_not_add_link_header_to_non_dataset_page(
-        self, requests_mock, unauthd_client
+        self, app, download_v3_enabled, requests_mock, unauthd_client
     ):
         """Non-dataset pages do not get a Link header."""
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={
@@ -546,10 +798,13 @@ class TestLinkHeader(BaseTest):
         assert response.status_code == 200
         assert "Link" not in response.headers
 
+    @pytest.mark.parametrize("download_v3_enabled", [(False), (True)])
     def test_does_not_add_link_header_to_qvain_dataset_page(
-        self, requests_mock, unauthd_client
+        self, app, download_v3_enabled, requests_mock, unauthd_client
     ):
         """Qvain dataset pages do not get a Link header."""
+        self.setup_signposting(app=app, dl_v3_enabled=download_v3_enabled)
+
         requests_mock.get(
             METAX_DATASET_URL,
             json={

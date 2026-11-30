@@ -2,10 +2,11 @@
 
 import re
 
-from flask import Response, request
+from flask import Response, current_app, request
 
 from etsin_finder.log import log
 from etsin_finder.services.metax_v3_service import MetaxV3APIService
+from etsin_finder.utils.flags import flag_enabled
 
 # ORCID format: DDDD-DDDD-DDDD-DDDY where D is a digit and Y is a digit or
 # capital letter X. See:
@@ -83,22 +84,26 @@ def _orcid_to_url(external_id: str | None) -> str:
     return ""
 
 
-def _form_signposting_link_header(dataset: dict, url: str) -> str:
+def _form_signposting_link_header(
+    dataset: dict, metax_url: str | None, ro_crate_url: str | None
+) -> str:
     """Form a signposting Link header for a dataset.
 
     See https://signposting.org/FAIR/#level1.
 
     Args:
         dataset: Dataset dictionary from Metax V3.
-        url: Metax API URL for the dataset, used as describedby.
+        metax_url: Metax API URL for the dataset. Used as describedby when DOWNLOAD_SERVICE_V3 is disabled.
+        ro_crate_url: Download service RO-Crate metadata URL for the dataset. Used as describedby when DOWNLOAD_SERVICE_V3 is enabled.
 
     Returns:
-        Link header value with cite-as, type, author, license and describedby
+        Link header value with cite-as, type, author, describedby and license
         entries.
     """
     link_header = ""
     pid: str = dataset.get("persistent_identifier")
     pid_url = _pid_to_url(pid)
+    use_download_v3 = flag_enabled("DOWNLOAD_SERVICE_V3")
 
     if pid_url:
         link_header += f'<{pid_url}> ; rel="cite-as"'
@@ -123,14 +128,21 @@ def _form_signposting_link_header(dataset: dict, url: str) -> str:
             link_header += f' , <{external_orcid}> ; rel="author"'
             break
 
-    if url:
-        link_header += f' , <{url}> ; rel="describedby" ; type="application/json"'
+    if use_download_v3 and ro_crate_url:
+        link_header += (
+            f' , <{ro_crate_url}> ; rel="describedby" ; type="application/json" , '
+            f'<{ro_crate_url}> ; rel="describedby" ; type="application/ld+json"'
+        )
 
-        if pid_url and pid.startswith("doi:"):
+    if not use_download_v3 and metax_url:
+        link_header += f' , <{metax_url}> ; rel="describedby" ; type="application/json"'
+
+    if pid_url and pid.startswith("doi:"):
+        if not use_download_v3:
             link_header += (
                 f' , <{pid_url}> ; rel="describedby" ; type="application/ld+json"'
             )
-            link_header += f' , <{pid_url}> ; rel="describedby" ; type="application/vnd.datacite.datacite+json"'
+        link_header += f' , <{pid_url}> ; rel="describedby" ; type="application/vnd.datacite.datacite+json"'
 
     licenses: list = dataset.get("access_rights", {}).get("license") or []
     for license in licenses:
@@ -138,6 +150,53 @@ def _form_signposting_link_header(dataset: dict, url: str) -> str:
             link_header += f' , <{license.get("url")}> ; rel="license"'
 
     return link_header
+
+
+def _get_metax_url(dataset: dict) -> str | None:
+    """Build the Metax API URL for a dataset.
+
+    Args:
+        dataset: Dataset dictionary from Metax V3.
+
+    Returns:
+        Metax API URL for dataset.
+    """
+    dataset_id = dataset.get("id")
+    if not dataset_id:
+        return None
+
+    metax_v3_api = MetaxV3APIService()
+    return metax_v3_api.metax_url("/v3/datasets/{identifier}", identifier=dataset_id)
+
+
+def _get_ro_crate_url(dataset: dict) -> str | None:
+    """Build the Download service RO-Crate metadata URL for a dataset.
+
+    Args:
+        dataset: Dataset dictionary from Metax V3.
+
+    Returns:
+        Download service's RO-Crate metadata url for dataset
+    """
+    try:
+        # domain should be "etsin.<environment>.fi":
+        domain = current_app.config.get("SERVER_ETSIN_DOMAIN_NAME")
+        if not domain or not domain.startswith("etsin."):
+            return None
+
+        domain_parts = domain.split(".", 1)
+        # base_domain should be "<environment>.fi":
+        base_domain = domain_parts[1].strip()
+
+        dataset_id = dataset.get("id")
+        # base_domain is empty if domain is exactly "etsin.":
+        if base_domain == "" or not dataset_id:
+            return None
+
+        return f"https://download-v3.{base_domain}/api/metadata/{dataset_id}"
+    except Exception as e:
+        log.error(f"Failed to build RO-Crate metadata URL: {e}")
+        return None
 
 
 def set_signposting_link_header(dataset: dict, resp: Response) -> None:
@@ -156,13 +215,14 @@ def set_signposting_link_header(dataset: dict, resp: Response) -> None:
         return
 
     try:
-        metax_v3_api = MetaxV3APIService()
-        dataset_metax_url = metax_v3_api.metax_url(
-            "/v3/datasets/{identifier}", identifier=dataset["id"]
-        )
+        metax_url = _get_metax_url(dataset=dataset)
+        ro_crate_url = _get_ro_crate_url(dataset=dataset)
+
         # Add the Link header to the response object:
         resp.headers["Link"] = _form_signposting_link_header(
-            dataset=dataset, url=dataset_metax_url
+            dataset=dataset,
+            metax_url=metax_url,
+            ro_crate_url=ro_crate_url,
         )
     except Exception as e:
         log.error(f"Failed to set Link header: {e}")
