@@ -54,8 +54,8 @@ describe('Packages', () => {
     expect(packages.pollInterval).toBe(packages.initialPollInterval)
   })
 
-  test('pollMultiplier should be 1.2', () => {
-    expect(packages.pollMultiplier).toBe(1.2)
+  test('pollMultiplier should be 1.3', () => {
+    expect(packages.pollMultiplier).toBe(1.3)
   })
 
   test('loadingDataset should be set to false', () => {
@@ -120,8 +120,8 @@ describe('Packages', () => {
       expect(packages.pollInterval).toBe(1e3)
     })
 
-    test('should set pollMultiplier to 1.2', () => {
-      expect(packages.pollMultiplier).toBe(1.2)
+    test('should set pollMultiplier to 1.3', () => {
+      expect(packages.pollMultiplier).toBe(1.3)
     })
 
     test('should set pollTimeout to null', () => {

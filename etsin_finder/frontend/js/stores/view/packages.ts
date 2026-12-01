@@ -57,7 +57,7 @@ class Packages {
 
   initialPollInterval = 1e3
 
-  pollMultiplier = 1.2
+  pollMultiplier = 1.3
 
   pollInterval = this.initialPollInterval
 
@@ -129,7 +129,7 @@ class Packages {
   @action reset() {
     this.datasetIdentifier = null
     this.clearPackages()
-    this.setPollInterval(1e3, 1.2)
+    this.setPollInterval(1e3, 1.3)
     this.clearPollTimeout()
     this.Notifications.reset()
     this.v3Authorizations = {}
@@ -170,7 +170,7 @@ class Packages {
         await this.fetch(this.datasetIdentifier!)
       })
       runInAction(() => {
-        const maxInterval = 10e3
+        const maxInterval = 60e3
         this.pollInterval = Math.min(this.pollInterval * this.pollMultiplier, maxInterval)
       })
     } else {
