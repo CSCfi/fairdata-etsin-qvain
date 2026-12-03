@@ -219,16 +219,15 @@ class Packages {
     return this.sequential.run(async () => {
       try {
         const challengeUrl = this.Env.metaxUrls.downloadChallengeCreate()
-
         const resp = await this.client.post(challengeUrl)
         return resp.data
       } catch (err) {
-        this.Env.addToast('dataset.dl.errors.tooManyRequests', {
-          type: 'warning',
-          toastId: 'requestChallenge',
-        })
         if (isAxiosError(err)) {
           if (err.status === 429) {
+            this.Env.addToast('dataset.dl.errors.tooManyRequests', {
+              type: 'warning',
+              toastId: 'requestChallenge',
+            })
             throw new AbortError('Too many requests')
           }
         }
