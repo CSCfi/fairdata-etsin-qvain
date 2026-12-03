@@ -25,7 +25,7 @@ const authorize = async (params, Packages) => {
 
     const promiseWithState = track(getData())
     Packages.setAuthorization(params.cr_id, identifier, promiseWithState)
-    const { url } = await promiseWithState.promise
+    const { url } = (await promiseWithState.promise).data
     return { url, params }
   } catch (error) {
     if (isAbort(error)) {
