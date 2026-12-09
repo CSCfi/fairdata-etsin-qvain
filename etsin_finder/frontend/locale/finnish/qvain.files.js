@@ -307,7 +307,7 @@ const files = {
         placeholder: 'Valitse vaihtoehto',
       },
       fileType: {
-        label: 'Tiedostotyyppi',
+        label: 'Resurssin tyyppi',
         placeholder: 'Valitse vaihtoehto',
       },
       fileSize: {

@@ -828,7 +828,7 @@ describe('Qvain with an opened dataset', () => {
       within(within(modal).getByText('Use Category').closest('div')!).getByText('Source material')
     ).toBeInTheDocument()
     expect(
-      within(within(modal).getByText('File Type').closest('div')!).getByText('Audiovisual')
+      within(within(modal).getByText('Resource Type').closest('div')!).getByText('Audiovisual')
     ).toBeInTheDocument()
     expect(within(modal).queryByLabelText(/Data service/i)).not.toBeInTheDocument()
   })

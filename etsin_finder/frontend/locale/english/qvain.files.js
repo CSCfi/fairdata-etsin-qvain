@@ -306,7 +306,7 @@ const files = {
         placeholder: 'Select option',
       },
       fileType: {
-        label: 'File Type',
+        label: 'Resource Type',
         placeholder: 'Select option',
       },
       fileSize: {
